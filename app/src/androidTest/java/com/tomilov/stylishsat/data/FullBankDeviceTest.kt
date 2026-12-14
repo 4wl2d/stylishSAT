@@ -92,6 +92,20 @@ class FullBankDeviceTest {
         }
     }
 
+    @Test fun allFreeRoamVoiceNotesMatchTheirScriptsAndFullyDecode(): Unit = runBlocking {
+        val database = Room.inMemoryDatabaseBuilder(context, StudyDatabase::class.java).build()
+        try {
+            val book = ContentRepository(context, database).curriculum().book
+            val clips = book.pack.exercises.filter { it.audioAssetPath != null }
+            assertEquals(36, clips.size)
+            for (item in clips) {
+                val segment = item.transcriptSegments.single()
+                assertEquals(item.transcript, segment.text)
+                decodeEntireOpus(requireNotNull(item.audioAssetPath), segment.endMs)
+            }
+        } finally { database.close() }
+    }
+
     private fun decodeEntireOpus(path: String, durationMs: Long) {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null

@@ -2,6 +2,12 @@ cmake_minimum_required(VERSION 3.22.1)
 project(stylish_whisper LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+# Keep release diagnostics independent of the host account, checkout location and AGP build
+# directory. Apply this before FetchContent so ggml's __FILE__ uses the same relative paths.
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    add_compile_options("-ffile-prefix-map=${CMAKE_CURRENT_BINARY_DIR}=native"
+                        "-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=jni")
+endif()
 include(FetchContent)
 # Official whisper.cpp b4938, immutable commit; downloaded archive is checksum verified.
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)

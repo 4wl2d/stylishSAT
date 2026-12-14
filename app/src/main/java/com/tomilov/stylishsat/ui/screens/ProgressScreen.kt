@@ -47,7 +47,7 @@ fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt:
     val pack = s.pack ?: return
     val attempts = remember(s.attempts, s.exam) { s.examAttempts }
     val checked = attempts.count { it.correct != null }
-    val independent = attempts.filter { it.independent }
+    val independent = s.journal?.independent.orEmpty()
     val rhythm = rememberRhythm(s)
     val states = remember(pack, s.attempts) { s.skillStates.associateBy { it.skillId } }
     val history = remember(attempts) { attempts.sortedByDescending { it.timestampEpochMillis } }
@@ -68,6 +68,8 @@ fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt:
                 }
                 MarkedText(l.label("independent accuracy", "точность без подсказок"), StudyType.Title, delayMillis = 300)
                 Text(if (checked == 0) l.label("Answer a few questions and your accuracy appears here.", "Ответьте на несколько заданий, и здесь появится точность.")
+                    else if (!s.exam.isExam) l.label("${independent.size} of $checked checked answers were new and unaided. Writing and speaking are saved for reflection.",
+                        "Новых ответов без подсказок: ${independent.size} из $checked. Письмо и устная речь сохраняются для самопроверки.")
                     else l.label("${independent.size} independent of $checked checked answers. A training estimate, not an official SAT score or IELTS band.",
                         "${independent.size} самостоятельных из $checked проверенных ответов. Учебная оценка, не официальный SAT score или IELTS band."),
                     style = StudyType.Small, color = c.inkSoft)
@@ -75,14 +77,20 @@ fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt:
         }
         item {
             Row(Modifier.fillMaxWidth().padding(bottom = 24.dp).rise(2)) {
-                if (checked == 0) Stat("—", l.label("no hints", "без подсказок")) else StatCount(independent.size * 100 / checked, l.label("no hints", "без подсказок")) { "$it%" }
+                if (checked == 0) Stat("—", l.label("independent", "самостоятельно")) else StatCount(independent.size * 100 / checked, l.label("independent", "самостоятельно")) { "$it%" }
                 StatCount(rhythm.streak, l.label("day streak", "дней подряд"))
                 StatCount(StudyRhythm.minutes(rhythm.secondsByDay.values.sum()), l.label("minutes", "минут"))
             }
         }
+        item { GrowthCard(s, Modifier.padding(bottom = 20.dp).rise(3)) }
         item { Heatmap(rhythm, l, Modifier.rise(3)) }
         item { SectionLabel(l.label("Skills", "Навыки"), modifier = Modifier.padding(top = 28.dp, bottom = 4.dp).rise(4, enabled = entering)) }
-        itemsIndexed(skills, key = { _, skill -> skill.id }) { index, skill ->
+        val visibleSkills = if (s.exam.isExam) skills else skills.filter { it.id in s.journal?.explored.orEmpty() }
+        if (visibleSkills.isEmpty()) item {
+            Text(l.label("Visit a scene to see it here.", "Пройдите первую сцену, и она появится здесь."),
+                Modifier.padding(vertical = 12.dp), color = c.inkSoft, style = StudyType.Small)
+        }
+        itemsIndexed(visibleSkills, key = { _, skill -> skill.id }) { index, skill ->
             val state = states[skill.id] ?: SkillState(skill.id)
             Column(Modifier.padding(vertical = 12.dp).rise(index + 5, enabled = entering), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +140,7 @@ private fun Heatmap(rhythm: Rhythm, l: Language, modifier: Modifier = Modifier) 
     // Weeks ripple in from the oldest to this week; each cell grows from its centre.
     val wave = rememberGrowth(1f, 900)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(l.label("Activity", "Активность"), trailing = l.label("$studied days", "$studied дн."))
+        SectionLabel(l.label("Activity", "Активность"), trailing = l.label(if (studied == 1) "1 day" else "$studied days", "$studied дн."))
         Canvas(Modifier.fillMaxWidth().aspectRatio(HeatmapWeeks / 7f).semantics {
             contentDescription = l.label("Studied on $studied days in the last $HeatmapWeeks weeks", "Занятия в $studied дн. за последние $HeatmapWeeks недель")
         }) {
@@ -173,18 +181,20 @@ private fun HistoryRow(s: StudyUiState, attempt: Attempt, openRevision: (String)
     var openValue by rememberSaveable(attempt.id) { mutableStateOf(false) }
     val recordings = attempt.recordingPaths.ifEmpty { listOfNotNull(attempt.recordingPath) }
     val feedback = remember(s.feedback, attempt.id) { s.feedback.filter { it.attemptId == attempt.id } }
-    val writing = attempt.skillId == "ielts_writing" && attempt.correct == null && attempt.answer.isNotBlank()
+    val writing = attempt.correct == null && attempt.answer.isNotBlank() && attempt.errorType != "SKIPPED" &&
+        (attempt.skillId == "ielts_writing" || s.pack?.exercises?.any {
+            it.id == attempt.exerciseId && it.exam == attempt.exam && it.type == ExerciseType.WRITING
+        } == true)
     val versions = remember(s.revisions, attempt.workId) { s.revisions.values.count { it.saved && it.workId == (attempt.workId ?: "attempt:${attempt.id}") } }
-    val expandable = true
     Column {
-        Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(12.dp), c.paper, enabled = expandable) { openValue = !openValue }.padding(vertical = 12.dp),
+        Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(12.dp), c.paper) { openValue = !openValue }.padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(when (attempt.correct) { true -> Glyph.Check; false -> Glyph.Cross; null -> Glyph.Dot },
                 tint = when (attempt.correct) { true -> c.good; false -> c.bad; null -> c.inkSoft }, size = 20.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(s.pack?.skills?.find { it.id == attempt.skillId }?.title?.text(l) ?: attempt.skillId, style = StudyType.Strong.copy(fontSize = 15.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(attempt.answer.ifBlank { l.label("Skipped", "Пропущено") }, style = StudyType.Small.copy(fontSize = 13.sp), color = c.inkSoft,
+                Text(attempt.answer.ifBlank { if (recordings.isNotEmpty()) l.label("Recorded reply", "Аудиоответ") else l.label("Skipped", "Пропущено") }, style = StudyType.Small.copy(fontSize = 13.sp), color = c.inkSoft,
                     maxLines = if (openValue) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
@@ -201,7 +211,7 @@ private fun HistoryRow(s: StudyUiState, attempt: Attempt, openRevision: (String)
                 { openRevision(attempt.id) }, tone = Tone.Quiet, compact = true, arrow = true)
             if (recordings.isNotEmpty()) {
                 val player = remember { RecordingPlayback() }
-                DisposableEffect(player) { onDispose { player.stop() } }
+                StopPlaybackOnLeave(player)
                 recordings.forEachIndexed { index, path ->
                     StudyButton(l.label("Recording ${index + 1}", "Запись ${index + 1}"), { player.play(File(path)) }, tone = Tone.Quiet, compact = true, glyph = Glyph.Play)
                 }

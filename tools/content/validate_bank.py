@@ -329,5 +329,9 @@ if __name__ == '__main__':
     parser.add_argument('--report', type=Path, default=ROOT / 'docs/content/full-bank-validation.json')
     args = parser.parse_args()
     report = validate(args.pack)
+    if args.pack.resolve() == (ASSETS / 'content/seed-v1.json').resolve():
+        from validate_curriculum import validate as validate_curriculum
+        report['curriculum'] = validate_curriculum(read(args.pack), read, sha)
+    args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps({'status': 'PASS', 'counts': report['counts'], 'sha256': report['sha256']}, ensure_ascii=False))

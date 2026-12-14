@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
+import com.tomilov.stylishsat.curriculum.District
 import com.tomilov.stylishsat.domain.Exam
 import com.tomilov.stylishsat.domain.Language
 import com.tomilov.stylishsat.ui.components.*
@@ -44,15 +45,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Language and exam apply as they are tapped, so every later step is already in the learner's language. A tapped
+ * Language and mode apply as they are tapped, so every later step is already in the learner's language. A tapped
  * choice confirms itself for a moment before the next step slides in.
  */
 @Composable
-fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, startDiagnostic: () -> Unit) {
+fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, start: (shortDiagnostic: Boolean) -> Unit) {
     val l = s.language
     val c = Study.colors
     var step by rememberSaveable { mutableIntStateOf(0) }
-    var minutesValue by rememberSaveable { mutableIntStateOf(s.profile.dailyMinutes) }
+    var pickedModeValue by rememberSaveable { mutableStateOf<Exam?>(null) }
+    var minutesValue by rememberSaveable(s.exam) { mutableIntStateOf(s.profile.dailyMinutes) }
     val reduced = LocalReducedMotion.current
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
@@ -64,6 +66,12 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, startDiagnostic: () ->
         }
         Unit
     }
+    fun choose(mode: Exam) {
+        pickedModeValue = mode
+        vm.selectExam(mode)
+        advance(1)
+    }
+
     val back = rememberBackGesture()
     PredictiveBack(back, step, step > 0) { step-- }
     Column(Modifier.fillMaxSize().drawBehind { drawRect(lerp(c.paper, c.sunken, back.depth)) }.safeDrawingPadding()) {
@@ -75,7 +83,10 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, startDiagnostic: () ->
                 }
             }
             StepTrack(List(4) { if (it < step) Mark.Done else if (it == step) Mark.Now else Mark.Todo }, Modifier.weight(1f).padding(horizontal = 12.dp))
-            Text(l.label("Skip", "Пропустить"), Modifier.tapSurface(RoundedCornerShape(50), c.paper) { vm.finishOnboarding() }.padding(horizontal = 12.dp, vertical = 10.dp),
+            Text(l.label("Skip", "Пропустить"), Modifier.tapSurface(RoundedCornerShape(50), c.paper) {
+                if (pickedModeValue == null) vm.selectExam(Exam.FREE_ROAM)
+                vm.finishOnboarding()
+            }.padding(horizontal = 12.dp, vertical = 10.dp),
                 style = StudyType.Button, color = c.inkSoft)
         }
         AnimatedContent(step, Modifier.weight(1f), transitionSpec = {
@@ -91,29 +102,53 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, startDiagnostic: () ->
                 .padding(horizontal = 22.dp).padding(top = 28.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (current) {
                     0 -> {
-                        Wordmark(Modifier.padding(bottom = 28.dp).rise(0))
+                        Wordmark(Modifier.rise(0))
+                        WelcomeArt()
                         Question("Language · Язык", 1)
                         Choice("English", null, l == Language.EN, 2) { vm.selectLanguage(Language.EN); advance(0) }
                         Choice("Русский", null, l == Language.RU, 3) { vm.selectLanguage(Language.RU); advance(0) }
                     }
                     1 -> {
-                        Question(l.label("Which exam?", "Какой экзамен?"), 0)
-                        Choice("SAT", "Reading & Writing · Math", s.exam == Exam.SAT, 1) { vm.selectExam(Exam.SAT); advance(1) }
-                        Choice("IELTS Academic", "Reading · Listening · Writing · Speaking", s.exam == Exam.IELTS, 2) { vm.selectExam(Exam.IELTS); advance(1) }
+                        Question(l.label("Where do you want to start?", "С чего хотите начать?"), 0)
+                        Text(l.label("Switch any time. Each path keeps its own progress.", "Меняйте режим в любой момент. Прогресс сохраняется отдельно."),
+                            style = StudyType.Body, color = c.inkSoft)
+                        Choice("Free Roam", l.label("Everyday English in Port Linden. Explore at your own pace.",
+                            "Английский для жизни. Исследуйте Порт-Линден в своём темпе."), pickedModeValue == Exam.FREE_ROAM, 1) { choose(Exam.FREE_ROAM) }
+                        Choice("SAT", l.label("Reading & Writing · Math", "Чтение и письмо · Математика"), pickedModeValue == Exam.SAT, 2) { choose(Exam.SAT) }
+                        Choice("IELTS Academic", l.label("Reading · Listening · Writing · Speaking", "Чтение · Аудирование · Письмо · Устная речь"), pickedModeValue == Exam.IELTS, 3) { choose(Exam.IELTS) }
                     }
                     2 -> {
                         Question(l.label("Minutes a day?", "Сколько минут в день?"), 0)
-                        listOf(15, 30, 45, 60).forEachIndexed { index, value ->
+                        Text(l.label("Pick a comfortable goal. You can change it any time.", "Выберите удобную цель. Её всегда можно изменить."),
+                            style = StudyType.Body, color = c.inkSoft)
+                        val goals = if (s.exam.isExam) listOf(15, 30, 45, 60) else listOf(5, 10, 15, 20)
+                        goals.forEachIndexed { index, value ->
                             Choice(minutes(value, l), null, minutesValue == value, index + 1) { minutesValue = value; advance(2) }
                         }
                     }
                     else -> {
-                        MarkedText(l.label("Start with a diagnostic.", "Начните с диагностики."), StudyType.Headline, Modifier.rise(0), delayMillis = 220)
-                        Text(if (s.exam == Exam.SAT) l.label("16 questions · 8 domains", "16 заданий · 8 доменов") else "Reading · Listening · Writing · Speaking",
-                            Modifier.rise(1), style = StudyType.Body, color = c.inkSoft)
-                        Spacer(Modifier.height(20.dp))
-                        StudyButton(l.label("Start diagnostic", "Пройти диагностику"), { vm.finishOnboarding(minutesValue); startDiagnostic() },
-                            Modifier.fillMaxWidth().rise(2), tone = Tone.Ink, arrow = true)
+                        if (s.exam == Exam.FREE_ROAM) {
+                            WelcomeArt()
+                            val scene = s.history.curriculum?.book?.scenes?.first()
+                            MarkedText(scene?.title?.text(l).orEmpty(), StudyType.Headline, Modifier.rise(1))
+                            Text(l.label("Mia and Toast are waiting by the water. Meet them, then introduce someone of your own.",
+                                "Мия и Тост ждут вас у воды. Познакомьтесь с ними и представьте кого-нибудь сами."),
+                                style = StudyType.Body, color = c.inkSoft)
+                            StudyButton(l.label("Meet Mia", "Познакомиться с Мией"), { vm.finishOnboarding(minutesValue); start(false) },
+                                Modifier.fillMaxWidth().rise(2), arrow = true)
+                        } else {
+                            MarkedText(l.label("Find your starting point", "Найдите точку старта"), StudyType.Headline, Modifier.rise(0))
+                            val sat = s.exam == Exam.SAT
+                            Text(if (sat) l.label("16 questions across reading, writing and math. Your answers shape your first study route.",
+                                "16 заданий по чтению, письму и математике. По результатам составим первый маршрут.")
+                                else l.label("Reading, listening, writing and speaking. Your writing and speech are for self-review.",
+                                    "Чтение, аудирование, письмо и устная речь. Текст и запись вы проверяете сами."),
+                                Modifier.rise(1), style = StudyType.Body, color = c.inkSoft)
+                            StudyButton(l.label("Start diagnostic", "Пройти диагностику"), { vm.finishOnboarding(minutesValue); start(false) },
+                                Modifier.fillMaxWidth().rise(2), arrow = true)
+                            StudyButton(if (sat) l.label("Just 4 questions", "Только 4 вопроса") else l.label("One skill for now", "Пока один навык"),
+                                { vm.finishOnboarding(minutesValue); start(true) }, Modifier.fillMaxWidth(), tone = Tone.Line)
+                        }
                         StudyButton(l.label("Look around first", "Сначала осмотреться"), { vm.finishOnboarding(minutesValue) },
                             Modifier.fillMaxWidth().rise(3), tone = Tone.Quiet)
                     }
@@ -121,6 +156,11 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, startDiagnostic: () ->
             }
         }
     }
+}
+
+@Composable
+private fun WelcomeArt() {
+    PortPostcard(District.HARBOUR, Modifier.fillMaxWidth().aspectRatio(2.57f).clip(RoundedCornerShape(24.dp)))
 }
 
 @Composable

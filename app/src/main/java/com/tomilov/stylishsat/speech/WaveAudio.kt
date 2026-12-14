@@ -17,6 +17,17 @@ object WaveAudio {
         putShort(2); putShort(16); put("data".toByteArray()); putInt(dataBytes)
     }.array()
 
+    /** Check only the app recorder's fixed header and data length. No PCM buffer is loaded. */
+    fun isFinalized(file: File): Boolean = try {
+        RandomAccessFile(file, "r").use { input ->
+            val length = input.length() - HEADER_BYTES
+            length in 2L..(SAMPLE_RATE.toLong() * MAX_SECONDS * 2) && length % 2 == 0L &&
+                ByteArray(HEADER_BYTES).also(input::readFully).contentEquals(header(length.toInt()))
+        }
+    } catch (_: java.io.IOException) {
+        false
+    }
+
     /** Repairs the length after process death, preserving every completely recorded sample. */
     fun repairHeader(file: File) {
         if (file.length() < HEADER_BYTES) return

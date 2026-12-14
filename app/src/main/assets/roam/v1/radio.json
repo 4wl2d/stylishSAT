@@ -1,0 +1,616 @@
+[
+  {
+    "id": "radio-first-song",
+    "title": {"en": "Call in from the pier", "ru": "Позвоните в эфир с причала"},
+    "goal": {"en": "Ask and answer questions about a finished event.", "ru": "Расспросите о прошлом событии и расскажите, что произошло."},
+    "phrase": "What did you find? I found …",
+    "notice": {
+      "en": "Use the simple past for something that happened at a particular time. Some verbs take -ed, like “played”. Others change, as in “find → found”. In a question with “did”, use the base form of the main verb.",
+      "ru": "Чтобы рассказать о событии в прошлом, используйте Past Simple. У одних глаголов появляется окончание -ed, как в played. У других меняется сама форма, как в паре find → found. В вопросе с did основной глагол ставьте в начальную форму."
+    },
+    "example": "Jo: What did you find at the ferry terminal this morning?\nMina: I found a piano by the ticket office. I played one song.",
+    "insight": {
+      "en": "“Did” marks the past in Jo’s question, so “find” keeps its base form. In her answer, Mina uses “found” and “played” to tell the story in order.",
+      "ru": "В вопросе Джо на прошлое указывает did, поэтому за ним идёт find. В ответе Мина по порядку рассказывает, что случилось, и использует found и played."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Mina tells Port Linden Radio, “I stopped to play the piano on my way to work.” What happened?",
+        "options": ["She stopped playing and went to work.", "She paused her trip so she could play a song.", "She played music at work."],
+        "key": "She paused her trip so she could play a song.",
+        "hint": {"en": "Did Mina stop walking or stop making music?", "ru": "Мина перестала идти или перестала играть?"},
+        "why": {"en": "“Stopped to play” gives the reason for the stop. “Stopped playing” would mean the music ended.", "ru": "Слова stopped to play объясняют, зачем Мина остановилась. Если бы она закончила играть, было бы stopped playing."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use the simple past of hear. “Yesterday I ___ a song by the boats.”",
+        "key": "heard",
+        "hint": {"en": "This verb has an irregular past form. Keep the letters in “hear”.", "ru": "Это неправильный глагол. Сохраните все буквы слова hear."},
+        "why": {"en": "“Yesterday” puts the sound in the past. Add “d” to “hear” to get “heard”.", "ru": "Yesterday указывает на прошлое. К hear добавляется только буква d, получается heard."}
+      },
+      {
+        "kind": "read",
+        "text": "Hi Jo, I play the piano at home, but I never play for other people. This morning a little boy at the ferry terminal asked for a song. I said yes. When I finished, six people behind me clapped. I had no idea they were there! Mina",
+        "prompt": "What surprised Mina?",
+        "options": ["More people listened than she expected.", "The boy played a song for her.", "She knew everyone by the piano."],
+        "key": "More people listened than she expected.",
+        "hint": {"en": "Compare who asked for music with who clapped.", "ru": "Сравните, кто попросил сыграть и кто потом зааплодировал."},
+        "why": {"en": "One boy asked, but six people behind her clapped. Mina only noticed them at the end.", "ru": "Попросил один мальчик, а за спиной у Мины зааплодировали шесть человек. Она заметила их только в конце."}
+      },
+      {
+        "kind": "listen",
+        "text": "I took the early boat today and got to the pier before eight. I heard someone playing the piano. I wanted to stay for another song, but my bus came and I had to run.",
+        "prompt": "Why did the caller leave the piano?",
+        "options": ["The next boat arrived.", "The music ended for the day.", "It was time to catch the bus."],
+        "key": "It was time to catch the bus.",
+        "hint": {"en": "Listen for the change of plan after “but”.", "ru": "Обратите внимание на то, что изменилось после but."},
+        "why": {"en": "The caller had already taken the boat. The bus came just as the caller wanted to hear more.", "ru": "Поездка на пароме уже закончилась. Хотелось послушать ещё, но подошёл автобус."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "Fix the host’s question, “Where did you sat?” Replace only sat.",
+        "key": "sit",
+        "hint": {"en": "Which word already puts the question in the past?", "ru": "Какое слово уже указывает на прошедшее время?"},
+        "why": {"en": "“Did” carries the past tense. The question is “Where did you sit?”", "ru": "В вопросе “Where did you sit?” на прошлое уже указывает did."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "Jo asks, “What did you play for the boy?” Which answer names the music?",
+        "options": ["I played for about a minute.", "I played an old song about the sea.", "I played it on the old piano in the hall."],
+        "key": "I played an old song about the sea.",
+        "hint": {"en": "Is Jo asking about the time, the song or the instrument?", "ru": "Джо спрашивает о времени, о песне или об инструменте?"},
+        "why": {"en": "“An old song about the sea” tells Jo what the boy heard. “A minute” tells her how long it lasted.", "ru": "Слова an old song about the sea дают понять, что услышал мальчик. A minute отвечает на вопрос о длительности."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "A friend sent you a photo from a street market yesterday. Ask about a purchase on that trip.",
+        "options": ["What did you buy there?", "What do you usually buy there?", "What will you buy next time?"],
+        "key": "What did you buy there?",
+        "hint": {"en": "Think of one visit that is over.", "ru": "Речь идёт об одном походе на рынок, который уже закончился."},
+        "why": {"en": "“Did you buy” asks about that visit. “Usually” suggests a habit, and “next time” points forward.", "ru": "Did you buy относится к той поездке. Usually указывает на привычку, а next time — на будущее."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "Leo left the café early. Ask about the time, using he. “When ___ leave?” Type the two missing words in the simple past question.",
+        "key": "did he",
+        "hint": {"en": "Put the helping verb before the person.", "ru": "Поставьте вспомогательный глагол перед местоимением."},
+        "why": {"en": "“When did he leave?” uses “did” before “he” and keeps “leave” in its base form.", "ru": "В вопросе “When did he leave?” перед he стоит did, а leave остаётся в начальной форме."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Send Jo a two-sentence message about a sound you heard yesterday. Say where you were and what you did next.",
+        "sample": "Yesterday I heard a drum outside my flat. I opened the window and saw a parade.",
+        "checks": [
+          {"en": "Did I say what I heard and where?", "ru": "Из сообщения понятно, что и где мне довелось услышать?"},
+          {"en": "Did I use a past verb for my next action?", "ru": "Следующее действие описано глаголом в прошедшем времени?"}
+        ],
+        "hint": {"en": "Start with the sound. Think of one thing it made you do.", "ru": "Начните со звука. Вспомните, что вы сделали, когда его услышали."},
+        "why": {"en": "The first line places the drum outside the flat. “Opened” and “saw” show how the listener traced the sound.", "ru": "В первой фразе слышен барабан за окном. Глаголы opened и saw показывают, как удалось выяснить, откуда звук."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "Interview someone who took the first ferry this morning. Ask two short questions about the trip, one about a person and one about a place.",
+        "sample": "Who did you meet on the boat? Where did you sit?",
+        "checks": [
+          {"en": "Did I ask about both a person and a place?", "ru": "Есть вопросы и о человеке, и о месте?"},
+          {"en": "Did I use a base verb after did you in each question?", "ru": "В обоих вопросах после did you стоит глагол в начальной форме?"}
+        ],
+        "hint": {"en": "Try starting one question with “Who” and the other with “Where”.", "ru": "Попробуйте начать один вопрос с Who, а второй с Where."},
+        "why": {"en": "The passenger can answer with a name and a seat. “Did you meet” and “did you sit” both refer to the finished trip.", "ru": "В ответ пассажир может назвать имя и место на пароме. Обе конструкции, did you meet и did you sit, относятся к завершившейся поездке."}
+      }
+    ]
+  },
+  {
+    "id": "radio-ticket-window",
+    "title": {"en": "Interview a ticket seller", "ru": "Возьмите интервью у кассира"},
+    "goal": {"en": "Ask about old routines and explain what has changed.", "ru": "Расспросите о прежних привычках и объясните, что изменилось."},
+    "phrase": "Did you use to …? I used to …",
+    "notice": {
+      "en": "Use “used to” plus a base verb for a past habit or situation that has changed. It can describe a routine or even where something was. After “did” or “didn’t”, write “use to”. For one event on a particular day, use the simple past.",
+      "ru": "Конструкция used to с глаголом в начальной форме описывает то, что раньше повторялось или было иначе. Так можно говорить и о привычке, и о том, где что-то находилось. После did или didn’t пишите use to. Для разового события в конкретный день подойдёт Past Simple."
+    },
+    "example": "Jo: Did you use to sell tickets here, Rosa?\nRosa: Yes. The piano used to stand right by my window. Now it’s across the hall.",
+    "insight": {
+      "en": "Jo asks about Rosa’s old job. “Used to stand” describes the piano’s former place, even though the piano never moved by itself.",
+      "ru": "Джо спрашивает о прежней работе Розы. Слова used to stand описывают, где раньше стояло пианино. Для used to не обязательно действие, которое кто-то повторял."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Rosa says, “I used to know every ferry captain by name.” What does she suggest?",
+        "options": ["She is learning all their names now.", "She met every captain on one special day.", "She knew all their names then, but things have changed."],
+        "key": "She knew all their names then, but things have changed.",
+        "hint": {"en": "Is Rosa looking back at one meeting or a period of her life?", "ru": "Роза вспоминает одну встречу или целый период жизни?"},
+        "why": {"en": "“Used to know” describes a past situation and suggests it no longer holds. It gives no date for meeting anyone.", "ru": "Used to know описывает прежнюю ситуацию и даёт понять, что сейчас всё иначе. Дату знакомства Роза не называет."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Rosa sold paper tickets every day. Now a machine sells them. Complete with two words using use. “I ___ sell tickets by hand.”",
+        "key": "used to",
+        "hint": {"en": "This is a positive statement about an old routine.", "ru": "Это утвердительная фраза о том, что раньше повторялось."},
+        "why": {"en": "The daily routine ended when the machine took over. In a positive statement, “used” has a final “d”.", "ru": "Прежнюю работу Розы теперь выполняет автомат. В утвердительной фразе у used на конце пишется d."}
+      },
+      {
+        "kind": "read",
+        "text": "From Rosa’s notebook\nWe used to keep a jar of buttons by the piano. Every time a child played a song, I let them pick a button. Some came back with a new song every week. Yesterday a woman showed me a coat with seven different buttons and asked if I remembered her.",
+        "prompt": "Why might the woman have shown Rosa her coat?",
+        "options": ["She wanted Rosa to fix a loose button.", "She may have earned the buttons by playing as a child.", "She hoped to buy a ticket with a button."],
+        "key": "She may have earned the buttons by playing as a child.",
+        "hint": {"en": "What could a young musician take home after each song?", "ru": "Что юный музыкант мог унести с собой после каждой песни?"},
+        "why": {"en": "A different button for each song would explain the unusual coat. Asking to be remembered links the woman to Rosa’s old routine.", "ru": "Если за каждую песню выбирать по пуговице, понятно, откуда такое необычное пальто. Вопрос женщины о том, помнит ли её Роза, связывает встречу с прошлым."}
+      },
+      {
+        "kind": "listen",
+        "text": "When I worked at the ticket window, the last boat used to leave at ten at night. My shift ended half an hour later. Now the boats run all night, but I finish work at the library at five in the afternoon.",
+        "prompt": "What is true about the speaker now?",
+        "options": ["Her working day ends earlier.", "She sells ferry tickets at night.", "She takes the last boat at ten."],
+        "key": "Her working day ends earlier.",
+        "hint": {"en": "Follow the change of job as well as the change in boat times.", "ru": "Проследите, как изменились и работа, и расписание паромов."},
+        "why": {"en": "She describes late nights at the ticket window and a five o’clock finish at the library. The boats run all night now.", "ru": "Раньше она работала в кассе допоздна, а теперь заканчивает работу в библиотеке в пять. Паромы сейчас ходят всю ночь."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "Edit the written question “Did children used to play here?” Replace only used.",
+        "key": "use",
+        "hint": {"en": "The opening word already marks the past.", "ru": "Первое слово уже указывает на прошлое."},
+        "why": {"en": "In a question starting with “did”, write “Did children use to play here?” The two forms sound very similar.", "ru": "После did пишите “Did children use to play here?” На слух use to и used to в таких фразах почти не различаются."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "Rosa says, “The whole hall used to sing on Fridays.” Invite her to tell you more about those evenings.",
+        "options": ["Which songs are you going to sing this Friday?", "Could you sing for us right now?", "What songs did people use to sing together?"],
+        "key": "What songs did people use to sing together?",
+        "hint": {"en": "Stay with Rosa’s memory. Give her room to describe it.", "ru": "Продолжите разговор о воспоминании Розы. Дайте ей возможность рассказать подробнее."},
+        "why": {"en": "Asking which songs people sang brings out details of the old Fridays. The other requests move to the present or future.", "ru": "Вопрос о песнях помогает представить те пятничные вечера. Остальные реплики переводят разговор на настоящее или будущее."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "A photo caption needs to describe one event on a school trip last May. Which sentence fits?",
+        "options": ["We used to sleep in tents every summer.", "We slept in a tent for the first time that night.", "We usually sleep in tents on trips."],
+        "key": "We slept in a tent for the first time that night.",
+        "hint": {"en": "Look for words that narrow the memory to a single night.", "ru": "Найдите слова, которые относят воспоминание к одной ночи."},
+        "why": {"en": "The words “for the first time” and “that night” single out one experience. “Used to sleep” would suggest a pattern over time.", "ru": "Слова for the first time и that night выделяют один случай. Used to sleep звучало бы как описание привычки."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "You swim every morning now. Say that this is a new routine. “I ___ swim before work.” Use the contracted negative of used to in three words, with use in its base form.",
+        "key": "didn't use to",
+        "hint": {"en": "Make the helping verb negative. Check which verb needs the past ending.", "ru": "Сократите отрицательную форму вспомогательного глагола. Проверьте, на каком глаголе нужно обозначить прошедшее время."},
+        "why": {"en": "“Didn’t” makes the sentence negative and puts it in the past. Use the base form “use” before “to”.", "ru": "Didn’t передаёт и отрицание, и прошедшее время, поэтому перед to остаётся начальная форма use."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Write a caption for an old photo of your street. Give one detail that used to be there and say what is there now.",
+        "sample": "A fish shop used to stand on this corner. Now you can get your bike fixed here.",
+        "checks": [
+          {"en": "Did I use used to with a base verb for the old scene?", "ru": "В описании прошлого после used to стоит глагол в начальной форме?"},
+          {"en": "Can someone picture the same spot today?", "ru": "По подписи можно представить, как это место выглядит сегодня?"}
+        ],
+        "hint": {"en": "Pick one doorway or corner visible in the photo.", "ru": "Выберите на фотографии один подъезд или угол улицы."},
+        "why": {"en": "“This corner” and “here” keep the camera in one place. The change from fish to bike repairs makes the contrast easy to picture.", "ru": "This corner и here указывают на одно место. По двум деталям легко представить перемену — раньше там продавали рыбу, теперь чинят велосипеды."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "Invite a neighbour to talk about childhood journeys. Ask how they used to get to school, then ask about one particular day.",
+        "sample": "How did you use to get to school? What happened on your first day?",
+        "checks": [
+          {"en": "Did my first question ask about a repeated journey?", "ru": "В первом вопросе речь об обычной дороге в школу?"},
+          {"en": "Did my next question pick out one day in the past?", "ru": "Во втором вопросе выделен один день в прошлом?"}
+        ],
+        "hint": {"en": "Move from the ordinary trip to a day the neighbour might remember.", "ru": "Начните с привычного маршрута, а потом выберите день, который мог запомниться."},
+        "why": {"en": "“How did you use to …?” asks about a routine. “What happened …?” invites your neighbour to tell the story of one day.", "ru": "Вопрос с did you use to помогает узнать о привычке. What happened переводит разговор на первый день и позволяет собеседнику самому его описать."}
+      }
+    ]
+  },
+  {
+    "id": "radio-ferry-horn",
+    "title": {"en": "Catch a sound on tape", "ru": "Запишите звук на причале"},
+    "goal": {"en": "Describe what was in progress when something else happened.", "ru": "Скажите, что происходило в момент другого события."},
+    "phrase": "I was playing when …",
+    "notice": {
+      "en": "Use “was” or “were” plus a verb ending in “-ing” to put the listener in the middle of an action. Use the simple past for a new event that happens during it. “When” can introduce that event. The first action may continue afterwards.",
+      "ru": "Чтобы слушатель представил действие в самом разгаре, используйте was или were и глагол с окончанием -ing. Для нового события на этом фоне подойдёт Past Simple. Его можно ввести словом when. Первое действие при этом может продолжаться."
+    },
+    "example": "Jo: What’s that low sound on the recording?\nMina: I was playing the last line when a ferry sounded its horn. I carried on.",
+    "insight": {
+      "en": "Mina was already playing when the horn came in. “I carried on” tells us she kept playing through the noise.",
+      "ru": "К моменту гудка Мина уже играла. По словам I carried on понятно, что она продолжила играть, несмотря на шум."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "“We were testing the microphone when the boat arrived.” What was already happening as the boat came in?",
+        "options": ["The microphone test was under way.", "The boat was leaving the pier.", "The microphone test was over."],
+        "key": "The microphone test was under way.",
+        "hint": {"en": "Which action do we see from the middle?", "ru": "Какое действие мы застаём в самом разгаре?"},
+        "why": {"en": "“Were testing” puts the arrival inside the test. We don’t know when the test finished.", "ru": "Were testing показывает, что к прибытию парома проверка уже шла. Когда она закончилась, мы не знаем."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Put hold in the past continuous. “I ___ the microphone when a wave hit the steps.”",
+        "key": "was holding",
+        "hint": {"en": "Start with the past form of “be” that goes with “I”.", "ru": "Начните с формы глагола be в прошедшем времени, которая подходит к I."},
+        "why": {"en": "“Was holding” describes the position of the microphone as the wave hit. “Held” alone could sound like a separate action.", "ru": "Was holding показывает, что в момент удара волны микрофон уже был в руках. Held могло бы прозвучать как отдельное действие."}
+      },
+      {
+        "kind": "read",
+        "text": "Jo, please keep the middle of the recording. I was singing the high part when the ferry horn came in on exactly the right note. I nearly laughed, but I made it to the end of the song. That boat is a better singer than my brother. Mina",
+        "prompt": "Why does Mina want Jo to keep the noisy part?",
+        "options": ["It proves that her brother sang with her.", "It covers a long break in the song.", "The horn sounds like it belongs in the music."],
+        "key": "The horn sounds like it belongs in the music.",
+        "hint": {"en": "What makes Mina joke about the boat’s singing?", "ru": "Почему Мина шутит о том, как поёт паром?"},
+        "why": {"en": "The horn came in on the right note while Mina was singing. Her brother appears only in the joke.", "ru": "Гудок попал в нужную ноту как раз во время пения Мины. Брата она упомянула только ради шутки."}
+      },
+      {
+        "kind": "listen",
+        "text": "I was standing outside the ferry hall when I heard a crash. I ran in and found the piano player still playing. A man was picking up coins from the floor. His tin had fallen off the bench.",
+        "prompt": "What most likely made the loud noise?",
+        "options": ["The piano player shut the piano.", "A tin of coins fell to the floor.", "Someone ran out of the hall."],
+        "key": "A tin of coins fell to the floor.",
+        "hint": {"en": "Picture what the caller saw on the floor after the crash.", "ru": "Представьте, что после грохота оказалось на полу."},
+        "why": {"en": "The piano music continued. The fallen tin and the scattered coins explain the sudden crash.", "ru": "Музыка не прерывалась. Внезапный грохот объясняют упавшая жестянка и рассыпавшиеся монеты."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "Fix the agreement in “Two passengers was dancing when the lights came on.” Replace only was.",
+        "key": "were",
+        "hint": {"en": "Which pronoun can replace “two passengers”?", "ru": "Мысленно замените two passengers одним местоимением."},
+        "why": {"en": "“Two passengers” is a plural subject. Use “were dancing”, just as you would with “they”.", "ru": "Two passengers можно заменить на they. С подлежащим во множественном числе нужна форма were dancing."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "Jo asks a witness, “What were you doing the moment the music stopped?” Which reply describes an action still in progress when the music stopped?",
+        "options": ["I was tying my shoe by the ticket desk.", "I walked over to the piano afterwards.", "I’d just finished buying my ticket."],
+        "key": "I was tying my shoe by the ticket desk.",
+        "hint": {"en": "Find an action in progress at that instant.", "ru": "Найдите действие, которое происходило именно в ту секунду."},
+        "why": {"en": "“Was tying” shows the action in progress. “Afterwards” moves past the silence, and “just finished” looks back a moment.", "ru": "Was tying показывает действие в процессе. Afterwards переносит нас вперёд, а just finished отсылает к тому, что закончилось чуть раньше."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "A café manager is checking a delivery. You began counting cups before the driver arrived and finished after. Which account fits?",
+        "options": ["I started counting when the driver arrived.", "I finished counting before the driver arrived.", "I was counting cups when the driver arrived."],
+        "key": "I was counting cups when the driver arrived.",
+        "hint": {"en": "Imagine one long action with the arrival somewhere inside it.", "ru": "Представьте одно долгое действие, во время которого приехал водитель."},
+        "why": {"en": "“Was counting” places the arrival between the start and the end of the count. “Started counting” would move the start too late.", "ru": "Was counting помещает приезд водителя между началом и концом подсчёта. Со started counting получилось бы, что считать начали слишком поздно."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "Your friends were halfway through a swim when it began to rain. Complete “They ___ when it started to rain.” Use swim in the past continuous.",
+        "key": "were swimming",
+        "hint": {"en": "Match “be” to “they” and check the last consonant of “swim” before adding “-ing”.", "ru": "Согласуйте be с they и проверьте последнюю согласную в swim перед добавлением -ing."},
+        "why": {"en": "Use “were” with “they”. Double the final “m” in “swimming”. The rain starts during the swim.", "ru": "С they нужна форма were. В слове swimming буква m удваивается. Дождь начинается, когда друзья уже плывут."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Leave the radio editor a note about an unexpected noise in an interview. Describe what was happening when it began and say whether to keep it.",
+        "sample": "Rosa was telling us about her first shift when the old clock struck twelve. Keep it in. That’s the clock she remembers!",
+        "checks": [
+          {"en": "Can the editor tell which action was in progress when the sound began?", "ru": "Редактору понятно, что происходило в момент появления звука?"},
+          {"en": "Did I give a clear decision about keeping the sound?", "ru": "В записке ясно сказано, оставить ли звук?"}
+        ],
+        "hint": {"en": "Picture a sound that might add something to the story or make it hard to hear.", "ru": "Представьте звук, который помогает рассказу или мешает разобрать слова."},
+        "why": {"en": "“Was telling” sets up the interview and “struck” marks the instant the clock joins in. The editor learns why that particular sound matters.", "ru": "Was telling задаёт фон, а struck отмечает момент, когда пробили часы. Редактор понимает, почему важен именно этот звук."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "Tell a friend about an interruption during a meal. Say what you were doing, what happened and whether you went back to your meal.",
+        "sample": "I was eating soup when the doorbell rang. I signed for a parcel and went back to my soup.",
+        "checks": [
+          {"en": "Did I pair an action in progress with a sudden event?", "ru": "В рассказе есть действие в процессе и внезапное событие на его фоне?"},
+          {"en": "Will my friend know what happened to the meal?", "ru": "Другу будет понятно, удалось ли доесть?"}
+        ],
+        "hint": {"en": "Use “when” to bring in the interruption. Add a short ending.", "ru": "Введите неожиданное событие с помощью when. Коротко расскажите, чем всё кончилось."},
+        "why": {"en": "The doorbell rings during the meal. “Went back” makes it clear the interruption was temporary.", "ru": "Звонок раздаётся за едой. По словам went back понятно, что после перерыва обед продолжился."}
+      }
+    ]
+  },
+  {
+    "id": "radio-unlikely-duet",
+    "title": {"en": "Tell the story of a duet", "ru": "Расскажите, как сложился дуэт"},
+    "goal": {"en": "Guide a listener from a first impression to a different outcome.", "ru": "Проведите слушателя от первого впечатления к неожиданной развязке."},
+    "phrase": "At first … Then … In the end …",
+    "notice": {
+      "en": "“At first” sets up an impression or situation that changes. “Then” moves the story on, and “in the end” gives the outcome. To give the first step in a list of instructions, use “first” on its own.",
+      "ru": "Слова at first вводят первое впечатление или ситуацию, которая потом изменится. Then продвигает рассказ дальше, а in the end подводит итог после нескольких событий. Чтобы назвать первый шаг в инструкции, достаточно first."
+    },
+    "example": "At first I thought the boy wanted my seat at the piano. Then he held up a violin. In the end we played three songs together.",
+    "insight": {
+      "en": "The violin changes the meaning of the boy’s visit. The last line gives us the result of that change, a duet.",
+      "ru": "Когда появляется скрипка, становится понятно, зачем подошёл мальчик. В последней фразе мы узнаём, чем всё закончилось — музыканты сыграли дуэтом."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "“At first I thought the violin case was empty.” What will the listener expect to hear next?",
+        "options": ["A list of steps for opening the case", "A reason the case is always empty", "Something that changed the speaker’s mind"],
+        "key": "Something that changed the speaker’s mind",
+        "hint": {"en": "Why would the speaker point out that this was an early impression?", "ru": "Зачем говорящий подчёркивает, что это было первое впечатление?"},
+        "why": {"en": "“At first” invites a contrast with what came later. The speaker may have noticed something inside the case.", "ru": "После at first мы ждём перемены. Возможно, потом внутри футляра что-то заметили."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use first with one preposition to signal a change of feeling. “___, I felt shy, but after one song I wanted to play all afternoon.”",
+        "key": "at first",
+        "hint": {"en": "This is a feeling that changed, rather than a step in a list.", "ru": "Здесь речь о чувстве, которое прошло. Перечисления действий нет."},
+        "why": {"en": "“At first” frames the shyness as temporary. The wish to keep playing shows how the feeling changed.", "ru": "At first даёт понять, что робость была временной. Потом уже хочется играть весь день."}
+      },
+      {
+        "kind": "read",
+        "text": "A note for Jo from the sound editor\nAt first I put the violin solo before the applause. Then I heard Mina say, “One more?” just after the clapping. I checked the longer recording. In the end I moved the solo to its proper place, after the pair had taken a bow.",
+        "prompt": "What did the editor realise about the solo?",
+        "options": ["It was an extra performance after the main set.", "It was the first thing the audience heard.", "It was recorded before Mina arrived."],
+        "key": "It was an extra performance after the main set.",
+        "hint": {"en": "Did the pair take a bow before the solo or after it?", "ru": "Когда музыканты поклонились — до соло или после него?"},
+        "why": {"en": "The pair had already taken a bow. Mina’s offer to play one more piece explains why the solo belongs after the applause.", "ru": "Музыканты уже поклонились. Предложение сыграть ещё одну пьесу объясняет, почему соло идёт после аплодисментов."}
+      },
+      {
+        "kind": "listen",
+        "text": "At first we planned to meet at the piano every Friday. Then the boy joined a football team and I started working weekends. We tried Monday evenings for a month. In the end we settled on Wednesday mornings before school.",
+        "prompt": "When should Jo visit to record the pair now?",
+        "options": ["On a Friday", "On a Wednesday morning", "On a Monday evening"],
+        "key": "On a Wednesday morning",
+        "hint": {"en": "Listen for the difference between a trial and a final choice.", "ru": "Отличите время, которое пробовали, от того, на котором остановились."},
+        "why": {"en": "Monday was a trial. “In the end” and “settled on” together mark Wednesday morning as the arrangement that stuck.", "ru": "По понедельникам встречались на пробу. По словам in the end и settled on понятно, что в итоге выбрали утро среды."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "One word is missing in “In end we decided to play outside.” Type only the word that belongs between In and end.",
+        "key": "the",
+        "hint": {"en": "The phrase needs a definite article.", "ru": "В этом выражении нужен определённый артикль."},
+        "why": {"en": "“In the end” is a fixed phrase for the eventual result. Keep the article even in a short radio script.", "ru": "In the end — устойчивое выражение со значением «в итоге». Артикль сохраняется даже в короткой реплике для эфира."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "Your guest pauses after “At first I was afraid to play in public.” Invite her to describe the turning point without guessing it.",
+        "options": ["Was it the applause that helped?", "Who taught you to play as a child?", "What changed for you?"],
+        "key": "What changed for you?",
+        "hint": {"en": "Choose a question that follows the change and leaves the cause open.", "ru": "Выберите вопрос, который продолжает мысль о перемене и оставляет причину открытой."},
+        "why": {"en": "“What changed?” lets the guest describe her own turning point. Asking about applause suggests a particular answer.", "ru": "Вопрос What changed позволяет гостье самой назвать переломный момент. Вопрос об аплодисментах уже подсказывает ответ."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "A new volunteer needs the first step of a routine, followed by “Then press the green button.” Which opening is clearest?",
+        "options": ["First, plug in the lamp.", "At first, I thought the lamp was broken.", "In the end, we borrowed a lamp."],
+        "key": "First, plug in the lamp.",
+        "hint": {"en": "The volunteer needs to know what to do right away.", "ru": "Волонтёру нужно понять, что сделать прямо сейчас."},
+        "why": {"en": "“First” introduces an instruction that leads into “then”. The other openings tell a personal story about the lamp.", "ru": "С First начинается последовательность действий, которую продолжит Then. В остальных фразах рассказывают историю про лампу."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "Link two steps in a recipe. “First, wash the apples. ___ slice them.” Type the four-letter word starting with t that means next.",
+        "key": "then",
+        "hint": {"en": "You are giving the second instruction in time order.", "ru": "Вы называете второе действие по порядку."},
+        "why": {"en": "“Then” moves from washing to slicing. Use “than”, with an “a”, for comparisons.", "ru": "Then переводит нас от мытья к нарезке. Слово than с буквой a используется для сравнений."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Write three lines for the radio website about meeting a stranger at the piano. Show an early misunderstanding, a clue and the outcome.",
+        "sample": "At first I thought the man was waving at me. Then I saw his friend behind me carrying a guitar. In the end all three of us played together.",
+        "checks": [
+          {"en": "Does a specific detail change the first impression?", "ru": "Есть конкретная деталь, которая меняет первое впечатление?"},
+          {"en": "Does the last line say how the meeting turned out?", "ru": "Из последней фразы понятно, чем закончилась встреча?"}
+        ],
+        "hint": {"en": "Let a glance or a gesture mean something different in the second line.", "ru": "Попробуйте во второй фразе раскрыть неожиданный смысл взгляда или жеста."},
+        "why": {"en": "The friend with the guitar explains the wave. The last line gives the surprise that everyone joined in anyway.", "ru": "Появление друга с гитарой объясняет, кому махал мужчина. Неожиданность в том, что в итоге сыграли все вместе."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "Tell a friend how a day out changed when the weather turned. Give the original plan, the change and what you ended up doing.",
+        "sample": "At first we wanted to walk to the beach. Then it started to pour. In the end we spent the afternoon playing cards in a café.",
+        "checks": [
+          {"en": "Can my friend hear the difference between the plan and what happened?", "ru": "На слух понятно, что было в планах и что произошло на самом деле?"},
+          {"en": "Did I use a phrase to introduce the final outcome?", "ru": "Есть ли перед развязкой слова, которые подводят итог?"}
+        ],
+        "hint": {"en": "Pause briefly between the plan, the weather and your new activity.", "ru": "Сделайте короткие паузы между планом, переменой погоды и новым занятием."},
+        "why": {"en": "“Wanted to” marks the walk as a plan. “Then” brings in the rain, and “in the end” tells your friend what you actually did.", "ru": "По словам wanted to понятно, что прогулка была в планах. С then начинается дождь, а in the end вводит рассказ о том, как прошёл день."}
+      }
+    ]
+  },
+  {
+    "id": "radio-folded-score",
+    "title": {"en": "Trace a hidden tune", "ru": "Узнайте историю найденных нот"},
+    "goal": {"en": "Make clear which of two past events happened earlier.", "ru": "Покажите, какое из двух событий в прошлом произошло раньше."},
+    "phrase": "By the time …, someone had already …",
+    "notice": {
+      "en": "Start from a moment in the past and use “had” plus a past participle to look further back. “By the time” introduces the later point, often in the simple past. “Already” stresses that the earlier event was complete. For a straightforward list of events in order, the simple past is usually enough.",
+      "ru": "Выберите момент в прошлом. Чтобы от него вернуться ещё дальше назад, используйте had и третью форму глагола. Оборот by the time вводит более поздний момент, часто в Past Simple, а already подчёркивает, что к тому времени другое событие уже произошло. Для обычного рассказа по порядку чаще всего хватает Past Simple."
+    },
+    "example": "Jo: Did the repairer find the music inside the piano?\nRosa: No. By the time he arrived, Mina had already pulled it out from behind a loose panel.",
+    "insight": {
+      "en": "The repairer’s arrival is the reference point. “Had already pulled” takes us back to Mina’s earlier discovery, even though we hear about it second.",
+      "ru": "Точка отсчёта — приход мастера. Форма had already pulled возвращает нас к находке Мины. О ней мы слышим позже, хотя это случилось раньше."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "“By the time Jo read the title, Rosa had recognised the tune.” Which happened first?",
+        "options": ["Rosa knew which tune it was.", "Jo read the title.", "Rosa heard Jo say the title."],
+        "key": "Rosa knew which tune it was.",
+        "hint": {"en": "The order of the clauses can differ from the order of events.", "ru": "События могут идти в другом порядке, чем части предложения."},
+        "why": {"en": "“Had recognised” puts Rosa’s discovery before Jo read the title. Hearing the title aloud is never mentioned.", "ru": "Had recognised показывает, что Роза узнала мелодию ещё до того, как Джо прочитала название. О чтении вслух речи нет."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use leave in the past perfect. “By the time we found the sheet music, the last ferry ___.”",
+        "key": "had left",
+        "also": ["had already left"],
+        "hint": {"en": "The ferry was gone at the moment of discovery. Use the same helper for every subject in this tense.", "ru": "К моменту находки паром уже ушёл. В этом времени для любого подлежащего нужен один и тот же вспомогательный глагол."},
+        "why": {"en": "“Had left” makes the earlier departure clear. The past participle of “leave” is “left”.", "ru": "Had left даёт понять, что паром ушёл раньше. Третья форма leave — left."}
+      },
+      {
+        "kind": "read",
+        "text": "The folded sheet was titled “For Nell”. We thought a passenger had written it at the ferry terminal. Then Rosa brought in a photograph from the old dance hall. There on the piano was the same torn page, its title easy to read. The photo was taken a year before the piano came to the pier.",
+        "prompt": "Which line can Jo safely put in the radio script?",
+        "options": ["Rosa had written the piece for a passenger.", "Someone had written the music before the piano reached the pier.", "The pianist had hidden the page just after the photo."],
+        "key": "Someone had written the music before the piano reached the pier.",
+        "hint": {"en": "Separate what the photograph shows from guesses about the writer.", "ru": "Отделите то, что видно на фотографии, от догадок об авторе."},
+        "why": {"en": "The older photograph shows the same torn page. It establishes an earlier date for the page but gives us no author or hiding place.", "ru": "На более раннем снимке виден тот же надорванный лист. Значит, он уже тогда существовал. Кто написал музыку и кто спрятал ноты, по снимку не выяснить."}
+      },
+      {
+        "kind": "listen",
+        "text": "I thought the tune was missing its last line. By the time I phoned the music teacher, she had already seen the photo. She asked me to unfold the bottom edge of the sheet. There were the last four bars.",
+        "prompt": "What had the teacher done before the phone call?",
+        "options": ["She had unfolded the sheet herself.", "She had written a new ending.", "She had looked at the picture."],
+        "key": "She had looked at the picture.",
+        "hint": {"en": "Use the call as your point in time. Which action was complete then?", "ru": "Возьмите за точку отсчёта звонок. Какое действие к тому времени уже завершилось?"},
+        "why": {"en": "She had already seen the photo when the call came. Unfolding the paper was her advice to the caller.", "ru": "К моменту звонка учительница уже видела снимок. Развернуть лист она посоветовала собеседнику."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "Correct the verb in “Someone had wrote a name in pencil.” Replace only wrote.",
+        "key": "written",
+        "hint": {"en": "After “had”, use the same form you would use after “has”.", "ru": "После had нужна та же форма, что и после has."},
+        "why": {"en": "The simple past of “write” is “wrote”. After “had”, use the past participle “written” to get “had written”.", "ru": "У write форма прошедшего времени — wrote, а третья форма — written. Здесь получается had written."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "Jo asks, “Was the piano still in the dance hall when you joined the band?” You joined in June. The piano went to the pier in May. Choose a clear answer.",
+        "options": ["No, they’d already moved it to the pier by then.", "Yes, they moved it the month after I joined.", "No, we took it to the pier together in June."],
+        "key": "No, they’d already moved it to the pier by then.",
+        "hint": {"en": "Stand in June and look back at the move in May.", "ru": "Мысленно перенеситесь в июнь и вспомните о переезде в мае."},
+        "why": {"en": "The move came a month before the speaker joined. “They’d moved” means “they had moved”. Here, “by then” points to June.", "ru": "Пианино перевезли за месяц до прихода музыканта. They’d moved здесь означает they had moved, а by then указывает на июнь."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "You sent a corrected menu at noon. The café printed the old one at eleven. Explain why your correction missed the print run.",
+        "options": ["I’d sent the changes by the time they printed it.", "They’d already printed it by the time I sent the changes.", "They printed it as soon as I sent the changes."],
+        "key": "They’d already printed it by the time I sent the changes.",
+        "hint": {"en": "Which action was already complete at noon?", "ru": "Какое действие уже завершилось к полудню?"},
+        "why": {"en": "Printing happened at eleven. “They’d already printed” places it before the noon message and explains why the old menu survived.", "ru": "Меню напечатали в одиннадцать. They’d already printed относит печать к моменту до отправки правок и объясняет, почему на бумаге остался старый текст."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "A tune was new to you at yesterday’s concert. “I ___ it before that evening.” Use the contracted negative past perfect of hear.",
+        "key": "hadn't heard",
+        "hint": {"en": "Make the helper negative, then add the past participle.", "ru": "Сократите вспомогательный глагол с отрицанием, затем добавьте третью форму основного глагола."},
+        "why": {"en": "“Hadn’t heard” looks back over the time before the concert. The first hearing happened that evening.", "ru": "Hadn’t heard относится ко всему времени до концерта. В тот вечер мелодия прозвучала для вас впервые."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Write two lines for the Port Linden archive. A photo taken in April shows a red piano. A receipt says it was painted blue in July. Explain what had changed by a concert in August.",
+        "sample": "The piano in the April photo was red. By the time the concert took place in August, someone had painted it blue.",
+        "checks": [
+          {"en": "Did I get the colours in the right order?", "ru": "Цвета указаны в верном порядке?"},
+          {"en": "Did I use had and a past participle for the change before the concert?", "ru": "Перемену до концерта передают had и третья форма глагола?"}
+        ],
+        "hint": {"en": "Use the concert as the point to look back from. You can leave the painter unnamed.", "ru": "Посмотрите на прошлое с момента концерта. Имя того, кто покрасил пианино, можно не указывать."},
+        "why": {"en": "The April colour gives a starting point. “Had painted” places the change before the August concert without guessing who did the work.", "ru": "Апрельский цвет даёт исходную точку. Had painted показывает, что к августовскому концерту пианино уже перекрасили. Гадать, кто это сделал, не пришлось."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "Explain to a friend why you missed a chance to meet a visiting musician. Say when you arrived and what had happened by then.",
+        "sample": "I got to the stage door at six. The band had already left for the station, so I never got to meet the drummer.",
+        "checks": [
+          {"en": "Did I give my arrival time as a reference point?", "ru": "Есть ли в рассказе точка отсчёта — время моего прихода?"},
+          {"en": "Can my friend tell what had already happened and why we missed each other?", "ru": "Понятно, что к этому моменту уже случилось и почему мы разминулись?"}
+        ],
+        "hint": {"en": "Start with your arrival, then go back one step to explain the empty doorway.", "ru": "Начните с момента прихода, затем вернитесь на шаг назад и объясните, почему у дверей никого не оказалось."},
+        "why": {"en": "The arrival at six anchors the story. “Had already left” explains the empty doorway and the missed meeting.", "ru": "Время прихода, шесть часов, задаёт точку отсчёта. Had already left объясняет, почему у дверей было пусто и встреча не состоялась."}
+      }
+    ]
+  },
+  {
+    "id": "radio-for-nell",
+    "title": {"en": "Pass on a caller’s clue", "ru": "Передайте подсказку слушательницы"},
+    "goal": {"en": "Report someone’s question without turning a guess into a fact.", "ru": "Передайте чужой вопрос так, чтобы догадка осталась догадкой."},
+    "phrase": "She asked if … / She asked where …",
+    "notice": {
+      "en": "When you report a yes or no question, use “asked if” or “asked whether”. For a question starting with “who”, “what”, “where” or “why”, keep the question word. In both cases use statement order, with the subject before its verb. Check whose point of view words like “my” and “your” refer to.",
+      "ru": "Если на вопрос можно ответить «да» или «нет», передайте его с помощью asked if или asked whether. В других вопросах сохраните вопросительное слово, например who, what, where или why. Дальше используйте порядок слов как в утверждении — сначала подлежащее, затем глагол. Проверьте, к кому относятся my и your при пересказе."
+    },
+    "example": "Caller: Is there a little boat under the title “For Nell”?\nJo to Mina: She asked if there was a little boat under the title.",
+    "insight": {
+      "en": "Jo changes “is there” to “there was” when reporting the earlier call. She passes on a question, so Mina still needs to check the page.",
+      "ru": "Пересказывая звонок, Джо меняет is there на there was. Она передаёт вопрос, поэтому Мине ещё нужно проверить, что нарисовано на листе."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "A caller asked whether Nell was the name of a boat. What do we know from that sentence alone?",
+        "options": ["The caller confirmed that Nell was a boat.", "The caller wanted to find out if Nell was a boat.", "The caller ruled out the idea that Nell was a boat."],
+        "key": "The caller wanted to find out if Nell was a boat.",
+        "hint": {"en": "Does the reporting verb give us an answer or a request for information?", "ru": "Глагол, который вводит пересказ, передаёт ответ или просьбу что-то выяснить?"},
+        "why": {"en": "“Asked whether” keeps both possibilities open. We know what the caller asked, but we still need evidence for the answer.", "ru": "После asked whether возможны оба ответа. Мы знаем, о чём спросила слушательница, а саму догадку ещё нужно проверить."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Report “Was the tune played at the launch?” Add one word that introduces the yes or no question. “Elsie asked ___ the tune had been played at the launch.”",
+        "key": "if",
+        "also": ["whether"],
+        "hint": {"en": "The speaker wants to know which of two possibilities is true.", "ru": "Говорящий хочет узнать, какой из двух вариантов верен."},
+        "why": {"en": "Both “if” and “whether” introduce the question. Use “that” to report a statement. Here the speaker is asking a question.", "ru": "Вопрос можно ввести и словом if, и словом whether. Слово that обычно вводит утверждение и здесь не передаст сомнения."}
+      },
+      {
+        "kind": "read",
+        "text": "Elsie called after we played “For Nell” on Port Linden Radio. She asked why we kept calling Nell a woman. Her father had owned a little ferry called Nell. Mina checked the music again. Under the title was a drawing of a boat with a star on the side, just like the one in Elsie’s family photograph.",
+        "prompt": "Which update captures both the question and the new evidence?",
+        "options": ["Elsie told us who wrote the tune and showed us the composer’s photograph.", "Elsie asked who drew the star, and Mina found the artist’s signature.", "Elsie questioned our assumption about Nell, and a picture on the music supports her idea."],
+        "key": "Elsie questioned our assumption about Nell, and a picture on the music supports her idea.",
+        "hint": {"en": "Check what Elsie challenged and what Mina could actually see.", "ru": "Сопоставьте, в чём усомнилась Элси и что на самом деле увидела Мина."},
+        "why": {"en": "Elsie questioned the idea that Nell was a woman. The matching star supports the ferry connection. Neither an artist nor a composer is identified.", "ru": "Элси усомнилась в том, что Нелл — женщина. Одинаковые звёзды на борту указывают на связь с паромом. Имя художника и имя композитора пока неизвестны."}
+      },
+      {
+        "kind": "listen",
+        "text": "I asked my aunt where she kept the programme from the launch. She found it inside a cookbook. Right there on the cover it says that the piece was written for the first crossing of our little ferry Nell.",
+        "prompt": "What did the caller originally ask her aunt?",
+        "options": ["Where she kept the programme", "Why the tune was in a cookbook", "Who wrote the piece for the ferry"],
+        "key": "Where she kept the programme",
+        "hint": {"en": "Separate the search question from the discovery on the cover.", "ru": "Отделите вопрос, с которого начались поиски, от находки на обложке."},
+        "why": {"en": "“Asked my aunt where” introduces a question about location. The programme turns up in a cookbook and reveals that the piece celebrated Nell’s first trip.", "ru": "Слова asked my aunt where вводят вопрос о месте. Программка нашлась в кулинарной книге, и из неё стало ясно, что пьесу посвятили первому рейсу парома «Нелл»."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "Fix “Jo asked where was the ferry.” Reorder only the three words after where. Use all three.",
+        "key": "the ferry was",
+        "hint": {"en": "Try saying the answer as a statement. Which part comes before the verb?", "ru": "Попробуйте произнести ответ как утверждение. Что в нём стоит перед глаголом?"},
+        "why": {"en": "The direct question is “Where was the ferry?” Inside Jo’s report, the subject “the ferry” comes before “was”.", "ru": "В прямом вопросе “Where was the ferry?” глагол стоит перед подлежащим. При пересказе после where сначала идёт the ferry, затем was."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "Elsie asks you, “Can you play the tune for my aunt?” You’re passing the request to Jo, who runs the show. Which reply keeps the listener’s meaning?",
+        "options": ["Elsie asked if we could play her aunt’s tune.", "Elsie asked if we could play the tune for her aunt.", "Elsie asked whether her aunt could play the tune for us."],
+        "key": "Elsie asked if we could play the tune for her aunt.",
+        "hint": {"en": "Who should put on the music, and who should hear the dedication?", "ru": "Кто должен поставить музыку и кому её хотят посвятить?"},
+        "why": {"en": "“We” refers to the radio team, and “my aunt” becomes “her aunt”. The request says who the music is for without claiming the aunt wrote it.", "ru": "We обозначает команду радиостанции, а my aunt становится her aunt. Просьба указывает, для кого включить музыку. Об авторстве тёти речи нет."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Anna, a guest at your hotel, asks, “Why is my room still cold?” Which message tells the manager what the guest asked, without inventing a cause?",
+        "options": ["The guest asked if her room was still cold.", "The guest said the heating had broken down.", "The guest asked why her room was still cold."],
+        "key": "The guest asked why her room was still cold.",
+        "hint": {"en": "Does the guest need confirmation of the temperature or an explanation?", "ru": "Гостье нужно подтверждение температуры или объяснение происходящего?"},
+        "why": {"en": "“Why” preserves the request for a reason. “If” would turn it into a yes or no question, and the guest never named a fault.", "ru": "Why сохраняет просьбу объяснить причину. С if получился бы вопрос с ответом «да» или «нет», а о конкретной поломке гостья не говорила."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "A neighbour asked, “When did the shop close?” Report it using the past perfect. “He asked when ___.” Use the shop and close in four words.",
+        "key": "the shop had closed",
+        "hint": {"en": "Start with the subject and build the earlier action with the past participle.", "ru": "Начните с подлежащего. Для предшествующего действия используйте третью форму глагола."},
+        "why": {"en": "“The shop” comes before “had closed” in the report. “When” introduces the question, so drop the original “did”.", "ru": "В пересказе the shop стоит перед had closed. Слово when сохраняется, а вспомогательный глагол did из прямого вопроса больше не нужен."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Send the producer a two-line handover. A listener asked, “Is there a recording of Nell’s first crossing?” You found a printed programme but no audio yet. Report both points.",
+        "sample": "A listener asked whether there was a recording of Nell’s first crossing. So far I’ve found a printed programme, but I’m still looking for audio.",
+        "checks": [
+          {"en": "Did I use if or whether and statement order for the listener’s question?", "ru": "В пересказе вопроса есть if или whether и прямой порядок слов?"},
+          {"en": "Did I distinguish the document I found from the recording I’m still looking for?", "ru": "Понятно, что документ уже найден, а поиски записи продолжаются?"}
+        ],
+        "hint": {"en": "Keep the listener’s question in the first line and the state of the search in the second.", "ru": "В первой строке передайте вопрос слушателя, во второй расскажите, как идут поиски."},
+        "why": {"en": "“Whether” leaves the recording’s existence open. “So far” tells the producer that the search is unfinished.", "ru": "Whether оставляет открытым вопрос о том, существует ли запись. По словам so far продюсер понимает, что поиски ещё идут."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "Close the radio story in your own words. Elsie asked, “Why do you think Nell was a woman?” A launch programme confirmed the tune was written for a ferry’s first trip. Report the question, reveal the answer and thank Elsie.",
+        "sample": "Elsie asked why we thought Nell was a woman. We only had a name, and we guessed wrong. A launch programme confirms the tune was written for a little ferry’s first trip. Thanks for calling, Elsie!",
+        "checks": [
+          {"en": "Did I put the subject before the verb after why?", "ru": "При пересказе вопроса после why подлежащее стоит перед глаголом?"},
+          {"en": "Did I name the source of the answer and thank the caller?", "ru": "В финале есть и ссылка на источник, и благодарность слушательнице?"}
+        ],
+        "hint": {"en": "Give the question a short pause before you reveal what the programme says.", "ru": "После вопроса сделайте короткую паузу, а потом расскажите, что написано в программке."},
+        "why": {"en": "“Why we thought” preserves the question in statement order. Naming the programme lets the audience hear how the mystery was solved.", "ru": "В обороте why we thought вопрос передан с прямым порядком слов. Благодаря упоминанию программки слушатели понимают, как удалось разгадать загадку."}
+      }
+    ]
+  }
+]

@@ -1,0 +1,615 @@
+[
+  {
+    "id": "streets-lantern-stall",
+    "title": {"en": "Find the lantern stall", "ru": "Найдите прилавок с фонариками"},
+    "goal": {"en": "Describe a place using nearby landmarks.", "ru": "Объясните, где находится нужное место, по ориентирам рядом."},
+    "phrase": "next to … / opposite … / between … and …",
+    "notice": {
+      "en": "Use “next to” for a close neighbour and “opposite” for a place facing you across a space, like a street. Use “between” when you give a landmark on each side. Keep the little word “to” in “next to”.",
+      "ru": "Если два места совсем рядом, скажите «next to». Если одно прямо напротив другого, например через дорогу, подойдёт «opposite». Слово «between» поможет указать ориентиры по обе стороны. В выражении «next to» не пропускайте «to»."
+    },
+    "example": "A: Jo, where do I buy a lantern?\nB: See the fruit stall? We're next to it, opposite the bank.",
+    "insight": {
+      "en": "The fruit stall is a neighbour. If you start at the bank, look across the street.",
+      "ru": "Фрукты продают по соседству с фонариками. Если вы стоите у банка, посмотрите на другую сторону улицы."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Jo says, “I'm next to the fountain.” Where is Jo?",
+        "options": ["Across the square from it.", "Right beside it.", "Halfway from it to the pier."],
+        "key": "Right beside it.",
+        "hint": {"en": "How far would Jo have to walk to touch the water?", "ru": "Далеко ли Джо идти до воды?"},
+        "why": {"en": "“Next to” puts Jo right by the fountain. You can use “beside” to describe the same spot.", "ru": "«Next to» означает, что Джо стоит рядом с фонтаном. Отдельное слово «beside» передаёт тот же смысл."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "The café is on my left. The flower stall is on my right. Use “between” or “opposite”. I'm ___ the café and the flower stall.",
+        "key": "between",
+        "hint": {"en": "Picture three places in a row. Which one is yours?", "ru": "Представьте три точки на одной линии. На какой из них стоите вы?"},
+        "why": {"en": "You are in the middle. “And” joins the two places on either side of you.", "ru": "Вы посередине. Союз «and» соединяет названия двух мест слева и справа от вас."}
+      },
+      {
+        "kind": "read",
+        "text": "Welcome to Port Linden market! There are two stalls with yellow roofs. The one next to the clock sells honey. The one opposite the clock sells paper lanterns. Both stalls take cash. For a free map of the lantern walk, ask the honey seller.",
+        "prompt": "You have a lantern but no map. Where do you go?",
+        "options": ["To the stall opposite the clock.", "To either yellow stall.", "To the stall next to the clock."],
+        "key": "To the stall next to the clock.",
+        "hint": {"en": "Find the person who gives out maps, then find their stall.", "ru": "Сначала выясните, кто раздаёт карты, а затем найдите нужный прилавок."},
+        "why": {"en": "The honey seller has the maps. Both roofs are yellow, so the clock tells you which stall to try.", "ru": "Карты раздаёт продавец мёда. Крыши у обоих прилавков жёлтые, поэтому ориентируйтесь на часы."}
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's Jo. I'm at the bakery now. Look across the road for a bench between two trees. That's where we'll meet. I'll bring us some warm bread.",
+        "prompt": "Where should you wait for Jo?",
+        "options": ["On the bench across from the bakery.", "At the bakery door.", "Under a tree beside the bakery."],
+        "key": "On the bench across from the bakery.",
+        "hint": {"en": "Jo mentions two places. Which one is for later?", "ru": "Джо называет два места. В каком из них вы встретитесь чуть позже?"},
+        "why": {"en": "Jo is buying bread now. “That's where we'll meet” points back to the bench between the trees.", "ru": "Сейчас Джо покупает хлеб. Фраза «That's where we'll meet» относится к скамейке между деревьями."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "The two shops share a wall. Add the one missing word in “The bookshop is next the bakery.”",
+        "key": "to",
+        "hint": {"en": "Look at the link between “next” and the name of the shop.", "ru": "Подумайте, как связать «next» с названием магазина."},
+        "why": {"en": "“Next to the bakery” tells us which shop is right beside the bakery.", "ru": "«Next to the bakery» означает «по соседству с пекарней». Оба слова перед «the bakery» нужны."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "A visitor asks, “Is the tea stall on this side of the road?” It's across the road beside the bank. Help them find it.",
+        "options": ["Yes, keep walking on this side until you pass the bank.", "No, it's across from the bank.", "No, it's over there, next to the bank."],
+        "key": "No, it's over there, next to the bank.",
+        "hint": {"en": "Check both the side of the road and the position of the bank.", "ru": "Проверьте, на какой стороне дороги киоск и где он относительно банка."},
+        "why": {"en": "“Over there” points to the other side. The bank and the tea stall are neighbours, so “across from the bank” would send the visitor back.", "ru": "«Over there» указывает на другую сторону дороги. Банк и киоск стоят рядом, а фраза «across from the bank» отправила бы прохожего обратно."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "At a long table, Jo sits on your left and Max sits on your right. Bea faces you. Which place is yours?",
+        "options": ["Between Jo and Bea.", "Opposite Bea.", "Opposite Max."],
+        "key": "Opposite Bea.",
+        "hint": {"en": "Who do you see when you look straight ahead?", "ru": "Кого вы видите, когда смотрите прямо перед собой?"},
+        "why": {"en": "You and Bea face each other across the table. Jo and Max are the people on either side of you.", "ru": "Вы с Беа сидите друг напротив друга за столом. Джо и Макс сидят по обе стороны от вас."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "Your hotel faces the station across a narrow street. Use an eight-letter word starting with “o”. The hotel is directly ___ the station.",
+        "key": "opposite",
+        "hint": {"en": "Imagine looking out of the hotel window straight at the station doors.", "ru": "Представьте, что из окна гостиницы вы видите прямо перед собой вход на вокзал."},
+        "why": {"en": "“Directly opposite” places the hotel straight across the street from the station.", "ru": "«Directly opposite» уточняет, что гостиница стоит как раз напротив вокзала."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Text Jo a meeting point in the market. Pick a spot and name a landmark on each side of it.",
+        "sample": "Meet me at the red bench between the juice stall and the clock.",
+        "checks": [
+          {"en": "Did you name the exact spot where you'll wait?", "ru": "Вы указали, где именно будете ждать?"},
+          {"en": "Did you put a different landmark on each side?", "ru": "Вы назвали два разных ориентира по обе стороны от места встречи?"}
+        ],
+        "hint": {"en": "Think of one thing to sit on and two things you can see beside it.", "ru": "Представьте, где можно присесть и что видно слева и справа."},
+        "why": {"en": "The colour helps Jo spot the bench. The juice stall and clock confirm it's the right one.", "ru": "Цвет поможет Джо заметить скамейку, а киоск с соком и часы — убедиться, что это та самая скамейка."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "A caller is at the bank. The bike shop is across the street, beside a café. Explain where to look in two short sentences.",
+        "sample": "Look across the street. The bike shop is next to the café.",
+        "checks": [
+          {"en": "Did you tell the caller which way to look?", "ru": "Вы сказали собеседнику, куда посмотреть?"},
+          {"en": "Did you say how close the shop is to the café?", "ru": "Вы объяснили, как близко к кафе находится магазин?"}
+        ],
+        "hint": {"en": "Start with the street, then zoom in on the café.", "ru": "Сначала укажите сторону улицы, затем назовите ориентир — кафе."},
+        "why": {"en": "The first sentence points the caller in the right direction. The café helps them pick out the shop.", "ru": "Первая фраза подсказывает, куда смотреть. Дальше собеседник сможет найти магазин по кафе."}
+      }
+    ]
+  },
+  {
+    "id": "streets-paper-workshop",
+    "title": {"en": "Guide Jo to the workshop", "ru": "Подскажите Джо дорогу в мастерскую"},
+    "goal": {"en": "Give walking directions with landmarks and turns.", "ru": "Объясните дорогу пешком, указывая ориентиры и повороты."},
+    "phrase": "Go past … and turn at …",
+    "notice": {
+      "en": "“Go past” means keep going until a place is behind you. “Turn at” tells someone where to change direction. To count streets on one side, say “take the second left” or “take the third right”.",
+      "ru": "«Go past» значит «пройдите мимо», оставив ориентир позади. «Turn at» указывает, где свернуть. Если считаете повороты с одной стороны, скажите «take the second left» или «take the third right»."
+    },
+    "example": "A: Do I turn left at the blue door?\nB: Go past the blue door and turn left at the clock. You'll see the paper workshop on your right.",
+    "insight": {
+      "en": "The door tells you you're on the right street. Save the left turn for the clock.",
+      "ru": "Синяя дверь подсказывает, что вы на нужной улице. Налево сворачивайте только у часов."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Your map says “Go past the school.” What should you do when you reach the school gate?",
+        "options": ["Keep walking along the street.", "Walk through the gate.", "Wait outside the gate."],
+        "key": "Keep walking along the street.",
+        "hint": {"en": "Where should the school be when you've done this step?", "ru": "Где должна оказаться школа, когда вы выполните это указание?"},
+        "why": {"en": "After you go past the gate, it's behind you. You stay on the street.", "ru": "Когда вы пройдёте мимо ворот, они останутся позади. Вы по-прежнему на улице."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use “past” or “passed”. Go ___ the red door and stop at the blue one.",
+        "key": "past",
+        "hint": {"en": "“Go” already gives you the action. You need a word that shows the route.", "ru": "Действие уже выражено словом «go». Нужно слово, которое указывает путь."},
+        "why": {"en": "In “go past”, “past” shows movement beyond a place. “Passed” is a verb form, as in “We passed the red door.”", "ru": "В «go past» слово «past» значит «мимо». «Passed» — форма глагола, например в предложении «We passed the red door»."}
+      },
+      {
+        "kind": "read",
+        "text": "Jo, the workshop has a new entrance. Walk past the bookshop and take the second right. There's a little park on the first right, so if you see swings, go back. Our door is under a string of orange lanterns.",
+        "prompt": "Jo turns right and sees swings. What went wrong?",
+        "options": ["Jo walked too far before turning.", "Jo turned one street too soon.", "Jo turned left at the bookshop."],
+        "key": "Jo turned one street too soon.",
+        "hint": {"en": "Match the swings to a place, then count the turns.", "ru": "Подумайте, где находятся качели, и посчитайте повороты."},
+        "why": {"en": "The swings are in the park on the first right. The workshop is down the next right.", "ru": "Качели стоят в парке за первым поворотом направо. К мастерской ведёт следующая улица справа."}
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, I'm bringing the paper for the lanterns. Could you meet me halfway? Walk past the hotel and turn right at the bridge. Wait by the steps on that corner. These boxes are heavy.",
+        "prompt": "Which part of the walk comes just before you stop?",
+        "options": ["Crossing the bridge.", "Turning right at the hotel.", "Turning right at the bridge."],
+        "key": "Turning right at the bridge.",
+        "hint": {"en": "Which landmark is on the corner with the steps?", "ru": "Какой ориентир находится на углу у ступенек?"},
+        "why": {"en": "You pass the hotel first. The turn is at the bridge, and the steps are right there on the corner.", "ru": "Сначала вы проходите мимо гостиницы. Поворот у моста, и тут же на углу находятся ступеньки."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "Fix the number word in “Take the two left after the lights.” You need the turn after the first left. Spell out the replacement word.",
+        "key": "second",
+        "hint": {"en": "You're giving the position of one turn in a sequence.", "ru": "Вы указываете, каким по счёту будет нужный поворот."},
+        "why": {"en": "“Second” picks out one turn. “Two left turns” would mean making two separate turns.", "ru": "«Second» указывает на один конкретный поворот. «Two left turns» означало бы, что нужно дважды свернуть налево."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "Jo asks, “Do I turn at the cinema?” The turn is left at the library just beyond it. Clear up the confusion.",
+        "options": ["Almost. Go past the cinema and turn left at the library.", "Yes, turn left just before you reach the cinema.", "Go straight past the library and take the next left after that."],
+        "key": "Almost. Go past the cinema and turn left at the library.",
+        "hint": {"en": "Which building should Jo reach first? Which one marks the turn?", "ru": "До какого здания Джо дойдёт сначала? У какого нужно повернуть?"},
+        "why": {"en": "“Almost” tells Jo the turn is close. The two instructions put the cinema first and the turn at the library.", "ru": "«Almost» даёт понять, что поворот уже близко. Сначала нужно пройти мимо кинотеатра, потом свернуть у библиотеки."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "In a museum, walk past the dinosaur and take the first left after it. One door opens on the left before the dinosaur. Two more open on the left after it. Which door do you take, counting from the start?",
+        "options": ["The first door.", "The third door.", "The second door."],
+        "key": "The second door.",
+        "hint": {"en": "Mark the dinosaur on an imaginary line of doors. Where do you start counting left turns?", "ru": "Представьте двери в ряд и отметьте, где стоит динозавр. С какого места вы отсчитываете повороты налево?"},
+        "why": {"en": "You pass one door before the dinosaur. The next door is the first one after it and the second overall.", "ru": "До динозавра вы проходите мимо одной двери. Следующая дверь будет первой после динозавра и второй от начала пути."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "A road ends at a wall. The station is to the right. Give the instruction in two words starting with “turn”. ___ at the wall.",
+        "key": "turn right",
+        "hint": {"en": "Say the action and the direction. You can leave out the name of the destination.", "ru": "Назовите действие и направление. Куда вы идёте, повторять не нужно."},
+        "why": {"en": "“Turn right” gives the action. “At the wall” tells the walker exactly when to do it.", "ru": "«Turn right» указывает, что нужно сделать, а «at the wall» — в каком месте."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Write a delivery note for the workshop. The driver must pass the post office, turn right at the gym and look for a green gate.",
+        "sample": "Go past the post office and turn right at the gym. Look for the green gate.",
+        "checks": [
+          {"en": "Did you make it clear which building to pass and where to turn?", "ru": "Понятно ли, какое здание нужно проехать и где свернуть?"},
+          {"en": "Did you include the direction of the turn and the colour of the gate?", "ru": "Вы указали направление поворота и цвет ворот?"}
+        ],
+        "hint": {"en": "Give the steps in the order the driver will see things.", "ru": "Перечислите ориентиры в том порядке, в каком их увидит водитель."},
+        "why": {"en": "The note separates the turn from the final thing to look for, so the driver can spot the right entrance.", "ru": "В первой фразе сказано, где свернуть, а во второй — как узнать нужный вход."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "Guide a friend from the square to the river. Invent a landmark to walk past and say which left turn to take after it.",
+        "sample": "Walk past the old clock. Take the second left after that and you'll see the river.",
+        "checks": [
+          {"en": "Did you name something your friend can see on the way?", "ru": "Вы назвали приметный ориентир по пути?"},
+          {"en": "Did you say which left turn to take after that landmark?", "ru": "Вы уточнили, на каком по счёту повороте после ориентира свернуть налево?"}
+        ],
+        "hint": {"en": "Pause after the landmark to give your friend time to picture it.", "ru": "Назовите ориентир и сделайте паузу, чтобы собеседник успел его представить."},
+        "why": {"en": "“After that” gives your friend a clear starting point for counting left turns.", "ru": "Благодаря «after that» понятно, откуда начинать отсчёт поворотов налево."}
+      }
+    ]
+  },
+  {
+    "id": "streets-meeting-gate",
+    "title": {"en": "Check the meeting gate", "ru": "Уточните, у каких ворот встреча"},
+    "goal": {"en": "Ask politely for help and check a detail you missed.", "ru": "Вежливо попросите о помощи и уточните, что вы не расслышали."},
+    "phrase": "Could you tell me where … is?",
+    "notice": {
+      "en": "Ask a stranger for directions with “Could you tell me where …?” Start with “Where is the gate?” and switch the order after the polite opening to “where the gate is”. If you heard part of the answer, check your guess with “Did you say …?”",
+      "ru": "Чтобы вежливо спросить дорогу у незнакомого человека, начните с «Could you tell me where …?». В прямом вопросе говорим «Where is the gate?», а после вежливого вступления меняем порядок слов на «where the gate is». Если вы расслышали только часть ответа, уточните догадку с помощью «Did you say …?»."
+    },
+    "example": "A: Excuse me, could you tell me where the lantern walk starts?\nB: At the west gate.\nA: Sorry, did you say the west gate?\nB: Yes, the one by the river.",
+    "insight": {
+      "en": "The first question asks for a place. The second gives the helper one detail to confirm over the noise of the crowd.",
+      "ru": "Сначала вы спрашиваете, где начало маршрута. Из-за шума в толпе приходится переспросить, и теперь собеседнику достаточно подтвердить одну деталь."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "You hear “Meet me by the … gate.” You think the missing word was “north”. Which question checks your guess?",
+        "options": ["What time shall we meet?", "Could you show me the way to the gate?", "Did you say the north gate?"],
+        "key": "Did you say the north gate?",
+        "hint": {"en": "Give the speaker a detail they can confirm or correct.", "ru": "Назовите деталь, которую собеседник сможет подтвердить или поправить."},
+        "why": {"en": "“Did you say …?” lets the speaker answer yes or give the correct name. Asking for directions assumes you already know which gate.", "ru": "На «Did you say …?» можно ответить «да» или назвать нужные ворота. Спрашивать дорогу удобнее, когда уже ясно, о каких воротах речь."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "A visitor is looking for the park. Put “is” and “it” in order. Could you tell me where ___?",
+        "key": "it is",
+        "hint": {"en": "Think of the start of the answer, “It's near the river.”", "ru": "Вспомните, как начинается ответ «It's near the river»."},
+        "why": {"en": "“Could you” already makes this a question. After “where”, the subject “it” comes before the verb “is”.", "ru": "Вопрос уже начинается с «Could you». После «where» сначала идёт подлежащее «it», а за ним глагол «is»."}
+      },
+      {
+        "kind": "read",
+        "text": "Jo, I asked a guide where the walk starts. She said to meet by the gate near the water. Then a band started playing and I missed the last part. There are two gates by the water, one by the boats and one by the pool. We still meet at six.",
+        "prompt": "Which message from Jo would solve the problem?",
+        "options": ["It's the gate beside the boats.", "The start is down by the water.", "Six is still fine for me."],
+        "key": "It's the gate beside the boats.",
+        "hint": {"en": "Cross out the details the writer already knows.", "ru": "Отметьте про себя, что автор сообщения уже знает."},
+        "why": {"en": "The time is clear and both gates are near the water. The boats identify just one of them.", "ru": "Время известно, и оба входа находятся у воды. Только у одного из них стоят лодки."}
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's Jo. The guide said to use the side entrance on Mill Street. I heard the street name twice, but a bus went by just as she gave the building number. Can you check that for me?",
+        "prompt": "What should you ask the guide to repeat?",
+        "options": ["The name of the street.", "The building number.", "The type of entrance."],
+        "key": "The building number.",
+        "hint": {"en": "Which part of the address did the noise cover?", "ru": "Какую часть адреса заглушил шум?"},
+        "why": {"en": "Jo knows it's the side entrance on Mill Street. The bus went by as the guide said the number.", "ru": "Джо уже знает про боковой вход на Милл-стрит. Шум автобуса заглушил именно номер дома."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "Fix “Could you tell me where are the steps?” Type only the last three words in the correct order.",
+        "key": "the steps are",
+        "hint": {"en": "Imagine answering in a full sentence. Keep that word order after “where”.", "ru": "Представьте, что вы отвечаете полным предложением. После «where» нужен такой же порядок слов, как в ответе."},
+        "why": {"en": "“Where are the steps?” works on its own. Inside this longer question, use “where the steps are”.", "ru": "«Where are the steps?» — самостоятельный вопрос. Внутри более длинного вопроса нужно «where the steps are»."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "A guide speaks too fast for you to catch any of the directions. Ask politely to hear them again at a slower pace.",
+        "options": ["Sorry, could you point to the gate on my map?", "Sorry, could you say that again a bit more slowly?", "Thanks, could you tell me when the gate closes?"],
+        "key": "Sorry, could you say that again a bit more slowly?",
+        "hint": {"en": "You need the same information again, with one change in how the guide speaks.", "ru": "Информация нужна та же. Подумайте, что стоит изменить в речи экскурсовода."},
+        "why": {"en": "“Again” asks for a repeat. “A bit more slowly” tells the guide what would help this time.", "ru": "«Again» выражает просьбу повторить, а «a bit more slowly» подсказывает, в каком темпе вам будет легче понять ответ."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "At a hotel, you heard “breakfast at seven” but missed the room name. Which question gets the missing detail?",
+        "options": ["Could you tell me where breakfast is served?", "Did you say breakfast starts at seven?", "Could you tell me whether breakfast is included?"],
+        "key": "Could you tell me where breakfast is served?",
+        "hint": {"en": "Decide whether you need a place, a time or a price detail.", "ru": "Определите, что нужно выяснить — место, время или условия оплаты."},
+        "why": {"en": "“Where breakfast is served” asks for the location. You already know the time, and the price is a separate question.", "ru": "«Where breakfast is served» поможет узнать, где подают завтрак. Время вам уже известно, а оплата — отдельный вопрос."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "Ask a stranger about the nearest cash machine. Use exactly four words. Start with “Could” and include “me”, “tell” and “you” once each. ___ where the nearest cash machine is?",
+        "key": "Could you tell me",
+        "hint": {"en": "Put the person you're asking before the action, and the person who needs the answer after it.", "ru": "Перед глаголом поставьте того, к кому обращаетесь, а после — того, кому нужен ответ."},
+        "why": {"en": "“Could you tell me” is a polite opening you can reuse before a question word like “where” or “when”.", "ru": "С «Could you tell me» удобно начинать вежливые вопросы, например со словами «where» или «when»."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Message a volunteer. You know the lantern walk starts at six. Ask where the group meets and check whether you heard “west gate” correctly.",
+        "sample": "Hi! Could you tell me where the group meets? Did you say the west gate?",
+        "checks": [
+          {"en": "Did you ask politely for the meeting place?", "ru": "Вы вежливо спросили о месте встречи?"},
+          {"en": "Did you give the volunteer a specific gate to confirm?", "ru": "Вы назвали конкретные ворота, чтобы волонтёр мог подтвердить вашу догадку?"}
+        ],
+        "hint": {"en": "Ask for the place first. Then mention the words you think you heard.", "ru": "Сначала спросите о месте. Затем повторите слова, которые вам удалось расслышать."},
+        "why": {"en": "“Where the group meets” leaves room for the full directions. Naming the west gate makes a quick reply possible too.", "ru": "На вопрос с «where the group meets» можно ответить подробно. Упоминание западных ворот даёт возможность и для короткого ответа."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "A station worker tells you the platform, but a train drowns out the number. Ask for just the number again, slowly.",
+        "sample": "Sorry, I missed the platform number. Could you say just the number again slowly, please?",
+        "checks": [
+          {"en": "Did you say exactly what you missed?", "ru": "Вы точно указали, что не расслышали?"},
+          {"en": "Did you ask the person to repeat it more slowly?", "ru": "Вы попросили собеседника повторить помедленнее?"}
+        ],
+        "hint": {"en": "A short apology is a natural way to get the worker's attention again.", "ru": "Начните с короткого извинения, чтобы снова привлечь внимание сотрудника."},
+        "why": {"en": "Naming the platform number saves the worker from repeating all the directions. “Slowly” makes the request more useful.", "ru": "Уточните, что нужен номер платформы, и сотруднику не придётся повторять весь маршрут. Слово «slowly» подскажет, как вам помочь."}
+      }
+    ]
+  },
+  {
+    "id": "streets-river-bus",
+    "title": {"en": "Catch the bus to the river", "ru": "Доберитесь до реки на автобусе"},
+    "goal": {"en": "Work out where to board, change and get off.", "ru": "Выясните, где сесть на транспорт, сделать пересадку и выйти."},
+    "phrase": "get on … / get off … / change at …",
+    "notice": {
+      "en": "Get on a bus, tram or train to start a ride. Get off when you leave it. If the trip needs another bus or train, “change at” gives the stop and “change to” gives the next line. For a taxi, say “get in” and “get out of”.",
+      "ru": "Когда садитесь в автобус, трамвай или поезд, говорите «get on», а когда выходите — «get off». Если нужна пересадка, после «change at» назовите остановку, а после «change to» — следующий маршрут. Для такси используйте «get in» и «get out of»."
+    },
+    "example": "A: Does the number nine go to the river?\nB: Only as far as the park. Get on here, change at the park and take the six to River Gate.",
+    "insight": {
+      "en": "The park is where you leave the nine and board the six. Stay on the six until River Gate.",
+      "ru": "У парка вы выходите из девятого автобуса и пересаживаетесь на шестой. На нём нужно ехать до остановки «River Gate»."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Jo texts, “I'm on the bus. I'll get off at the theatre.” What will Jo do there?",
+        "options": ["Start the bus ride.", "Leave the bus.", "Stay on for another stop."],
+        "key": "Leave the bus.",
+        "hint": {"en": "Jo is already on board. Think about where the ride ends.", "ru": "Джо уже в автобусе. Подумайте, где закончится поездка."},
+        "why": {"en": "“Get off” means leave the bus at that stop. Jo will be outside the bus at the theatre.", "ru": "«Get off» значит «выйти из транспорта на остановке». У театра Джо выйдет из автобуса."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "We're still at the stop and our tram has just arrived. Choose “on” or “off”. Let's get ___ before the doors close.",
+        "key": "on",
+        "hint": {"en": "Are you moving into the tram or leaving it?", "ru": "Вы заходите в трамвай или выходите из него?"},
+        "why": {"en": "You're waiting outside and want to ride. “Get on” means step aboard.", "ru": "Вы ждёте на остановке и хотите уехать. «Get on» значит «сесть в транспорт»."}
+      },
+      {
+        "kind": "read",
+        "text": "To reach the lantern walk, take the green line towards the lake. Change at Market Square for the blue line towards the docks. Get off one stop before the docks, at River Gate. If you have a paper lantern, keep it folded until you're outside the station.",
+        "prompt": "You're at Market Square on the green line. What's your next move?",
+        "options": ["Stay on the green line to the lake.", "Leave the station and open your lantern.", "Take a blue line train towards the docks."],
+        "key": "Take a blue line train towards the docks.",
+        "hint": {"en": "Find the stop where your line changes. The final stop of the train helps you pick a direction.", "ru": "Найдите станцию пересадки. Конечная станция поезда подскажет направление."},
+        "why": {"en": "You change lines at Market Square. The docks give the direction, and River Gate is where you get off the blue line.", "ru": "На «Market Square» нужно пересесть. Садитесь в поезд в сторону доков и выходите на станции «River Gate»."}
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's Jo. I'm on the number eight now. The driver says it goes straight to the river today because of the lantern walk. Stay on when you reach the park. You can forget about the usual change there.",
+        "prompt": "What should you do differently today?",
+        "options": ["Ride the eight all the way to the river.", "Change buses at the park.", "Walk from the park to the river."],
+        "key": "Ride the eight all the way to the river.",
+        "hint": {"en": "Listen for the difference between today's ride and the usual one.", "ru": "Прислушайтесь, чем сегодняшняя поездка отличается от обычной."},
+        "why": {"en": "For the lantern walk, the eight goes straight to the river. Changing at the park is part of the usual route.", "ru": "В день шествия с фонариками восьмой автобус идёт прямо до реки. Пересадка у парка нужна в обычные дни."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "Fix the verb in “Yesterday we get off the tram too early.” Replace only “get” with its simple past form.",
+        "key": "got",
+        "hint": {"en": "The first word places the ride in the past. The short word after the verb stays the same.", "ru": "Первое слово относит поездку к прошлому. Короткое слово после глагола остаётся прежним."},
+        "why": {"en": "The past of “get” is “got”, so “we got off” describes the end of yesterday's ride.", "ru": "Форма прошедшего времени от «get» — «got». О вчерашней поездке скажите «we got off»."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "A passenger asks, “Can I stay on this bus for River Gate?” You're on the five. They need the two from City Hall. Help them make the connection.",
+        "options": ["Yes, stay on the five past City Hall.", "You'll need to change at City Hall. Take the two from there.", "Take the five from City Hall and change at River Gate."],
+        "key": "You'll need to change at City Hall. Take the two from there.",
+        "hint": {"en": "The passenger needs both a stop name and the number of the next bus.", "ru": "Пассажиру нужны и название остановки, и номер следующего автобуса."},
+        "why": {"en": "“Change at City Hall” gives the place. “Take the two” identifies the bus to board there.", "ru": "«Change at City Hall» указывает место пересадки. «Take the two» объясняет, на какой автобус там сесть."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Your train ticket says “Change at Hill Park for the airport shuttle bus.” You're on the train approaching Hill Park. Which plan fits?",
+        "options": ["Stay on the train until the airport.", "Get off the shuttle at Hill Park and board a train.", "Get off the train at Hill Park and look for the shuttle."],
+        "key": "Get off the train at Hill Park and look for the shuttle.",
+        "hint": {"en": "Which vehicle are you on now? Which one comes after the change?", "ru": "На чём вы едете сейчас? На какой транспорт предстоит пересесть?"},
+        "why": {"en": "You arrive by train. “For the airport shuttle bus” tells you which service to take next, even though it's a different kind of transport.", "ru": "Вы приезжаете на поезде. Слова «for the airport shuttle bus» подсказывают, что дальше нужно ехать на автобусе до аэропорта."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "You need to switch lines. Use a six-letter verb starting with “c”. Take the red line and ___ to the green line at the museum.",
+        "key": "change",
+        "hint": {"en": "The word goes with “to” before a line and “at” before a station.", "ru": "После этого глагола перед названием линии ставят «to», а перед названием станции — «at»."},
+        "why": {"en": "“Change to the green line” gives the next part of the trip. “At the museum” gives the place to switch.", "ru": "«Change to the green line» указывает, на какую линию пересесть, а «at the museum» — где это сделать."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Text a friend a route to the boat show. Start on tram three, switch to bus seven at the library and finish at East Pier.",
+        "sample": "Get on tram three and change to bus seven at the library. Get off at East Pier.",
+        "checks": [
+          {"en": "Did you give the two numbers in travel order?", "ru": "Вы указали оба номера в порядке поездки?"},
+          {"en": "Can your friend tell where to change and where to get off at the end?", "ru": "Понятно ли, где сделать пересадку и на какой остановке закончить поездку?"}
+        ],
+        "hint": {"en": "Give the transfer its own place name, then start a new sentence for the last stop.", "ru": "Назовите место пересадки, а про последнюю остановку напишите отдельное предложение."},
+        "why": {"en": "The transport names keep the two numbers clear. A separate sentence makes East Pier easy to find on a phone.", "ru": "Если назвать оба вида транспорта, номера маршрутов не перепутаются. Отдельную фразу про «East Pier» легко найти на экране телефона."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "Before boarding, ask a driver if this bus goes to River Gate and where to change if it doesn't.",
+        "sample": "Excuse me, does this bus go to River Gate? If it doesn't, where should I change?",
+        "checks": [
+          {"en": "Did you name your destination when you asked about the bus?", "ru": "В вопросе про автобус вы назвали место назначения?"},
+          {"en": "Did you ask for the transfer point in case there's no direct ride?", "ru": "Вы спросили, где пересесть, если напрямую доехать нельзя?"}
+        ],
+        "hint": {"en": "Ask a yes or no question first. Follow it with a question about a place.", "ru": "Сначала задайте вопрос, на который можно ответить «да» или «нет». Затем спросите о месте."},
+        "why": {"en": "The driver can confirm a direct ride or give you the right stop for a change before you board.", "ru": "Водитель успеет подтвердить, что автобус идёт напрямую, или назвать остановку для пересадки ещё до того, как вы сядете."}
+      }
+    ]
+  },
+  {
+    "id": "streets-missing-bag",
+    "title": {"en": "Claim your missing bag", "ru": "Заберите потерянную сумку"},
+    "goal": {"en": "Pick out a lost item by a feature that makes it unique.", "ru": "Опишите потерянную вещь так, чтобы её отличили от похожих."},
+    "phrase": "the one with … / the ones with …",
+    "notice": {
+      "en": "Once you both know what kind of thing you're talking about, use “one” for a single item or “ones” for several. Add “with” and a feature to pick yours out. Count the things you're looking for, even if each has several pockets or buttons.",
+      "ru": "Когда вы оба знаете, о каких вещах речь, замените название одного предмета словом «one», а нескольких — «ones». После «with» назовите отличительную деталь. Число выбирайте по самим вещам, сколько бы на них ни было карманов или пуговиц."
+    },
+    "example": "A: We found three blue bags on the river bus. Which is yours?\nB: The one with two yellow handles. There's a paper moon inside.",
+    "insight": {
+      "en": "Blue describes all three bags. The handles identify a single bag, so the owner says “one” even though there are two handles.",
+      "ru": "Все три сумки синие. По ручкам можно узнать одну сумку, поэтому владелец говорит «one», хотя ручек две."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "The clerk shows you three umbrellas. You say, “Mine is the one with a wooden handle.” What should the clerk check?",
+        "options": ["The part you hold.", "The fabric above your head.", "The label inside."],
+        "key": "The part you hold.",
+        "hint": {"en": "Imagine opening an umbrella. Which part could be made of wood?", "ru": "Представьте, как вы раскрываете зонт. Какая его часть может быть деревянной?"},
+        "why": {"en": "A handle is the part you hold. “Wooden” tells the clerk what that part is made of.", "ru": "«Handle» — ручка зонта. Слово «wooden» подсказывает сотруднику, из чего она сделана."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "You left both gloves on the tram. Which gloves were they? Use “one” or “ones”. I left the ___ with the blue stripes.",
+        "key": "ones",
+        "hint": {"en": "Look at the noun in the question. How many gloves are missing?", "ru": "Посмотрите на существительное в вопросе. Сколько перчаток потерялось?"},
+        "why": {"en": "“Ones” replaces the plural noun “gloves”. The number of stripes makes no difference.", "ru": "«Ones» заменяет «gloves» во множественном числе. Сколько на перчатках полосок, неважно."}
+      },
+      {
+        "kind": "read",
+        "text": "Jo, the bus office found two green bags with silver stars on them. Both have long straps. One has a zip on the front. Mine has a hole where the zip used to be, so I keep my keys in the pocket inside. Can you tell the clerk which to put aside?",
+        "prompt": "Which detail will help the clerk set aside the right bag?",
+        "options": ["A long strap.", "A hole in place of the front zip.", "A silver star."],
+        "key": "A hole in place of the front zip.",
+        "hint": {"en": "Look for a feature that has changed since the bag was new.", "ru": "Найдите деталь, по которой видно, что сумка уже не новая."},
+        "why": {"en": "Both bags have stars and long straps. Only the writer's bag has lost its front zip.", "ru": "На обеих сумках есть звёзды и длинные ремни. Только у сумки автора сообщения оторвалась передняя молния."}
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's Jo at the bus office. Good news about your scarf. They've got two grey ones here. I remember you sewed a little red boat on yours. One has a red bird and the other has a boat. I'll ask for that one.",
+        "prompt": "Which scarf will Jo ask for?",
+        "options": ["The red one with a grey boat.", "The grey one with a red bird.", "The grey one with a boat."],
+        "key": "The grey one with a boat.",
+        "hint": {"en": "Listen for the detail the owner added by hand.", "ru": "Обратите внимание, какую деталь владелец добавил сам."},
+        "why": {"en": "Both scarves are grey. Jo remembers the little boat sewn onto yours, and “that one” refers to the scarf with the boat.", "ru": "Оба шарфа серые. Джо помнит нашивку в виде лодки, и слова «that one» относятся к шарфу с этой нашивкой."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "You lost a single coat. Replace “ones” with its singular form in “It's the ones with brass buttons.”",
+        "key": "one",
+        "hint": {"en": "The buttons belong to the coat. Which noun are you replacing?", "ru": "Пуговицы пришиты к пальто. Название какого предмета вы заменяете?"},
+        "why": {"en": "“One” stands for a single coat. The plural “buttons” describes a feature of that coat.", "ru": "«One» заменяет название одного пальто. Множественное число в «buttons» относится к пуговицам."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "The clerk says, “Both cases are black and both have wheels. How will I know yours?” Only yours has a torn side pocket. What would you say?",
+        "options": ["It's the one with the torn pocket on the side.", "Mine is black, with wheels on the bottom.", "I left mine on the bus this morning."],
+        "key": "It's the one with the torn pocket on the side.",
+        "hint": {"en": "What can the clerk see on just one case?", "ru": "Что сотрудник может увидеть только на одном чемодане?"},
+        "why": {"en": "Only your case has a torn pocket. The colour and wheels match both, and the clerk can't see when each was lost.", "ru": "Только у вашего чемодана порван карман. Цвет и колёса одинаковые, а время потери по внешнему виду не определить."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "At a pottery class, your two cups each have a green leaf. The other cups have blue leaves. Someone asks which cups to pack for you. Which reply covers both?",
+        "options": ["The one with a green leaf, please.", "The ones with green leaves, please.", "The ones with blue leaves, please."],
+        "key": "The ones with green leaves, please.",
+        "hint": {"en": "Check both the number of cups you want and the colour of the design.", "ru": "Проверьте и количество нужных чашек, и цвет рисунка."},
+        "why": {"en": "“Ones” asks for more than one cup. The green leaves distinguish your two from the rest.", "ru": "«Ones» указывает, что чашек несколько. По зелёным листьям можно отличить обе ваши чашки от остальных."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "Shorten “the hat that has” to three words beginning with “the”. Avoid repeating “hat”. My hat is ___ a white feather.",
+        "key": "the one with",
+        "hint": {"en": "Replace the name of a single item, then link it to a feature it has.", "ru": "Замените название одного предмета и добавьте предлог, который свяжет его с отличительной деталью."},
+        "why": {"en": "“The one” points to one hat among several. “With a white feather” says how to recognise it.", "ru": "«The one» выделяет одну шляпу из нескольких. «With a white feather» подсказывает, как её узнать."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Write a lost property message about a bag you left on a bus. Give the route number, one visible feature and one thing inside to confirm it's yours.",
+        "sample": "I left a blue bag on bus eight. It's the one with two yellow handles. There's a folded paper moon inside.",
+        "checks": [
+          {"en": "Did you give the bus number and a detail someone can see from outside?", "ru": "Вы указали номер автобуса и заметную снаружи деталь?"},
+          {"en": "Did you name something inside the bag that the clerk can check?", "ru": "Вы назвали содержимое сумки, которое сотрудник сможет проверить?"}
+        ],
+        "hint": {"en": "Picture a worker sorting bags by sight, then opening one to check.", "ru": "Представьте, как сотрудник сначала осматривает сумки снаружи, а затем заглядывает в одну из них."},
+        "why": {"en": "The handles narrow the search. The paper moon gives the worker a second way to check the bag belongs to you.", "ru": "По ручкам сотрудник найдёт подходящую сумку, а по бумажной луне внутри сможет убедиться, что она ваша."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "At the lost property desk, a volunteer offers you plain black boots. Politely decline and describe your black boots with orange laces.",
+        "sample": "Sorry, those aren't mine. Mine are the black ones with orange laces.",
+        "checks": [
+          {"en": "Did you gently turn down the first pair?", "ru": "Вы вежливо отказались от первой пары?"},
+          {"en": "Did you use a plural form for the boots and mention the colour of the laces?", "ru": "Вы использовали множественное число для ботинок и назвали цвет шнурков?"}
+        ],
+        "hint": {"en": "Start with a short apology, then add the detail that catches the eye.", "ru": "Сначала коротко извинитесь, затем назовите деталь, которая сразу бросается в глаза."},
+        "why": {"en": "“Those aren't mine” clears up the mix-up. The orange laces help the volunteer spot the right pair among the black boots.", "ru": "«Those aren't mine» помогает прояснить недоразумение. По оранжевым шнуркам волонтёр узнает нужную пару среди чёрных ботинок."}
+      }
+    ]
+  },
+  {
+    "id": "streets-last-ferry",
+    "title": {"en": "Plan for a missed ferry", "ru": "Продумайте запасной путь без парома"},
+    "goal": {"en": "Explain what you'll do if a travel plan changes.", "ru": "Объясните, что вы сделаете, если планы на поездку изменятся."},
+    "phrase": "If …, we'll …",
+    "notice": {
+      "en": "For a real possibility in the future, use “if” with the present simple, then “will” with the base verb for the result. Say “If the bus comes”, even when you mean tonight. You can put the plan first too, as in “We'll walk if the bus is full.”",
+      "ru": "Если событие в будущем вполне возможно, после «if» используйте настоящее простое время, а в части с результатом — «will» и глагол в начальной форме. Даже о сегодняшнем вечере скажите «If the bus comes». План можно поставить и в начало, например «We'll walk if the bus is full»."
+    },
+    "example": "A: What if we miss the last ferry after the lantern walk?\nB: If we miss it, we'll take the night bus across the bridge.",
+    "insight": {
+      "en": "The ferry is still the first choice. “If we miss it” gives the condition that would make the night bus necessary.",
+      "ru": "Сначала вы рассчитываете на паром. «If we miss it» объясняет, при каком условии придётся ехать на ночном автобусе."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Jo says, “If the wind gets stronger, they'll cancel the ferry.” What does Jo mean?",
+        "options": ["The ferry has already been cancelled.", "The wind is certain to get stronger.", "Cancellation depends on what happens to the wind."],
+        "key": "Cancellation depends on what happens to the wind.",
+        "hint": {"en": "Which part of Jo's message is still uncertain?", "ru": "Что в сообщении Джо пока остаётся под вопросом?"},
+        "why": {"en": "“If” introduces a possibility. Jo explains what will happen in stronger wind, without saying the wind will definitely pick up.", "ru": "«If» вводит возможное условие. Джо объясняет, что будет при усилении ветра, но не утверждает, что ветер обязательно усилится."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use the present simple of “leave”. If the last ferry ___ early, we'll take the night bus.",
+        "key": "leaves",
+        "hint": {"en": "How many ferries are the subject of this clause?", "ru": "О скольких паромах идёт речь в этой части предложения?"},
+        "why": {"en": "“The last ferry” is singular, so “leave” takes an “s”. The result already has the future form “we'll take”.", "ru": "«The last ferry» — один паром, поэтому к «leave» добавляется «s». Будущее время уже выражено в результате «we'll take»."}
+      },
+      {
+        "kind": "read",
+        "text": "Jo, the lantern walk ends by the pier at nine. The last ferry leaves at ten past nine. If we reach the ticket desk by five past nine, we'll buy tickets. After that the desk closes, even if the boat is still there. If we miss the desk, we'll walk up to the night bus stop together.",
+        "prompt": "You reach the desk at seven minutes past nine. The ferry is still there. What will you do according to the plan?",
+        "options": ["Head for the night bus stop.", "Buy tickets at the desk.", "Wait at the pier for the next ferry tonight."],
+        "key": "Head for the night bus stop.",
+        "hint": {"en": "Compare your arrival time with the ticket deadline as well as the sailing time.", "ru": "Сравните время прибытия и со временем закрытия кассы, и со временем отправления парома."},
+        "why": {"en": "The desk closed two minutes ago. The boat leaves in three minutes, but the plan switches to the bus as soon as ticket sales end.", "ru": "Касса закрылась две минуты назад. До отправления парома ещё три минуты, но по договорённости после закрытия кассы вы идёте на автобус."}
+      },
+      {
+        "kind": "listen",
+        "text": "Hey, it's Jo. If the ferry runs tonight, I'll meet you by the ticket desk. If they cancel it, I'll wait inside the coffee shop at the bus stop. Oh, there's a message from the crew now. All boats are staying in port tonight.",
+        "prompt": "Where should you look for Jo after the update?",
+        "options": ["By the ferry ticket desk.", "In the café at the bus stop.", "On board the ferry."],
+        "key": "In the café at the bus stop.",
+        "hint": {"en": "Use the crew's last message to choose between Jo's two plans.", "ru": "По последнему сообщению команды решите, какой из двух планов Джо остаётся в силе."},
+        "why": {"en": "If all boats stay in port, the ferry won't run tonight. That makes the café the meeting place.", "ru": "Все суда остаются в порту, значит, сегодня паром не пойдёт. В таком случае Джо будет ждать в кафе."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "Fix “If it will rain, we'll wait inside.” Replace “will rain” with the present simple of “rain”.",
+        "key": "rains",
+        "hint": {"en": "The weather is the condition. Check the ending that goes with “it”.", "ru": "Погода здесь выступает условием. Вспомните, какое окончание нужно после «it»."},
+        "why": {"en": "For this future possibility say “If it rains”. “We'll wait” tells us what happens as a result.", "ru": "О возможном дожде в будущем скажите «If it rains». «We'll wait» объясняет, что вы тогда сделаете."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "Jo asks, “Should I book a taxi now?” You want to try the bus first and book a taxi only if the bus is full. What do you say?",
+        "options": ["Yes, book it now. We'll try the bus if the taxi is late.", "Let's take the taxi if the bus has seats.", "Let's wait. If the bus is full, we'll book one then."],
+        "key": "Let's wait. If the bus is full, we'll book one then.",
+        "hint": {"en": "Which event has to happen before you spend money on a taxi?", "ru": "При каком условии вы готовы потратиться на такси?"},
+        "why": {"en": "“Let's wait” answers Jo's question about timing. “If the bus is full” gives the reason to book later, and “one” means a taxi.", "ru": "«Let's wait» отвечает на вопрос Джо о времени заказа. «If the bus is full» задаёт условие, а «one» заменяет слово «taxi»."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "You're organising an outdoor film night. You plan to move indoors if the forecast says rain. Which notice matches your plan?",
+        "options": ["If rain is likely, we'll show the film inside.", "If the forecast is good, we'll move indoors.", "We'll cancel the film if rain is likely."],
+        "key": "If rain is likely, we'll show the film inside.",
+        "hint": {"en": "Check two details separately. What weather do you expect? What will happen to the film?", "ru": "Проверьте две детали по отдельности. Какую погоду обещают? Что тогда будет с показом?"},
+        "why": {"en": "“If rain is likely” means the forecast suggests rain. The screening still goes ahead, with a change of location.", "ru": "«If rain is likely» означает, что по прогнозу вероятен дождь. Показ состоится, изменится только место."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "Tell Jo your backup plan using “we”, “will” and “take”. A short form is fine. If the tram is full, ___ a taxi.",
+        "key": "we'll take",
+        "also": ["we will take"],
+        "hint": {"en": "This gap is in the result. Put the people first, then say what they'll do.", "ru": "Пропуск стоит в части с результатом. Сначала назовите действующих лиц, затем скажите, что они сделают."},
+        "why": {"en": "“We'll take” and “we will take” express the same future action. After “will”, use “take” in its base form.", "ru": "«We'll take» и «we will take» выражают одно и то же будущее действие. После «will» нужен глагол «take» в начальной форме."}
+      },
+      {
+        "kind": "write",
+        "prompt": "It's the end of the lantern walk. Text the group two meeting points, one if the ferry runs and one if it's cancelled. Give a time that works for both.",
+        "sample": "Let's meet at nine. If the ferry runs, we'll meet at the pier. If it's cancelled, we'll meet outside the bus station.",
+        "checks": [
+          {"en": "Did you give two different places and a clear time for both?", "ru": "Вы указали два разных места и общее для них время встречи?"},
+          {"en": "Did you use present forms after “if” and say what the group will do in each case?", "ru": "После «if» вы использовали настоящее время и объяснили, что группа сделает в каждом случае?"}
+        ],
+        "hint": {"en": "Put the shared detail first. Then give each possible outcome its own sentence.", "ru": "Начните с общей детали. Затем опишите каждый вариант отдельным предложением."},
+        "why": {"en": "The time stays fixed. Each sentence links one ferry update to one meeting point, so the group can act on the news.", "ru": "Время не меняется. В каждом предложении указано, где собраться при конкретных новостях о пароме."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "Leave a voice note for someone waiting at home. Say when you expect to arrive and promise to call if the night bus is late.",
+        "sample": "I should be home by ten. If the night bus is late, I'll call you from the stop.",
+        "checks": [
+          {"en": "Did you say when you expect to be home?", "ru": "Вы сказали, к какому времени рассчитываете вернуться домой?"},
+          {"en": "Is it clear what would make you call and who will make the call?", "ru": "Понятно ли, при каком условии вы позвоните и кто кому звонит?"}
+        ],
+        "hint": {"en": "Give your best estimate first. Make the call depend on a delay.", "ru": "Сначала назовите примерное время. Затем пообещайте позвонить в случае задержки."},
+        "why": {"en": "“I should be home by ten” gives an estimate. “I'll call” is a promise that applies if the bus is late.", "ru": "«I should be home by ten» даёт ориентир по времени. «I'll call» — обещание позвонить, если автобус опоздает."}
+      }
+    ]
+  }
+]

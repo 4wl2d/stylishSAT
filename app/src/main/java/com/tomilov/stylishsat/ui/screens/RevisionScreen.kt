@@ -76,7 +76,7 @@ fun RevisionScreen(s: StudyUiState, vm: StudyViewModel, workId: String, close: (
         Segmented(listOf(RevisionTab.Check to l.label("Check", "Проверка"), RevisionTab.Revise to l.label("Revise", "Правка"), RevisionTab.Compare to l.label("Compare", "Сравнение")),
             tabValue, { tabValue = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), fill = true)
         when (tabValue) {
-            RevisionTab.Check -> CheckTab(s, vm, exercise, checklist, saved, selected, draft, { selectedValue = it }) { vm.startNextVersion(workId); tabValue = RevisionTab.Revise }
+            RevisionTab.Check -> CheckTab(s, vm, exercise, checklist, saved, selected, draft, { selectedValue = it }) { vm.review.startNextVersion(workId); tabValue = RevisionTab.Revise }
             RevisionTab.Revise -> ReviseTab(s, vm, exercise, checklist, saved, draft, workId) { selectedValue = it; tabValue = RevisionTab.Check }
             RevisionTab.Compare -> CompareTab(s, checklist, saved)
         }
@@ -115,7 +115,9 @@ private fun ColumnScope.CheckTab(
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         TaskSummary(exercise, l)
-        Text(l.label("Check your own response against this task first. A missing view, position, comparison or figure is something grammar edits cannot fix.",
+        Text(if (!s.exam.isExam) l.label("Read your reply as if you had just received it. Is the message clear and the tone right?",
+            "Представьте, что вы получили такой ответ. Понятен ли смысл и подходит ли тон?")
+            else l.label("Check your own response against this task first. A missing view, position, comparison or figure is something grammar edits cannot fix.",
             "Сначала сверьте свой ответ с заданием. Пропущенную точку зрения, позицию, сравнение или данные не исправить правкой грамматики."),
             style = StudyType.Small, color = c.inkSoft)
         VersionChips(saved, selected.number, l, select)
@@ -129,18 +131,18 @@ private fun ColumnScope.CheckTab(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Meta(checkKindLabel(check.kind, l))
                 Text(check.text.text(l), style = StudyType.Body, color = c.ink)
-                MarkChips(selected.checks[check.id], l) { vm.markCheck(selected.workId, selected.number, check.id, it) }
+                MarkChips(selected.checks[check.id], l) { vm.review.markCheck(selected.workId, selected.number, check.id, it) }
             }
             Hairline()
         }
         key(selected.id) {
             val plan = rememberTextFieldState(selected.plan)
-            LaunchedEffect(plan) { snapshotFlow { plan.text.toString() }.collect { vm.revisionPlan(selected.workId, selected.number, it) } }
+            LaunchedEffect(plan) { snapshotFlow { plan.text.toString() }.collect { vm.review.revisionPlan(selected.workId, selected.number, it) } }
             OutlinedTextField(state = plan, modifier = Modifier.fillMaxWidth(), label = { Text(l.label("What will you change next?", "Что вы измените дальше?")) },
                 lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2, maxHeightInLines = 6), shape = RoundedCornerShape(16.dp), colors = studyFieldColors())
         }
-        Text(l.label("These are your own marks against the task. The app gives no band or score for writing.",
-            "Это ваши собственные отметки по заданию. Приложение не выставляет band или балл за письмо."), style = StudyType.Small, color = c.inkSoft)
+        Text(l.label("Use these marks to guide your next draft. Your writing stays ungraded.",
+            "Используйте эти отметки для следующей версии. Приложение не оценивает письменные ответы."), style = StudyType.Small, color = c.inkSoft)
     }
     Column(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
         val next = (saved.lastOrNull()?.number ?: 1) + 1
@@ -164,9 +166,9 @@ private fun VersionChips(saved: List<WritingRevision>, selected: Int, l: Languag
 }
 
 @Composable
-private fun MarkChips(mark: CheckMark?, l: Language, choose: (CheckMark?) -> Unit) {
+internal fun MarkChips(mark: CheckMark?, l: Language, choose: (CheckMark?) -> Unit) {
     val c = Study.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(CheckMark.YES to l.label("Yes", "Да"), CheckMark.PARTLY to l.label("Partly", "Частично"), CheckMark.NO to l.label("No", "Нет")).forEach { (value, text) ->
             val on = mark == value
             val fill = when {
@@ -175,7 +177,7 @@ private fun MarkChips(mark: CheckMark?, l: Language, choose: (CheckMark?) -> Uni
                 value == CheckMark.PARTLY -> c.sunken
                 else -> c.badSoft
             }
-            Text(text, Modifier.heightIn(min = 44.dp).tapSurface(RoundedCornerShape(12.dp), fill, border = BorderStroke(if (on) 2.dp else 1.dp, if (on) c.ink else c.line), role = Role.RadioButton) {
+            Text(text, Modifier.heightIn(min = 48.dp).tapSurface(RoundedCornerShape(12.dp), fill, border = BorderStroke(if (on) 2.dp else 1.dp, if (on) c.ink else c.line), role = Role.RadioButton) {
                 choose(if (on) null else value)
             }.semantics { this.selected = on }.padding(horizontal = 16.dp, vertical = 11.dp),
                 style = StudyType.Button.copy(fontSize = 14.sp), color = if (on && value == CheckMark.YES) c.onMarker else c.ink)
@@ -202,10 +204,11 @@ private fun ColumnScope.ReviseTab(
     val l = s.language
     val c = Study.colors
     val latest = saved.lastOrNull()
+    val editor = draft?.let { key(it.id) { rememberTextFieldState(it.text) } }
     if (draft != null) {
         val lifecycle = LocalLifecycleOwner.current
         LaunchedEffect(draft.id, lifecycle) {
-            lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { delay(1000); vm.revisionTick(workId) } }
+            lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { delay(1000); vm.review.revisionTick(workId, draft.number) } }
         }
     }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 24.dp),
@@ -220,10 +223,11 @@ private fun ColumnScope.ReviseTab(
             "Сначала отметьте пункты проверки для версии ${latest.number}, чтобы увидеть, что исправлять."), style = StudyType.Small, color = c.inkSoft)
         if (draft == null) {
             StudyButton(l.label("Start version ${(latest?.number ?: 1) + 1} from version ${latest?.number ?: 1}", "Начать версию ${(latest?.number ?: 1) + 1} на основе версии ${latest?.number ?: 1}"),
-                { vm.startNextVersion(workId) }, Modifier.fillMaxWidth(), tone = Tone.Ink)
-        } else key(draft.id) {
-            val editor = rememberTextFieldState(draft.text)
-            LaunchedEffect(editor) { snapshotFlow { editor.text.toString() }.collect { vm.revisionDraft(workId, it) } }
+                { vm.review.startNextVersion(workId) }, Modifier.fillMaxWidth(), tone = Tone.Ink)
+        } else if (editor != null) {
+            LaunchedEffect(editor, draft.id) {
+                snapshotFlow { editor.text.toString() }.collect { vm.review.revisionDraft(workId, draft.number, it) }
+            }
             OutlinedTextField(state = editor, modifier = Modifier.fillMaxWidth(), label = { Text(l.label("Version ${draft.number}", "Версия ${draft.number}")) },
                 textStyle = StudyType.Reading.copy(fontSize = 17.sp, lineHeight = 27.sp),
                 lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 10, maxHeightInLines = 24), shape = RoundedCornerShape(16.dp), colors = studyFieldColors())
@@ -232,9 +236,9 @@ private fun ColumnScope.ReviseTab(
                 "Сохраняется на устройстве при вводе. Версия ${latest?.number ?: 1} остаётся без изменений."), style = StudyType.Small, color = c.inkSoft)
         }
     }
-    if (draft != null) Column(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        StudyButton(l.label("Save version ${draft.number}", "Сохранить версию ${draft.number}"), { if (vm.saveVersion(workId)) afterSave(draft.number) },
-            Modifier.fillMaxWidth(), enabled = draft.text.isNotBlank() && draft.text != latest?.text, arrow = true)
+    if (draft != null && editor != null) Column(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        StudyButton(l.label("Save version ${draft.number}", "Сохранить версию ${draft.number}"), { if (vm.review.saveVersion(workId, draft.number, editor.text.toString())) afterSave(draft.number) },
+            Modifier.fillMaxWidth(), enabled = editor.text.isNotBlank() && editor.text.toString() != latest?.text, arrow = true)
     }
 }
 

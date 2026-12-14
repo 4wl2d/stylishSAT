@@ -3,6 +3,7 @@ package com.tomilov.stylishsat.ui.screens
 import android.content.Context
 import android.media.MediaPlayer
 import android.media.PlaybackParams
+import androidx.annotation.MainThread
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -23,14 +24,26 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.tomilov.stylishsat.domain.*
+import com.tomilov.stylishsat.speech.PlaybackSlot
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
-/** One practice recording: position, speed and an optional loop over the whole clip or a selected transcript segment. */
+/** Owns one bundled recording. Practice controls add speed and looping to the same playback lifecycle. */
+@MainThread
 @Stable
-class ClipPlayer(private val context: Context, val assetPath: String, startMs: Long = 0, private val report: (Long, Boolean) -> Unit = { _, _ -> }) {
+class ClipPlayer internal constructor(
+    private val context: Context,
+    val assetPath: String,
+    startMs: Long,
+    private var report: (Long, Boolean) -> Unit,
+    private val createPlayer: () -> MediaPlayer,
+) {
+    constructor(context: Context, assetPath: String, startMs: Long = 0, report: (Long, Boolean) -> Unit = { _, _ -> }) :
+        this(context, assetPath, startMs, report, ::MediaPlayer)
+
     var playing by mutableStateOf(false); private set
     var positionMs by mutableLongStateOf(startMs); private set
     var durationMs by mutableLongStateOf(0L); private set
@@ -39,80 +52,181 @@ class ClipPlayer(private val context: Context, val assetPath: String, startMs: L
     var segment by mutableStateOf<TranscriptSegment?>(null); private set
     var error by mutableStateOf(""); private set
     private var player: MediaPlayer? = null
+    private val slot = PlaybackSlot(::pause)
 
-    private fun ensure(): MediaPlayer? = player ?: try {
-        MediaPlayer().also { created ->
-            context.assets.openFd(assetPath).use { created.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
-            created.setOnCompletionListener { finished ->
-                val range = segment
-                if (loop) { finished.seekTo((range?.startMs ?: 0L).toInt()); applySpeed(finished); finished.start(); return@setOnCompletionListener }
-                playing = false; positionMs = durationMs; report(durationMs, true)
-            }
-            created.setOnErrorListener { _, _, _ -> error = "Audio could not play."; playing = false; true }
-            created.prepare()
-            durationMs = created.duration.toLong()
-            created.seekTo(positionMs.coerceIn(0, durationMs).toInt())
-            player = created
+    internal fun updateReport(callback: (Long, Boolean) -> Unit) { report = callback }
+
+    private fun prepare(): MediaPlayer {
+        val created = createPlayer()
+        // Own it before the first fallible operation, including opening a missing or corrupt asset.
+        player = created
+        context.assets.openFd(assetPath).use { created.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+        created.setOnCompletionListener { finished ->
+            if (player !== finished) return@setOnCompletionListener
+            if (loop && playing) {
+                operate {
+                    positionMs = segment?.startMs ?: 0L
+                    it.seekTo(positionMs.toInt())
+                    it.start()
+                    if (speed != 1f) applySpeed(it)
+                }
+            } else complete()
         }
-    } catch (failure: Exception) { error = failure.message ?: "Audio unavailable"; null }
+        created.setOnErrorListener { failed, _, _ ->
+            if (player === failed) fail()
+            true
+        }
+        created.prepare()
+        durationMs = created.duration.toLong()
+        positionMs = positionMs.coerceIn(0, durationMs)
+        if (positionMs in 1 until durationMs) created.seekTo(positionMs.toInt())
+        return created
+    }
+
+    private inline fun operate(create: Boolean = false, action: (MediaPlayer) -> Unit): Boolean {
+        try {
+            val target = player ?: if (create) prepare() else return false
+            action(target)
+            error = ""
+            return true
+        } catch (failure: Throwable) {
+            fail()
+            if (failure !is Exception || failure is CancellationException) throw failure
+            return false
+        }
+    }
+
+    private fun discard() {
+        slot.clear()
+        playing = false
+        val previous = player
+        player = null
+        previous?.release()
+    }
+
+    private fun fail() {
+        discard()
+        error = "Audio could not play."
+    }
+
+    private fun complete() {
+        discard()
+        positionMs = durationMs
+        report(positionMs, true)
+    }
 
     /** Changing speed on a paused player can start it on some devices, so speed is applied only when playing. */
     private fun applySpeed(target: MediaPlayer) {
-        runCatching { target.playbackParams = PlaybackParams().setSpeed(speed).setPitch(1f) }
+        try { target.playbackParams = PlaybackParams().setSpeed(speed).setPitch(1f) }
+        catch (_: IllegalArgumentException) { speed = 1f }
     }
 
-    fun play() {
-        val target = ensure() ?: return
-        if (positionMs >= durationMs && durationMs > 0) target.seekTo((segment?.startMs ?: 0L).toInt())
-        target.start(); applySpeed(target); playing = true
+    fun play() = start(allowReplay = true)
+
+    internal fun start(allowReplay: Boolean) {
+        if (playing) return
+        operate(create = true) { target ->
+            if (positionMs >= durationMs && durationMs > 0) {
+                if (!allowReplay) return complete()
+                positionMs = segment?.startMs ?: 0L
+                target.seekTo(positionMs.toInt())
+            }
+            slot.acquire()
+            target.start()
+            if (speed != 1f) applySpeed(target)
+            playing = true
+        }
     }
 
     fun pause() {
-        val target = player ?: return
-        if (target.isPlaying) target.pause()
-        playing = false; positionMs = target.currentPosition.toLong(); report(positionMs, false)
+        if (!playing) return
+        val paused = operate { target ->
+            // isPlaying may lag behind start(). A fast second tap must still stop the stream.
+            target.pause()
+            positionMs = target.currentPosition.toLong()
+        }
+        if (!paused) return
+        slot.clear()
+        playing = false
+        report(positionMs, false)
     }
 
-    fun seek(ms: Long) {
-        val target = ensure() ?: return
-        positionMs = ms.coerceIn(0, durationMs); target.seekTo(positionMs.toInt()); report(positionMs, false)
+    fun seek(ms: Long) = moveTo { ms }
+
+    fun rewind(seconds: Int = 10) = moveTo { target ->
+        val from = if (playing) target.currentPosition.toLong() else positionMs
+        from - seconds * 1000L
     }
 
-    fun rewind(seconds: Int = 10) = seek((player?.currentPosition?.toLong() ?: positionMs) - seconds * 1000L)
+    private inline fun moveTo(destination: (MediaPlayer) -> Long) {
+        val moved = operate(create = true) { target ->
+            val next = destination(target).coerceIn(0, durationMs)
+            target.seekTo(next.toInt())
+            positionMs = next
+        }
+        if (moved) report(positionMs, false)
+    }
 
-    fun changeSpeed(value: Float) { speed = value; player?.let { if (playing) applySpeed(it) } }
+    fun changeSpeed(value: Float) { speed = value; if (playing) operate { applySpeed(it) } }
 
     fun toggleLoop() { loop = !loop; if (!loop) segment = null }
 
     /** Play from a transcript segment; while looping, that segment repeats. */
-    fun playSegment(selected: TranscriptSegment) { segment = selected; seek(selected.startMs); play() }
+    fun playSegment(selected: TranscriptSegment) {
+        segment = selected
+        seek(selected.startMs)
+        if (player != null) play()
+    }
 
     /** Called once a tick while playing: tracks position and closes the segment loop. */
     fun poll() {
-        val target = player ?: return
-        positionMs = target.currentPosition.toLong()
-        val range = segment
-        if (loop && range != null && positionMs >= range.endMs) target.seekTo(range.startMs.toInt())
-        report(positionMs, false)
+        if (!playing) return
+        val updated = operate { target ->
+            positionMs = target.currentPosition.toLong()
+            val range = segment
+            if (loop && range != null && positionMs >= range.endMs) {
+                target.seekTo(range.startMs.toInt())
+                positionMs = range.startMs
+            }
+        }
+        if (updated) report(positionMs, false)
     }
 
     fun release() {
-        player?.let { if (playing) report(it.currentPosition.toLong(), false); it.release() }
-        player = null; playing = false
+        val shouldReport = playing
+        try {
+            if (shouldReport) operate { positionMs = it.currentPosition.toLong() }
+        } finally {
+            discard()
+        }
+        if (shouldReport) report(positionMs, false)
     }
 }
 
 @Composable
-fun rememberClipPlayer(assetPath: String, startMs: Long = 0, report: (Long, Boolean) -> Unit = { _, _ -> }): ClipPlayer {
+fun rememberClipPlayer(assetPath: String, startMs: Long = 0, report: (Long, Boolean) -> Unit = { _, _ -> }): ClipPlayer =
+    rememberAssetPlayer(assetPath, startMs, pollMillis = 250L, report = report)
+
+@Composable
+internal fun rememberAssetPlayer(
+    assetPath: String,
+    startMs: Long = 0,
+    pollMillis: Long = 0,
+    createPlayer: () -> MediaPlayer = ::MediaPlayer,
+    report: (Long, Boolean) -> Unit = { _, _ -> },
+): ClipPlayer {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
-    val player = remember(assetPath) { ClipPlayer(context.applicationContext, assetPath, startMs, report) }
+    val player = remember(assetPath, owner) { ClipPlayer(context.applicationContext, assetPath, startMs, report, createPlayer) }
+    SideEffect { player.updateReport(report) }
     DisposableEffect(player, owner) {
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) player.pause() }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer); player.release() }
     }
-    if (player.playing) LaunchedEffect(player) { while (true) { delay(250); player.poll() } }
+    if (pollMillis > 0 && player.playing) LaunchedEffect(player, pollMillis) {
+        while (player.playing) { delay(pollMillis); player.poll() }
+    }
     return player
 }
 

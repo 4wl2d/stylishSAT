@@ -23,4 +23,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "stylishSAT"
-include(":app")
+include(":learning", ":storage", ":app")

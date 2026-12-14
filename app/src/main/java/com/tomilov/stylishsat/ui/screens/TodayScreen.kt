@@ -8,18 +8,14 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,43 +28,35 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
-import com.tomilov.stylishsat.ai.DownloadState
-import com.tomilov.stylishsat.ai.LocalAccelerationState
-import com.tomilov.stylishsat.ai.ModelCatalog
-import com.tomilov.stylishsat.ai.RuntimeServices
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.LocalReducedMotion
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyMotion
 import com.tomilov.stylishsat.ui.theme.StudyType
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.LocalDate
 
 @Composable
 fun TodayScreen(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, plannedDay: (Int) -> Unit, openPaper: (String) -> Unit,
-    continueRevision: (String) -> Unit, followUps: () -> Unit, resume: () -> Unit) {
+    continueRevision: (String) -> Unit, followUps: () -> Unit, shortPractice: () -> Unit,
+    shortDiagnostic: () -> Unit, focused: (ExamFocus) -> Unit, resume: () -> Unit) {
     val rhythm = rememberRhythm(s)
     var intensiveSheet by rememberSaveable { mutableStateOf(false) }
+    var choosePracticeValue by rememberSaveable { mutableStateOf(false) }
     var dayDetail by rememberSaveable { mutableStateOf<Int?>(null) }
     val plan = s.plan
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)) {
         WeekStrip(rhythm, s.language)
-        heroModel(s, vm, begin, plannedDay, openPaper, resume)?.let { Hero(it, Modifier.rise(1, 28.dp)) }
+        heroModel(s, vm, begin, plannedDay, openPaper, shortDiagnostic, resume)?.let { Hero(it, Modifier.rise(1, 28.dp)) }
+        if (s.session?.finished != false) QuickExamRound(s, rhythm.today, shortPractice)
         TodayMeter(s, rhythm, Modifier.rise(2))
-        QuickRow(s, vm, begin, Modifier.rise(3)) { intensiveSheet = true }
+        s.journal?.let { JournalStrip(it, s.language, rhythm.today) }
+        QuickRow(s, vm, begin, { choosePracticeValue = true }, Modifier.rise(3)) { intensiveSheet = true }
         Drafts(s, vm, resume, Modifier.rise(4))
         RevisionDrafts(s, continueRevision)
         FollowUps(s, followUps)
@@ -80,13 +68,17 @@ fun TodayScreen(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, Strin
             }
         } else if (plan != null) Route(s, plan, Modifier.rise(5)) { dayDetail = it }
     }
+    if (choosePracticeValue) ExamPracticeSheet(s, rhythm.today,
+        adaptive = { choosePracticeValue = false; begin(ContentSplit.PRACTICE, null) },
+        focused = { choice -> choosePracticeValue = false; focused(choice) },
+        close = { choosePracticeValue = false })
     if (intensiveSheet) IntensiveSheet(s, vm) { intensiveSheet = false }
     val detail = dayDetail
     if (detail != null && plan?.mode == PlanMode.COURSE) DaySheet(s, plan, detail, plannedDay) { dayDetail = null }
 }
 
 @Composable
-private fun WeekStrip(rhythm: Rhythm, l: Language) {
+internal fun WeekStrip(rhythm: Rhythm, l: Language) {
     val c = Study.colors
     val today = LocalDate.ofEpochDay(rhythm.today)
     val monday = today.with(DayOfWeek.MONDAY)
@@ -130,11 +122,11 @@ private class HeroModel(
 )
 
 /** Exactly one next step, always in the same place. */
-private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, plannedDay: (Int) -> Unit, openPaper: (String) -> Unit, resume: () -> Unit): HeroModel? {
+private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, plannedDay: (Int) -> Unit, openPaper: (String) -> Unit, shortDiagnostic: () -> Unit, resume: () -> Unit): HeroModel? {
     val l = s.language
     val pack = s.pack ?: return null
     val session = s.session?.takeIf { !it.finished }
-    val section = s.paper?.takeIf { it.kind == PaperKind.SECTION }
+    val section = s.paper
     val plan = s.plan
     val skillName = { id: String -> pack.skills.find { it.id == id }?.title?.text(l) ?: id }
     return when {
@@ -165,6 +157,12 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
                 if (mode != null) HeroModel("intensive:${block.id}", label, blockTitle(block.type, l), l.label("Start", "Начать"), { begin(mode, null) },
                     detail = priorities.takeIf { it.isNotEmpty() }?.joinToString(" · "),
                     secondary = l.label("Mark block done", "Отметить блок") to { vm.completeBlock(block.id) })
+                else if (block.type == PlanBlockType.REVIEW && s.shortPractice(s.today) != null)
+                    HeroModel("review:${block.id}", label, blockTitle(block.type, l), l.label("Revisit a priority", "Повторить главное"),
+                        { vm.startShortPractice(); if (vm.state.value.session?.finished == false) resume() },
+                        detail = l.label("Try fresh questions on the same skills. Review your earlier work below.",
+                            "Попробуйте другие задания по тем же темам. Ниже можно разобрать прошлые ответы."),
+                        secondary = l.label("Mark block done", "Отметить блок") to { vm.completeBlock(block.id) })
                 else HeroModel("intensive:${block.id}", label, blockTitle(block.type, l), l.label("Done", "Готово"), { vm.completeBlock(block.id) },
                     detail = when (block.type) {
                         PlanBlockType.BREAK -> l.label("Step away from the screen. Water, stretch, then pick one mistake to watch for.", "Отойдите от экрана. Вода, разминка, затем выберите одну ошибку, за которой будете следить.")
@@ -173,11 +171,24 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
                     })
             }
         }
-        !s.profile.diagnosticCompleted -> HeroModel("diagnostic", l.label("Start here", "С чего начать"), l.label("Diagnostic", "Диагностика"),
-            l.label("Start diagnostic", "Пройти диагностику"), { begin(ContentSplit.DIAGNOSTIC, null) },
-            detail = if (s.exam == Exam.SAT) l.label("16 questions · 8 domains", "16 заданий · 8 доменов") else "Reading · Listening · Writing · Speaking")
+        !s.profile.diagnosticCompleted -> {
+            val remaining = StudyPlanner.remainingDiagnostic(pack, s.exam, s.examAttempts)
+            val left = remaining.size
+            val slice = if (s.exam == Exam.SAT) 4 else 1
+            val started = s.examAttempts.any { it.split == ContentSplit.DIAGNOSTIC }
+            HeroModel("diagnostic:$left", if (started) l.label("Pick up where you left off", "Продолжите с места остановки")
+                else l.label("Find your starting point", "Найдите точку старта"),
+                l.label("Diagnostic", "Диагностика"),
+                if (started) l.label("Continue diagnostic", "Продолжить диагностику") else l.label("Start diagnostic", "Пройти диагностику"),
+                { begin(ContentSplit.DIAGNOSTIC, null) },
+                detail = if (s.exam == Exam.SAT) l.label("$left questions left across ${remaining.distinctBy { it.skillId }.size} domains. Skip anything unfamiliar.",
+                    "Осталось заданий: $left. Тем: ${remaining.distinctBy { it.skillId }.size}. Незнакомые можно пропустить.")
+                    else remaining.joinToString(" · ") { skillName(it.skillId) },
+                secondary = if (left <= slice) null else
+                    (if (s.exam == Exam.SAT) l.label("Just 4 questions", "Только 4 вопроса") else l.label("One skill for now", "Пока один навык")) to shortDiagnostic)
+        }
         plan == null -> {
-            val left = s.profile.examDateEpochDay?.let { it - LocalDate.now().toEpochDay() }?.takeIf { it > 0 }
+            val left = s.profile.examDateEpochDay?.let { it - s.today }?.takeIf { it > 0 }
             HeroModel("route", l.label("Next", "Дальше"),
                 if (left != null) l.label("Your route to exam day", "Маршрут до дня экзамена") else l.label("Your 28-day route", "Маршрут на 28 дней"),
                 l.label("Build route", "Составить маршрут"), { vm.makePlan() },
@@ -229,20 +240,21 @@ private fun Hero(model: HeroModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TodayMeter(s: StudyUiState, rhythm: Rhythm, modifier: Modifier = Modifier) {
+internal fun TodayMeter(s: StudyUiState, rhythm: Rhythm, modifier: Modifier = Modifier) {
     val l = s.language
     val c = Study.colors
     val goal = s.profile.dailyMinutes.coerceAtLeast(1)
-    val reached = rhythm.todayMinutes >= goal
+    val seconds = rhythm.secondsByDay[rhythm.today] ?: 0
+    val reached = seconds >= goal * 60
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
             val ring by animateColorAsState(if (reached) c.good else c.ink, StudyMotion.fade(300), label = "ring")
-            Ring(rhythm.todayMinutes.toFloat() / goal, Modifier.fillMaxSize(), color = ring)
+            Ring(seconds.toFloat() / (goal * 60), Modifier.fillMaxSize(), color = ring)
             if (reached) GlyphIcon(Glyph.Check, Modifier.popIn(500, 0.2f), tint = c.good, size = 18.dp)
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-            CountUp(rhythm.todayMinutes, StudyType.Title, format = { "$it / ${minutes(goal, l)}" })
+            CountUp(seconds, StudyType.Title, format = { "${clock(it)} / ${minutes(goal, l)}" })
             Meta(l.label("Answer time today", "Время ответов сегодня"))
         }
         s.profile.examDateEpochDay?.let { date ->
@@ -258,10 +270,10 @@ private fun TodayMeter(s: StudyUiState, rhythm: Rhythm, modifier: Modifier = Mod
 }
 
 @Composable
-private fun QuickRow(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, modifier: Modifier = Modifier, openIntensive: () -> Unit) {
+private fun QuickRow(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, choose: () -> Unit, modifier: Modifier = Modifier, openIntensive: () -> Unit) {
     val l = s.language
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        QuickTile(Glyph.Today, l.label("Practice", "Практика"), l.label("Adaptive set", "Подборка"), Modifier.weight(1f)) { begin(ContentSplit.PRACTICE, null) }
+        QuickTile(Glyph.Today, l.label("Practice", "Практика"), l.label("Choose focus", "Выбор темы"), Modifier.weight(1f), choose)
         QuickTile(Glyph.Clock, l.label("Timed", "На время"), l.label("Fresh items", "Новые задания"), Modifier.weight(1f)) { begin(ContentSplit.ASSESSMENT, null) }
         if (s.plan?.mode == PlanMode.INTENSIVE) QuickTile(Glyph.Calendar, l.label("Course", "Курс"), l.label("Daily route", "Каждый день"), Modifier.weight(1f)) { vm.makePlan() }
         else QuickTile(Glyph.Bolt, l.label("Intensive", "Интенсив"), l.label("2 · 4 · 6 h", "2 · 4 · 6 ч"), Modifier.weight(1f), onClick = openIntensive)
@@ -288,380 +300,6 @@ fun SectionLabel(title: String, modifier: Modifier = Modifier, trailing: String?
         Spacer(Modifier.weight(1f))
         trailing?.let { Meta(it) }
     }
-}
-
-@Composable
-private fun Drafts(s: StudyUiState, vm: StudyViewModel, resume: () -> Unit, modifier: Modifier = Modifier) {
-    val drafts = remember(s.drafts, s.exam) {
-        s.drafts.values.filter { draft ->
-            draft.exam == s.exam && !draft.submitted && draft.supersededByWorkId == null &&
-                (draft.text.isNotBlank() || draft.recordingPath != null || draft.recordingPaths.isNotEmpty() || draft.hintsUsed > 0 || draft.reviewGuidanceViewed || draft.elapsedSeconds > 0)
-        }.sortedByDescending { it.updatedAt }
-    }
-    if (drafts.isEmpty()) return
-    val l = s.language
-    val c = Study.colors
-    val active = s.session?.finished == false
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionLabel(l.label("Unfinished", "Незавершённое"), trailing = "${drafts.size}")
-        if (active) Text(l.label("Finish the current session to open a draft.", "Завершите текущую сессию, чтобы открыть черновик."), style = StudyType.Small, color = c.inkSoft)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(drafts, key = { it.key }) { draft ->
-                val exercise = s.pack?.exercises?.firstOrNull { it.id == draft.exerciseId && it.version == draft.exerciseVersion }
-                    ?: s.sessions[s.exam]?.exercises?.firstOrNull { it.id == draft.exerciseId && it.version == draft.exerciseVersion }
-                    ?: (s.plans.values + s.dailyPlans.values).asSequence().flatMap { it.days.asSequence() }
-                        .flatMap { it.activities.asSequence() }.mapNotNull { it.exerciseSnapshot }
-                        .firstOrNull { it.id == draft.exerciseId && it.version == draft.exerciseVersion }
-                val withinPriorities = s.plan?.mode != PlanMode.INTENSIVE || exercise == null ||
-                    exercise.split == ContentSplit.DIAGNOSTIC || exercise.skillId in s.plan!!.prioritySkillIds.take(3)
-                val title = exercise?.let { ex -> s.pack?.skills?.firstOrNull { it.id == ex.skillId }?.title?.text(l) } ?: l.label("Saved response", "Сохранённый ответ")
-                Column(Modifier.animateItem().width(250.dp).clip(RoundedCornerShape(20.dp)).background(c.raised).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Meta(title)
-                    Text(exercise?.prompt ?: "", style = StudyType.Small, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, minLines = 2)
-                    Text(draft.text.ifBlank {
-                        if (draft.recordingPath != null || draft.recordingPaths.isNotEmpty()) l.label("Recording saved", "Запись сохранена") else l.label("Time and hints saved", "Время и подсказки сохранены")
-                    }, style = StudyType.Small.copy(fontSize = 13.sp), color = c.inkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (!withinPriorities) Text(l.label("Opens in the daily course.", "Откроется в ежедневном курсе."), style = StudyType.Small.copy(fontSize = 12.sp), color = c.inkSoft)
-                    StudyButton(l.label("Continue", "Продолжить"), { if (vm.resumeDraft(draft.key)) resume() }, Modifier.fillMaxWidth(),
-                        tone = Tone.Quiet, compact = true, enabled = !active && withinPriorities && !s.loading)
-                }
-            }
-        }
-    }
-}
-
-/** Fresh questions queued from the mistake notebook. */
-@Composable
-private fun FollowUps(s: StudyUiState, practise: () -> Unit) {
-    val pending = remember(s.notebook, s.attempts, s.exam) { Notebook.pending(s.notebook.values, s.attempts, s.exam) }
-    if (pending.isEmpty()) return
-    val l = s.language
-    val c = Study.colors
-    Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(20.dp), c.raised, enabled = s.session?.finished != false, onClick = practise).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        GlyphIcon(Glyph.Bulb, size = 22.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(l.label("${pending.size} follow-up(s) from your notebook", "Из тетради ошибок: ${pending.size}"), style = StudyType.Strong, color = c.ink)
-            Text(l.label("Fresh questions from the families you missed", "Новые задания из семей, где были ошибки"), style = StudyType.Small, color = c.inkSoft)
-        }
-        GlyphIcon(Glyph.ArrowRight, tint = c.inkSoft, size = 18.dp)
-    }
-}
-
-/** Unsaved next versions of written answers. */
-@Composable
-private fun RevisionDrafts(s: StudyUiState, open: (String) -> Unit) {
-    val drafts = remember(s.revisions, s.exam) { s.revisions.values.filter { it.exam == s.exam && !it.saved }.sortedByDescending { it.updatedAt } }
-    if (drafts.isEmpty()) return
-    val l = s.language
-    val c = Study.colors
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionLabel(l.label("Revisions in progress", "Доработка ответов"), trailing = "${drafts.size}")
-        drafts.forEach { draft ->
-            val prompt = s.pack?.exercises?.firstOrNull { it.id == draft.exerciseId }?.prompt.orEmpty()
-            Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(20.dp), c.raised) { open(draft.workId) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Meta(l.label("Version ${draft.number} · ${AnswerChecker.wordCount(draft.text)} words", "Версия ${draft.number} · ${AnswerChecker.wordCount(draft.text)} слов"))
-                    Text(prompt, style = StudyType.Small, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-                GlyphIcon(Glyph.ChevronRight, tint = c.inkSoft, size = 18.dp)
-            }
-        }
-    }
-}
-
-@Composable
-private fun Route(s: StudyUiState, plan: StudyPlan, modifier: Modifier = Modifier, openDay: (Int) -> Unit) {
-    val l = s.language
-    val c = Study.colors
-    val done = s.courseProgress[s.exam]?.takeIf { it.planId == plan.id }?.completedDays.orEmpty()
-    val next = plan.days.firstOrNull { it.dayNumber !in done }?.dayNumber
-    val route = plan.route
-    var allWeeks by rememberSaveable(plan.id) { mutableStateOf(false) }
-    val weeks = plan.days.chunked(7)
-    val currentWeek = weeks.indexOfFirst { week -> week.any { it.dayNumber == next } }.coerceAtLeast(0)
-    // Long routes show the current month; the rest opens on request.
-    val shown = if (allWeeks || weeks.size <= 5) weeks else weeks.drop(currentWeek).take(5)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(l.label("Route", "Маршрут"), Modifier.padding(bottom = 4.dp), "${done.size} / ${plan.days.size}")
-        if (route != null) RouteSummary(s, plan, route, next)
-        shown.forEachIndexed { row, week ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                week.forEachIndexed { column, day ->
-                    val completed = day.dayNumber in done
-                    val isNext = day.dayNumber == next
-                    val (fill, content) = when {
-                        completed -> c.ink to c.paper
-                        isNext && !day.contentExhausted -> c.marker to c.onMarker
-                        day.contentExhausted -> Color.Transparent to c.inkFaint
-                        else -> c.sunken to c.inkSoft
-                    }
-                    val sitting = route?.sittingDays?.contains(day.dayNumber) == true
-                    Box(Modifier.weight(1f).aspectRatio(1f).popIn(160L + (row + column) * 24L, 0.5f)
-                        .tapSurface(RoundedCornerShape(10.dp), fill, border = when {
-                            day.contentExhausted -> BorderStroke(1.dp, c.line)
-                            sitting && !completed -> BorderStroke(2.dp, c.ink)
-                            else -> null
-                        }) { openDay(day.dayNumber) }
-                        .semantics { contentDescription = l.label("Day ${day.dayNumber}", "День ${day.dayNumber}") + (if (completed) l.label(", done", ", пройден") else "") +
-                            if (sitting) l.label(", full sitting suggested", ", рекомендуется полный пробный экзамен") else "" },
-                        contentAlignment = Alignment.Center) {
-                        if (completed) GlyphIcon(Glyph.Check, tint = content, size = 16.dp)
-                        else Text("${day.dayNumber}", style = StudyType.Mono.copy(fontSize = 13.sp), color = content)
-                    }
-                }
-                repeat(7 - week.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-        if (shown.size < weeks.size) Text(l.label("Show all ${plan.days.size} days", "Показать все ${plan.days.size} дн."),
-            Modifier.tapSurface(RoundedCornerShape(50), c.paper) { allWeeks = true }.padding(vertical = 8.dp), style = StudyType.Button.copy(fontSize = 14.sp), color = c.ink)
-        val planned = route?.days ?: 28
-        if (plan.days.size > planned) Text(l.label("+${plan.days.size - planned} catch-up days keep unfinished work within your daily time.", "+${plan.days.size - planned} доп. дн. сохраняют незавершённую работу в пределах дневного лимита."),
-            style = StudyType.Small, color = c.inkSoft)
-    }
-}
-
-/** What the exam date, goal and known result did to the route, in plain words. Nothing here is a predicted score. */
-@Composable
-private fun RouteSummary(s: StudyUiState, plan: StudyPlan, route: CourseRoute, next: Int?) {
-    val l = s.language
-    val c = Study.colors
-    val pack = s.pack ?: return
-    val skillName = { id: String -> pack.skills.find { it.id == id }?.title?.text(l) ?: id }
-    val checksFrom = plan.days.firstOrNull { day -> day.activities.any { it.kind == ActivityKind.ASSESSMENT } }?.dayNumber
-    val unit = if (s.exam == Exam.SAT) l.label("points", "баллов") else l.label("band", "балла")
-    fun number(value: Double) = if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
-    val lines = buildList {
-        when (route.pace) {
-            RoutePace.OPEN -> add(if (route.datePassed) l.label("Your exam date has passed, so this is the standard 28-day course. Set a new date in Settings to plan to it.",
-                "Дата экзамена прошла, поэтому это стандартный курс на 28 дней. Укажите новую дату в настройках.")
-                else l.label("No exam date: the standard 28-day course. Set a date in Settings to fit the route to it.", "Дата экзамена не указана: стандартный курс на 28 дней. Укажите дату в настройках."))
-            RoutePace.SPRINT -> add(l.label("${route.daysLeft} days left: a short route with no separate rules block.", "Осталось ${route.daysLeft} дн.: короткий маршрут без отдельного блока правил."))
-            RoutePace.STEADY -> add(l.label("${route.daysLeft} days left: rules first, then mixed practice, then harder exam practice.", "Осталось ${route.daysLeft} дн.: сначала правила, затем смешанная практика и более трудная экзаменационная."))
-            RoutePace.LONG -> add(l.label("${route.daysLeft} days left: a longer rules-first block, mixed practice, then harder exam practice with regular full sittings.",
-                "Осталось ${route.daysLeft} дн.: длинный блок правил, смешанная практика, затем более трудная практика и регулярные пробные экзамены."))
-        }
-        if (route.capped) add(l.label("The next ${CourseRoutes.MAX_DAYS} days are planned; the route extends as you complete days, and harder practice and final checks stay timed to the exam date.",
-            "Спланированы ближайшие ${CourseRoutes.MAX_DAYS} дн.; маршрут продлится по мере прохождения, а трудная практика и финальные проверки привязаны к дате экзамена."))
-        if (route.focusSkillIds.isNotEmpty()) add(l.label("New work stays on your weakest areas: ", "Новая работа — только по самым слабым темам: ") + route.focusSkillIds.joinToString(", ") { skillName(it) } + ".")
-        val gap = route.gap
-        if (gap != null && route.target != null && route.known != null) add(if (route.targetMet)
-            l.label("Your known result (${number(route.known)}) already meets the goal (${number(route.target)}), so the route keeps you exam-ready: less new material, more timed work.",
-                "Известный результат (${number(route.known)}) уже достигает цели (${number(route.target)}): меньше нового материала, больше работы на время.")
-            else l.label("Goal ${number(route.target)} · known ${number(route.known)} · gap ${number(gap)} $unit. The gap only sizes the route; it is not a prediction.",
-                "Цель ${number(route.target)} · известно ${number(route.known)} · разница ${number(gap)} $unit. Разница лишь задаёт маршрут и не является прогнозом."))
-        else if (route.pace != RoutePace.OPEN && (s.profile.target.isNotBlank() || s.profile.knownResult.isNotBlank()) && (route.target == null || route.known == null))
-            add(l.label("Add both a goal and a known result as ${if (s.exam == Exam.SAT) "SAT totals such as 1350" else "IELTS bands such as 6.5"} to size the gap.",
-                "Укажите цель и известный результат как ${if (s.exam == Exam.SAT) "итог SAT, например 1350" else "балл IELTS, например 6.5"}, чтобы учесть разницу."))
-    }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.raised).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        next?.let { day ->
-            val phase = when {
-                checksFrom != null && day >= checksFrom -> l.label("Final skill checks", "Финальные проверки навыков")
-                else -> when (route.phaseOn(day)) {
-                    RoutePhaseKind.FOUNDATION -> l.label("Rules first: a short lesson before each new topic", "Сначала правила: короткий урок перед каждой новой темой")
-                    RoutePhaseKind.EXAM_PRACTICE -> l.label("Exam practice: items one level above your current level", "Экзаменационная практика: задания на уровень выше текущего")
-                    RoutePhaseKind.BUILD -> l.label("Mixed practice and reviews", "Смешанная практика и повторение")
-                    null -> null
-                }
-            }
-            phase?.let { Text(l.label("Day $day · ", "День $day · ") + it, style = StudyType.Strong, color = c.ink) }
-        }
-        lines.forEach { Text(it, style = StudyType.Small, color = c.inkSoft) }
-        route.sittingDays.firstOrNull { next == null || it >= next }?.let { day ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                GlyphIcon(Glyph.Sheet, size = 16.dp)
-                Spacer(Modifier.width(8.dp))
-                Text(if (day == next) l.label("Suggested today: a full sitting in the Exam tab, outside your daily minutes. Raw counts only.", "Сегодня рекомендуется полный пробный экзамен во вкладке «Экзамен», сверх дневного лимита. Только число верных ответов.")
-                    else l.label("Next full sitting: day $day (Exam tab, outside your daily minutes).", "Следующий полный пробный экзамен: день $day (вкладка «Экзамен», сверх дневного лимита)."),
-                    style = StudyType.Small, color = c.ink)
-            }
-        }
-    }
-}
-
-@Composable
-private fun DaySheet(s: StudyUiState, plan: StudyPlan, dayNumber: Int, plannedDay: (Int) -> Unit, dismiss: () -> Unit) {
-    val l = s.language
-    val c = Study.colors
-    val pack = s.pack ?: return
-    val day = plan.days.firstOrNull { it.dayNumber == dayNumber } ?: return
-    val done = s.courseProgress[s.exam]?.takeIf { it.planId == plan.id }?.completedDays.orEmpty()
-    val next = plan.days.firstOrNull { it.dayNumber !in done }?.dayNumber
-    val skillName = { id: String -> pack.skills.find { it.id == id }?.title?.text(l) ?: id }
-    StudySheet(dismiss) {
-        Meta(shortDate(day.epochDay, l) + " · " + minutes(day.minutes, l))
-        Text(l.label("Day ${day.dayNumber}", "День ${day.dayNumber}"), style = StudyType.Headline, color = c.ink)
-        if (day.skillIds.isNotEmpty()) Text(day.skillIds.map(skillName).distinct().joinToString(" · "), style = StudyType.Body, color = c.inkSoft)
-        if (day.activities.isNotEmpty()) Column {
-            day.activities.forEach { activity ->
-                Hairline()
-                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(kindLabel(activity.kind, l), style = StudyType.Strong, color = c.ink)
-                        Text(skillName(activity.skillId) + if (activity.continuation) l.label(" · continued", " · продолжение") else "", style = StudyType.Small, color = c.inkSoft)
-                    }
-                    Text(minutes(activity.minutes, l), style = StudyType.Mono, color = c.inkSoft)
-                }
-            }
-            Hairline()
-        }
-        if (day.contentExhausted) Text(l.label("No suitable new material is left for this day. Use the library or import an update.", "Для этого дня не осталось подходящих новых материалов. Используйте библиотеку или обновите пакет."), style = StudyType.Small, color = c.inkSoft)
-        when {
-            day.dayNumber in done -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GlyphIcon(Glyph.Check, tint = c.good, size = 18.dp); Text(l.label("Done", "Пройден"), style = StudyType.Strong, color = c.good)
-            }
-            day.dayNumber == next && !day.contentExhausted -> StudyButton(l.label("Start day ${day.dayNumber}", "Начать день ${day.dayNumber}"),
-                { dismiss(); plannedDay(day.dayNumber) }, Modifier.fillMaxWidth(), arrow = true)
-            next != null && day.dayNumber > next -> Text(l.label("Opens after day ${day.dayNumber - 1}.", "Откроется после дня ${day.dayNumber - 1}."), style = StudyType.Small, color = c.inkSoft)
-        }
-    }
-}
-
-@Composable
-private fun IntensiveSheet(s: StudyUiState, vm: StudyViewModel, dismiss: () -> Unit) {
-    val l = s.language
-    val c = Study.colors
-    StudySheet(dismiss) {
-        Text(l.label("Intensive", "Интенсив"), style = StudyType.Headline, color = c.ink)
-        Text(l.label("Up to three priorities, timed checks, a review of your own errors and an exam-day checklist.",
-            "До трёх приоритетов, проверки на время, разбор ваших ошибок и чек-лист к экзамену."), style = StudyType.Body, color = c.inkSoft)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            listOf(2, 4, 6).forEachIndexed { index, hours ->
-                Column(Modifier.weight(1f).popIn(120L + index * 50L, 0.8f).tapSurface(RoundedCornerShape(20.dp), c.raised, border = BorderStroke(1.dp, c.line)) { vm.makePlan(hours); dismiss() }
-                    .padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("$hours", style = StudyType.Numeral, color = c.ink)
-                    Meta(l.label("hours", if (hours == 6) "часов" else "часа"))
-                }
-            }
-        }
-        if (s.session?.finished == false) Text(l.label("Your current session will be saved and closed.", "Текущая сессия будет сохранена и закрыта."), style = StudyType.Small, color = c.inkSoft)
-        Hairline()
-        IntensiveOfflineReadiness(l, s.pack?.version ?: 0, vm.runtime)
-    }
-}
-
-@Composable
-private fun IntensiveTimeline(s: StudyUiState, vm: StudyViewModel, plan: StudyPlan) {
-    val l = s.language
-    val c = Study.colors
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SectionLabel(l.label("Intensive plan", "План интенсива"), Modifier.padding(bottom = 6.dp), minutes(plan.totalMinutes, l))
-        plan.blocks.forEach { block ->
-            Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(14.dp), c.paper) { vm.completeBlock(block.id) }.padding(vertical = 10.dp, horizontal = 2.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.pop(block.completed.takeIf { it }).size(24.dp).clip(CircleShape).background(if (block.completed) c.ink else Color.Transparent)
-                    .border(1.5.dp, if (block.completed) c.ink else c.inkFaint, CircleShape), contentAlignment = Alignment.Center) {
-                    if (block.completed) GlyphIcon(Glyph.Check, tint = c.paper, size = 14.dp)
-                }
-                Spacer(Modifier.width(14.dp))
-                Text(blockTitle(block.type, l), Modifier.weight(1f), style = StudyType.Strong, color = if (block.completed) c.inkSoft else c.ink)
-                Text(minutes(block.minutes, l), style = StudyType.Mono, color = c.inkSoft)
-            }
-        }
-        var remainingValue by rememberSaveable(plan.id) { mutableFloatStateOf(120f) }
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(l.label("Time left today", "Осталось сегодня"), Modifier.weight(1f), style = StudyType.Small, color = c.inkSoft)
-            Text(minutes(remainingValue.toInt(), l), style = StudyType.Mono, color = c.ink)
-        }
-        Slider(remainingValue, { remainingValue = it }, valueRange = 30f..360f, steps = 10,
-            colors = SliderDefaults.colors(thumbColor = c.ink, activeTrackColor = c.ink, inactiveTrackColor = c.sunken, activeTickColor = c.paper, inactiveTickColor = c.inkFaint))
-        StudyButton(l.label("Fit the rest into this time", "Уложить остаток в это время"), { vm.recalculate(remainingValue.toInt()) }, Modifier.fillMaxWidth(),
-            tone = Tone.Quiet, compact = true, enabled = plan.blocks.any { !it.completed })
-    }
-}
-
-private data class IntensiveOfflineFiles(
-    val modelsSupported: Boolean,
-    val gemmaInstalled: Boolean,
-    val whisperInstalled: Boolean,
-    val accelerationEligible: Boolean,
-)
-
-/** Read download/preparation state only here, so progress cannot recompose the whole course. */
-@Composable
-private fun IntensiveOfflineReadiness(l: Language, packVersion: Int, runtime: RuntimeServices) {
-    val c = Study.colors
-    val owner = LocalLifecycleOwner.current
-    val downloadValue by runtime.downloads.state.collectAsStateWithLifecycle()
-    val accelerationValue by runtime.acceleration.state.collectAsStateWithLifecycle()
-    val installationValue by produceState<Result<IntensiveOfflineFiles>?>(null, runtime, owner) {
-        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            runtime.downloads.state.map { state ->
-                // Byte progress changes frequently; installation receipts need checking only at phase changes.
-                when (state) {
-                    is DownloadState.Downloading -> "downloading:${state.modelId}"
-                    is DownloadState.Verifying -> "verifying:${state.modelId}"
-                    is DownloadState.Installed -> "installed:${state.modelId}"
-                    is DownloadState.Paused -> "paused:${state.modelId}"
-                    is DownloadState.Failed -> "failed:${state.modelId}"
-                    DownloadState.Idle -> "idle"
-                }
-            }.distinctUntilChanged().collect {
-                value = try {
-                    Result.success(withContext(Dispatchers.IO) {
-                        // Existing lightweight receipt/file-stat checks. No native initialization or full-file hash.
-                        runtime.acceleration.refresh()
-                        IntensiveOfflineFiles(runtime.capability.supported,
-                            runtime.downloads.isInstalled(ModelCatalog.gemma),
-                            runtime.downloads.isInstalled(ModelCatalog.whisper), runtime.acceleration.eligible)
-                    })
-                } catch (cancelled: CancellationException) { throw cancelled
-                } catch (error: Exception) { Result.failure(error) }
-            }
-        }
-    }
-    val files = installationValue?.getOrNull()
-    val failed = installationValue?.isFailure == true
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Meta(l.label("Works offline", "Работает без интернета"), color = c.ink)
-        StatusLine(l.label("Lessons & audio", "Уроки и аудио"), "v$packVersion", true)
-        StatusLine("Gemma", intensiveModelStatus(l, ModelCatalog.gemma.id, files?.gemmaInstalled, files?.modelsSupported, failed, downloadValue), files?.gemmaInstalled == true && files.modelsSupported)
-        StatusLine("Whisper", intensiveModelStatus(l, ModelCatalog.whisper.id, files?.whisperInstalled, files?.modelsSupported, failed, downloadValue), files?.whisperInstalled == true && files.modelsSupported)
-        if (files?.accelerationEligible == true) StatusLine(l.label("Fast feedback", "Быстрый разбор"), when (accelerationValue) {
-            is LocalAccelerationState.Ready -> l.label("prepared", "подготовлен")
-            is LocalAccelerationState.Preparing -> l.label("preparing", "готовится")
-            is LocalAccelerationState.Failed -> l.label("check Settings", "см. настройки")
-            is LocalAccelerationState.Idle -> l.label("not prepared", "не подготовлен")
-        }, accelerationValue is LocalAccelerationState.Ready)
-        Text(if (files?.modelsSupported == false) l.label("Local AI needs 8 GB+ RAM and ARM64. Lessons, audio and self-check work on this device.",
-            "Для локального ИИ нужны 8+ ГБ RAM и ARM64. Уроки, аудио и самопроверка работают на этом устройстве.")
-            else l.label("Model downloads live in Settings.", "Загрузка моделей — в настройках."), style = StudyType.Small, color = c.inkSoft)
-    }
-}
-
-@Composable
-fun StatusLine(name: String, status: String, ok: Boolean) {
-    val c = Study.colors
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(if (ok) c.good else c.inkFaint))
-        Spacer(Modifier.width(10.dp))
-        Text(name, Modifier.weight(1f), style = StudyType.Strong.copy(fontSize = 15.sp), color = c.ink)
-        Text(status, style = StudyType.Small, color = c.inkSoft)
-    }
-}
-
-private fun intensiveModelStatus(l: Language, modelId: String, installed: Boolean?, supported: Boolean?, failed: Boolean, state: DownloadState): String = when {
-    failed -> l.label("status unavailable", "статус недоступен")
-    supported == false -> if (installed == true) l.label("installed · can't run here", "установлено · не запустится") else l.label("not supported here", "не поддерживается")
-    state is DownloadState.Downloading && state.modelId == modelId -> l.label("downloading", "загружается")
-    state is DownloadState.Verifying && state.modelId == modelId -> l.label("verifying", "проверяется")
-    installed == null -> l.label("checking…", "проверка…")
-    installed == true -> l.label("installed", "установлено")
-    state is DownloadState.Paused && state.modelId == modelId -> l.label("paused", "пауза")
-    state is DownloadState.Failed && state.modelId == modelId -> l.label("retry in Settings", "повторите в настройках")
-    else -> l.label("not installed", "не установлено")
-}
-
-fun blockTitle(type: PlanBlockType, l: Language) = when (type) {
-    PlanBlockType.DIAGNOSTIC -> l.label("Diagnostic", "Диагностика")
-    PlanBlockType.LESSON_PRACTICE -> l.label("Lessons & practice", "Уроки и практика")
-    PlanBlockType.BREAK -> l.label("Break", "Перерыв")
-    PlanBlockType.TIMED_CHECK -> l.label("Timed check", "Проверка на время")
-    PlanBlockType.REVIEW -> l.label("Error review", "Разбор ошибок")
-    PlanBlockType.CHECKLIST -> l.label("Exam-day checklist", "Чек-лист к экзамену")
 }
 
 fun kindLabel(kind: ActivityKind, l: Language) = when (kind) {

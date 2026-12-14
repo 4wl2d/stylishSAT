@@ -1,0 +1,674 @@
+[
+  {
+    "lessonId": "lesson_ielts_reading",
+    "prompt": "“By dawn, 31 of 38 tagged bats had returned to the cave.” How would you classify the claim “Seven returned later that morning”?",
+    "choices": [
+      {
+        "text": "TRUE, since seven were still out at dawn.",
+        "feedback": {
+          "en": "Subtracting gives the number still out. It tells you nothing about when those bats came back.",
+          "ru": "Вычитание покажет, сколько летучих мышей ещё не было в пещере. Когда они вернулись, из этих чисел не узнать."
+        }
+      },
+      {
+        "text": "FALSE, since only 31 ever returned.",
+        "feedback": {
+          "en": "The word “by” sets a deadline for the count. A later return is still possible.",
+          "ru": "Ключевые слова — «by dawn». Подсчёт закончился на рассвете, остальные летучие мыши могли вернуться позже."
+        }
+      },
+      {
+        "text": "NOT GIVEN, since the count ends at dawn.",
+        "feedback": {
+          "en": "The count leaves seven bats unaccounted for. You would need a later observation to place their return that morning.",
+          "ru": "К рассвету не хватало семи летучих мышей. Чтобы подтвердить их возвращение тем же утром, нужно ещё одно наблюдение."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_ielts_reading_heading_scope",
+    "prompt": "“A baker rewrote the menu whenever a type of bread sold out. Now each variety has a magnetic label. Staff remove one label in seconds.” Which heading fits best?",
+    "choices": [
+      {
+        "text": "A faster way to update a menu",
+        "feedback": {
+          "en": "Both methods do the same job. The contrast between rewriting everything and removing one label explains the time saved.",
+          "ru": "Раньше приходилось переписывать всё меню. Теперь достаточно снять одну табличку. Заголовок передаёт суть этой перемены."
+        }
+      },
+      {
+        "text": "The drawbacks of handwritten menus",
+        "feedback": {
+          "en": "This covers the opening problem. A heading also needs to account for the new labels and their effect.",
+          "ru": "Это лишь проблема из первого предложения. Заголовок должен охватить и решение, и его результат."
+        }
+      },
+      {
+        "text": "How labels influence bread sales",
+        "feedback": {
+          "en": "The bread sells out before the label is removed. There is no evidence that labels change what people buy.",
+          "ru": "Табличку снимают, когда хлеб уже раскупили. Данных о том, что таблички влияют на выбор покупателей, нет."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_ielts_reading_information_locations",
+    "prompt": "A. The frame was replaced in 1920. B. The original canvas uses a weave invented in 1890. C. A dealer bought the painting in 1912. Which paragraph rules out a painting date of 1880?",
+    "choices": [
+      {
+        "text": "A, the replacement frame",
+        "feedback": {
+          "en": "A new frame can hold an older picture. Look for a clue about the original painting surface.",
+          "ru": "В новую раму могли вставить старую картину. Ищите подсказку в описании самого холста."
+        }
+      },
+      {
+        "text": "B, the canvas weave",
+        "feedback": {
+          "en": "The canvas could only have been woven from 1890 onwards. That makes 1880 too early for the painting.",
+          "ru": "Холст с таким переплетением нитей могли изготовить лишь в 1890 году или позже. Значит, написать на нём картину в 1880 году не могли."
+        }
+      },
+      {
+        "text": "C, the sale to a dealer",
+        "feedback": {
+          "en": "The sale shows the painting existed by 1912. A picture painted in 1880 could still have been sold then.",
+          "ru": "Продажа показывает, что к 1912 году картина уже существовала. Её вполне могли написать в 1880 году."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_ielts_reading_writer_views",
+    "prompt": "“Some critics would cut every comic scene from the opera. I would keep the funniest ones.” Does the writer support removing all the comic scenes?",
+    "choices": [
+      {
+        "text": "YES, the critics would remove them all.",
+        "feedback": {
+          "en": "The opening view belongs to the critics. Follow “I would” to find the writer’s own recommendation.",
+          "ru": "В начале приведено мнение критиков. Собственное предложение автора начинается со слов «I would»."
+        }
+      },
+      {
+        "text": "NO, the writer would keep some scenes.",
+        "feedback": {
+          "en": "Keeping even one comic scene contradicts “removing all”. The writer explicitly wants to save the funniest ones.",
+          "ru": "Даже одна оставленная сцена противоречит слову «все». Автор прямо предлагает сохранить самые смешные сцены."
+        }
+      },
+      {
+        "text": "NOT GIVEN, the writer gives no number.",
+        "feedback": {
+          "en": "The question asks whether every scene should go. “Keep the funniest ones” settles that without an exact number.",
+          "ru": "Точного числа нет, но вопрос касается удаления всех сцен. Слова «keep the funniest ones» дают ответ."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_ielts_reading_completion_fit",
+    "prompt": "“The choir rehearsed in the cellar before recording in the attic.” Complete the sentence with ONE WORD from the passage. “The recording took place in the ____.”",
+    "choices": [
+      {
+        "text": "attic",
+        "feedback": {
+          "en": "“Recording in the attic” gives the location. The article is already in the sentence, so one noun completes it.",
+          "ru": "Место записи указано в словах «recording in the attic». Артикль уже есть в предложении, достаточно одного существительного."
+        }
+      },
+      {
+        "text": "loft",
+        "feedback": {
+          "en": "“Loft” can have a similar meaning, but this task requires the word used in the passage. Copy “attic”.",
+          "ru": "У слова «loft» близкое значение, но по условию нужно взять слово из текста. Здесь это «attic»."
+        }
+      },
+      {
+        "text": "cellar",
+        "feedback": {
+          "en": "The choir rehearsed downstairs. Follow the change from rehearsal to recording to find the second location.",
+          "ru": "В подвале хор репетировал. При переходе от репетиции к записи в тексте меняется и место."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_ielts_reading_process_links",
+    "prompt": "“A sieve traps the pulp as the juice drains into a pan. The material left on the mesh is then spread on trays.” What goes onto the trays?",
+    "choices": [
+      {
+        "text": "The juice in the pan",
+        "feedback": {
+          "en": "The juice passes through the mesh. Follow the part the sieve holds back.",
+          "ru": "Сок проходит сквозь сетку. Проследите за тем, что задержалось в сите."
+        }
+      },
+      {
+        "text": "The mesh of the sieve",
+        "feedback": {
+          "en": "“On the mesh” tells you where to find the material. The mesh itself is part of the tool.",
+          "ru": "Слова «on the mesh» указывают, где искать материал. Сама сетка входит в конструкцию сита."
+        }
+      },
+      {
+        "text": "The trapped pulp",
+        "feedback": {
+          "en": "The sieve traps the pulp. That makes it the material left on the mesh and the one that goes on the trays.",
+          "ru": "Сито задерживает мякоть. Именно она остаётся на сетке, а затем попадает на подносы."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_ielts_listening",
+    "prompt": "A tailor says, “We need the costume on Thursday. Sorry, that’s just the fitting. The finished costume is due on Saturday for Sunday’s parade.” When must the costume be finished?",
+    "choices": [
+      {
+        "text": "By the fitting on Thursday",
+        "feedback": {
+          "en": "“Sorry” signals a correction. Thursday stays in the plan as a fitting date only.",
+          "ru": "Слово «Sorry» вводит поправку. На четверг назначена только примерка."
+        }
+      },
+      {
+        "text": "By Saturday, ahead of the parade",
+        "feedback": {
+          "en": "“The finished costume is due on Saturday” gives the deadline. Saturday is the day before Sunday’s parade.",
+          "ru": "Слова «due on Saturday» указывают на срок сдачи. Костюм должен быть готов в субботу, за день до парада."
+        }
+      },
+      {
+        "text": "On the day of the parade",
+        "feedback": {
+          "en": "Sunday is the last date you hear, but it belongs to the parade. Listen for the date linked to “due”.",
+          "ru": "Воскресенье упоминается последним, но это день парада. Срок сдачи ищите рядом со словом «due»."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_ielts_listening_preview_fields",
+    "prompt": "The form asks for “____ candles per carton”. You hear, “We have 27 cartons for the shop and 32 for the stall. Each holds 48 candles.” Which number fits the gap?",
+    "choices": [
+      {
+        "text": "27",
+        "feedback": {
+          "en": "This counts cartons going to the shop. “Per carton” asks how many candles are inside one box.",
+          "ru": "Столько коробок отправят в магазин. Слова «per carton» означают, что нужно узнать число свечей в одной коробке."
+        }
+      },
+      {
+        "text": "32",
+        "feedback": {
+          "en": "This is the stall’s share of the cartons. Listen for a change from the number of boxes to their contents.",
+          "ru": "Столько коробок получит торговая палатка. Дождитесь перехода от числа коробок к их содержимому."
+        }
+      },
+      {
+        "text": "48",
+        "feedback": {
+          "en": "“Each” points back to a single carton. Its contents give exactly the quantity the form asks for.",
+          "ru": "Слово «Each» относится к одной коробке. В ней 48 свечей, а именно это и требуется указать."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_ielts_listening_speaker_positions",
+    "prompt": "Mila says, “Let’s use live piano music.” Ren replies, “Only if we can borrow a piano. Otherwise we’ll use the recording.” Mila agrees. What is their plan?",
+    "choices": [
+      {
+        "text": "Use live music if they can borrow a piano.",
+        "feedback": {
+          "en": "Ren adds a condition and Mila accepts it. The word “otherwise” introduces their backup plan.",
+          "ru": "Рен ставит условие, и Мила его принимает. За словом «otherwise» следует запасной план."
+        }
+      },
+      {
+        "text": "Play the recording even if they get a piano.",
+        "feedback": {
+          "en": "The recording is their fallback. “Otherwise” limits it to the case where they cannot borrow a piano.",
+          "ru": "Запись пригодится как запасной вариант. Слово «otherwise» означает, что её включат, если не удастся одолжить пианино."
+        }
+      },
+      {
+        "text": "Hire a piano if they cannot borrow one.",
+        "feedback": {
+          "en": "Hiring would keep Mila’s first idea alive, but Ren names a different alternative. Check the words after “otherwise”.",
+          "ru": "Аренда позволила бы сохранить первоначальную идею Милы, но Рен предлагает другой выход. Обратите внимание на слова после «otherwise»."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_ielts_listening_map_orientation",
+    "prompt": "A guide says, “Face west along the path. The maze is on your right. The pond is directly across the path from the maze.” Which side of the path is the pond on?",
+    "choices": [
+      {
+        "text": "The north side",
+        "feedback": {
+          "en": "Facing west puts north on your right. That locates the maze. Cross the path to find the pond.",
+          "ru": "Если стоять лицом на запад, север будет справа. Там лабиринт. Чтобы найти пруд, перейдите на другую сторону дорожки."
+        }
+      },
+      {
+        "text": "The west side",
+        "feedback": {
+          "en": "West tells you which way to face. Turn your attention to the two sides of the path.",
+          "ru": "Запад задаёт направление взгляда. Теперь определите, что находится по обе стороны дорожки."
+        }
+      },
+      {
+        "text": "The south side",
+        "feedback": {
+          "en": "When you face west, the maze on your right is to the north. The pond is opposite, to the south.",
+          "ru": "Если смотреть на запад, справа будет север и лабиринт. Пруд напротив, слева от вас, то есть к югу."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_ielts_listening_lecture_structure",
+    "prompt": "A lecturer says, “Our device scans tickets in seconds. In direct sunlight, however, its screen is hard to read. That’s why we fitted a hood.” Which note belongs under “Limitation”?",
+    "choices": [
+      {
+        "text": "Scanning tickets in seconds",
+        "feedback": {
+          "en": "The opening sentence gives a benefit. “However” signals the switch to a problem.",
+          "ru": "В начале названо преимущество. Слово «however» обозначает переход к проблеме."
+        }
+      },
+      {
+        "text": "Poor visibility in sunlight",
+        "feedback": {
+          "en": "“However” signals a drawback. A useful note says both what goes wrong and when it happens.",
+          "ru": "На солнце трудно прочитать текст на экране. В этой заметке указаны и проблема, и условия, при которых она возникает."
+        }
+      },
+      {
+        "text": "A hood added to shade the screen",
+        "feedback": {
+          "en": "“That’s why” introduces the response to the problem. Look just before those words for the problem itself.",
+          "ru": "После «That’s why» описано решение. Саму проблему ищите непосредственно перед этими словами."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_ielts_listening_recover_review",
+    "prompt": "In practice, you heard “cinnamon”, understood it and wrote “cinamon” in the correct one-word gap. Which next step targets the error?",
+    "choices": [
+      {
+        "text": "Practise writing “cinnamon” from memory.",
+        "feedback": {
+          "en": "You identified the right ingredient and gap. Cover the word, write it, then check for the double “n” after the “i”.",
+          "ru": "Вы верно определили специю и нашли нужный пропуск. Закройте слово, напишите его по памяти и проверьте две буквы n после i."
+        }
+      },
+      {
+        "text": "Replay the directions to find the right gap.",
+        "feedback": {
+          "en": "Your answer was already in the right place. Compare the letters in your answer with the transcript.",
+          "ru": "Ответ уже стоял на своём месте. Сравните по буквам свою запись и слово в расшифровке."
+        }
+      },
+      {
+        "text": "Practise shortening answers to one word.",
+        "feedback": {
+          "en": "“Cinamon” is already one word. Check the spelling inside it, especially the letters after the first vowel.",
+          "ru": "В пропуске уже одно слово. Проверьте его написание, особенно буквы после первой гласной."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_ielts_writing",
+    "prompt": "The online share of cinema bookings was 40% in 2019, 65% in 2021 and 55% in 2023. Which overview captures the pattern?",
+    "choices": [
+      {
+        "text": "The share rose steadily throughout the period.",
+        "feedback": {
+          "en": "The first and last figures show a net rise. Check the middle figure too, since the share fell from 65% to 55%.",
+          "ru": "Начальное и конечное значения показывают общий рост. Но с 2021 по 2023 год доля снизилась с 65% до 55%."
+        }
+      },
+      {
+        "text": "It peaked in 2021 and fell below its starting level.",
+        "feedback": {
+          "en": "The peak is right. Compare 55% with the initial 40% before describing where the share ended.",
+          "ru": "Год пика указан верно. Чтобы описать итог, сравните последние 55% с исходными 40%."
+        }
+      },
+      {
+        "text": "It peaked in 2021 and finished above 40%.",
+        "feedback": {
+          "en": "The peak of 65% captures the change of direction. The final 55% still exceeds the initial 40%.",
+          "ru": "Пик в 65% показывает, когда рост сменился снижением. Итоговые 55% всё же выше исходных 40%."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_ielts_writing_task1_grouping",
+    "prompt": "Club membership rose over a year. Chess went from 10 to 20, rowing from 35 to 45 and drama from 20 to 40. Which clubs can you group as having gained the same number of members?",
+    "choices": [
+      {
+        "text": "Chess and rowing",
+        "feedback": {
+          "en": "Each club added ten members. Group them in one sentence to highlight the equal gains.",
+          "ru": "В каждом клубе стало на десять человек больше. В абзаце о росте удобно объединить эти клубы и указать общий для них прирост."
+        }
+      },
+      {
+        "text": "Chess and drama",
+        "feedback": {
+          "en": "Both clubs doubled in size. Chess gained ten members, though, while drama gained twenty.",
+          "ru": "Оба клуба выросли вдвое. При этом в шахматном клубе прибавилось десять человек, а в театральном — двадцать."
+        }
+      },
+      {
+        "text": "Rowing and drama",
+        "feedback": {
+          "en": "Their final totals are close. Subtract each starting figure to see gains of ten and twenty respectively.",
+          "ru": "Итоговые числа близки. Вычтите начальные значения, и вы увидите, что в клубе гребли прибавилось десять человек, а в театральном — двадцать."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_ielts_writing_task1_process",
+    "prompt": "Rental skis go through a cycle. Fitting → hire → return → servicing → fitting. Which sentence shows how the cycle restarts?",
+    "choices": [
+      {
+        "text": "Once fitted, skis are serviced and then hired out.",
+        "feedback": {
+          "en": "The arrow after fitting leads to hire. The shop services the skis after a customer returns them.",
+          "ru": "После подбора лыж стрелка ведёт к выдаче напрокат. Обслуживание проводят, когда клиент вернул лыжи."
+        }
+      },
+      {
+        "text": "Returned skis go straight to the next fitting.",
+        "feedback": {
+          "en": "“Straight” skips a stage. The skis need servicing between return and the next fitting.",
+          "ru": "Слово «straight» исключает один этап. Между возвратом и следующим подбором лыжи проходят обслуживание."
+        }
+      },
+      {
+        "text": "After servicing, the skis are fitted again.",
+        "feedback": {
+          "en": "This follows the last arrow back to the first stage. “Again” tells the reader that the cycle repeats.",
+          "ru": "Последняя стрелка ведёт от обслуживания к начальному этапу. Слово «again» показывает, что цикл повторяется."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_ielts_writing_task2_question_map",
+    "prompt": "“Why do some adults give up music lessons? How could tutors help them continue?” Which Task 2 plan covers both parts?",
+    "choices": [
+      {
+        "text": "Discuss high fees and pressure at work.",
+        "feedback": {
+          "en": "Both points explain why adults stop. Add a step a tutor could take to address one of those problems.",
+          "ru": "Оба пункта объясняют, почему взрослые бросают занятия. Добавьте конкретное действие преподавателя, которое поможет решить одну из этих проблем."
+        }
+      },
+      {
+        "text": "Explain clashes with work schedules and suggest flexible lesson times.",
+        "feedback": {
+          "en": "Work schedules can cause missed lessons. Flexible scheduling gives tutors a way to remove that obstacle.",
+          "ru": "Из-за рабочего графика ученики могут пропускать уроки. Преподаватель может помочь, если предложит занятия в удобное для них время."
+        }
+      },
+      {
+        "text": "Suggest shorter lessons and practice clips from tutors.",
+        "feedback": {
+          "en": "These are two possible ways to help. Explain what makes adults stop attending in the first place.",
+          "ru": "Здесь есть два способа помочь ученикам. Осталось объяснить, почему взрослые вообще перестают ходить на занятия."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_ielts_writing_paragraph_development",
+    "prompt": "“More benches could help older residents walk to the shops.” Which next sentence explains how?",
+    "choices": [
+      {
+        "text": "Walkers could split a long trip into stages, resting between them.",
+        "feedback": {
+          "en": "Rest stops turn one long walk into manageable sections. This links the proposed change to the benefit.",
+          "ru": "Благодаря остановкам для отдыха длинный путь можно пройти по частям. Так становится понятно, чем помогут скамейки."
+        }
+      },
+      {
+        "text": "Extra seats could make shopping trips much easier for older people.",
+        "feedback": {
+          "en": "“Much easier” repeats the claim. Show what someone could do on the way that they cannot do now.",
+          "ru": "Слова «much easier» повторяют исходную мысль. Покажите, что человек сможет сделать по дороге благодаря скамейкам."
+        }
+      },
+      {
+        "text": "The council could put wooden benches outside the busiest shops.",
+        "feedback": {
+          "en": "This adds a location and material. Explain how a place to sit changes the walk itself.",
+          "ru": "Здесь указаны место и материал. Объясните, как возможность присесть поможет пройти весь путь."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_ielts_writing_editing_passes",
+    "prompt": "“Mentors spoke to trainees after they submitted reports.” The trainees submitted them. Which edit clarifies this and keeps the sequence?",
+    "choices": [
+      {
+        "text": "Mentors submitted their reports before speaking to trainees.",
+        "feedback": {
+          "en": "The order is right, but the edit gives the reports to the mentors. Make the trainees the subject of “submitted”.",
+          "ru": "Порядок событий верный, но теперь отчёты сдают наставники. Сделайте «trainees» подлежащим при глаголе «submitted»."
+        }
+      },
+      {
+        "text": "After trainees submitted reports, mentors spoke to them.",
+        "feedback": {
+          "en": "The opening clause names the people who submitted the reports. “After” keeps the conversation second.",
+          "ru": "В первой части прямо сказано, кто сдал отчёты. Слово «After» показывает, что разговор состоялся позже."
+        }
+      },
+      {
+        "text": "Trainees submitted their reports after speaking to mentors.",
+        "feedback": {
+          "en": "The right people submit the reports, but the conversation now comes first. Put the submission before the conversation.",
+          "ru": "Отчёты сдают именно стажёры, но теперь они сначала беседуют с наставниками. Верните сдачу отчётов на первое место."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_ielts_speaking",
+    "prompt": "“Would you like to live near the sea?” Which reply gives a preference and a personal reason?",
+    "choices": [
+      {
+        "text": "I’d love to. The waves help me relax.",
+        "feedback": {
+          "en": "“I’d love to” answers immediately. The effect of the waves explains what appeals to this speaker.",
+          "ru": "«I’d love to» сразу даёт ответ. Вторая фраза объясняет, чем именно море привлекает говорящего."
+        }
+      },
+      {
+        "text": "I grew up by the sea. We walked on the beach.",
+        "feedback": {
+          "en": "This gives a memory. Say whether you would like to live there now and connect that choice to the memory.",
+          "ru": "Это воспоминание. Скажите, хотели бы вы жить у моря сейчас, и свяжите свой выбор с этим воспоминанием."
+        }
+      },
+      {
+        "text": "Yes, I would. My cousin moved there last year.",
+        "feedback": {
+          "en": "The preference is clear. Explain how your cousin’s move influenced your own wish to live there.",
+          "ru": "Ответ ясен. Осталось связать переезд родственника с вашим собственным желанием жить у моря."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_ielts_speaking_part1_extensions",
+    "prompt": "“How often do you sing?” Which Part 1 reply gives both a frequency and a detail about where the person sings?",
+    "choices": [
+      {
+        "text": "Mostly in the shower. I love the echo in there.",
+        "feedback": {
+          "en": "“Mostly” tells us the usual place here. Add how often, for example “a few times a week”.",
+          "ru": "Здесь «mostly» указывает, где человек обычно поёт. Добавьте частоту, например «a few times a week»."
+        }
+      },
+      {
+        "text": "Most mornings. It helps me wake up properly.",
+        "feedback": {
+          "en": "“Most mornings” gives the frequency and the next sentence gives a reason. Add a place to meet both parts of this exercise.",
+          "ru": "«Most mornings» указывает частоту, а дальше названа причина. По условию этого задания нужно ещё упомянуть место."
+        }
+      },
+      {
+        "text": "Nearly every day, usually in the shower.",
+        "feedback": {
+          "en": "“Nearly every day” answers the question. The shower gives a specific setting in just a few words.",
+          "ru": "«Nearly every day» прямо отвечает на вопрос. Короткое уточнение «in the shower» помогает представить обстановку."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_ielts_speaking_part2_note_plan",
+    "prompt": "Describe helping an animal. Where were you, what did you do and what happened to the animal? Which Part 2 notes cover all three?",
+    "choices": [
+      {
+        "text": "hedgehog / garden / trapped / night",
+        "feedback": {
+          "en": "The notes set the scene and describe the problem. Add an action you took and its result.",
+          "ru": "В заметках есть обстановка и проблема. Добавьте, что вы сделали и чем всё закончилось."
+        }
+      },
+      {
+        "text": "hedgehog / garden / opened gate / hedgehog left",
+        "feedback": {
+          "en": "The garden sets the scene. Opening the gate gives you an action to describe, and the animal’s escape gives you an ending.",
+          "ru": "Сад задаёт место действия. Дальше можно рассказать, как вы открыли калитку и ёж выбрался на волю."
+        }
+      },
+      {
+        "text": "hedgehog / garden / opened gate / called neighbour",
+        "feedback": {
+          "en": "You have a place and two actions. Add what happened to the hedgehog so the story has an ending.",
+          "ru": "Есть место и два действия. Добавьте, что в итоге случилось с ежом, чтобы завершить историю."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_ielts_speaking_part3_reasoning",
+    "prompt": "“Why might families and solo travellers choose different accommodation?” Which reply compares their choices and gives reasons?",
+    "choices": [
+      {
+        "text": "Families may need a flat to cook in. Solo travellers may like hostels for company.",
+        "feedback": {
+          "en": "A place to cook and a chance to meet people explain the choices. “May” leaves room for other preferences.",
+          "ru": "Возможность готовить и желание найти компанию объясняют выбор каждой группы. Слово «may» оставляет место для других предпочтений."
+        }
+      },
+      {
+        "text": "Families often rent flats, while solo travellers sometimes pick hostels.",
+        "feedback": {
+          "en": "This names two choices. Add what each group needs that might lead to those choices.",
+          "ru": "Здесь названы два варианта жилья. Поясните, какие потребности каждой группы могут повлиять на такой выбор."
+        }
+      },
+      {
+        "text": "We rent a flat near a market so we can make breakfast for our children.",
+        "feedback": {
+          "en": "The example explains one family’s choice. Bring in solo travellers and compare their needs with the family’s.",
+          "ru": "Пример объясняет выбор одной семьи. Сравните её потребности с тем, что важно для человека, который путешествует один."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_ielts_speaking_paraphrase_repair",
+    "prompt": "You forget “ladle” while describing how you serve soup. Which phrase identifies it by shape and use?",
+    "choices": [
+      {
+        "text": "a spoon with holes for lifting out vegetables",
+        "feedback": {
+          "en": "Holes let the liquid drain away. Describe the deep bowl of a spoon that holds the soup instead.",
+          "ru": "Через отверстия жидкость стекает. Опишите глубокую ложку, в которой суп можно перенести из кастрюли в тарелку."
+        }
+      },
+      {
+        "text": "a deep spoon for pouring soup into bowls",
+        "feedback": {
+          "en": "“Deep spoon” gives the shape and pouring soup gives the purpose. You can carry on without the missing word.",
+          "ru": "«Deep spoon» передаёт форму, а слова «pouring soup into bowls» объясняют назначение. Теперь можно продолжить рассказ."
+        }
+      },
+      {
+        "text": "a large bowl for bringing soup to the table",
+        "feedback": {
+          "en": "That describes a container for several portions. Focus on the tool that transfers one serving to a bowl.",
+          "ru": "Так можно описать ёмкость для нескольких порций. Сосредоточьтесь на том, чем наливают одну порцию в тарелку."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_ielts_speaking_audio_review",
+    "prompt": "You meant “thirteen” but the transcript says “thirty”. Which check tests what a listener can hear?",
+    "choices": [
+      {
+        "text": "Fix the transcript and read the sentence aloud again.",
+        "feedback": {
+          "en": "The edit restores your intended meaning. Listen to the original clip to check what actually came through.",
+          "ru": "Правка возвращает тексту нужный смысл. Чтобы проверить, как прозвучало число, вернитесь к исходной записи."
+        }
+      },
+      {
+        "text": "Count the pauses before and after the number in the clip.",
+        "feedback": {
+          "en": "Pauses show how you grouped the phrase. They cannot tell you which number a listener heard.",
+          "ru": "Паузы помогают понять, как вы разделили фразу на части. По ним нельзя установить, какое число услышал слушатель."
+        }
+      },
+      {
+        "text": "Ask a listener to write the number from the audio alone.",
+        "feedback": {
+          "en": "A listener’s answer shows what they heard without a written cue. If the numbers sound alike, replay the endings.",
+          "ru": "Ответ слушателя покажет, что он услышал без подсказки на экране. Если числа звучат похоже, ещё раз прослушайте окончания."
+        }
+      }
+    ],
+    "correct": 2
+  }
+]

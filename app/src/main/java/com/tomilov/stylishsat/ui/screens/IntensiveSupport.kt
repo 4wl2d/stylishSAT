@@ -1,7 +1,7 @@
 package com.tomilov.stylishsat.ui.screens
 
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -157,7 +157,7 @@ fun IntensiveSupport(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, 
         Text(l.label("Check the current official guidance for your test:", "Сверьтесь с актуальной официальной инструкцией:"), style = StudyType.Small, color = c.inkSoft)
         links.forEach { (title, url) ->
             Text("$title ↗", Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(12.dp), c.paper) {
-                linkErrorValue = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }.isFailure
+                linkErrorValue = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }.isFailure
             }.padding(vertical = 8.dp), style = StudyType.Strong.copy(fontSize = StudyType.Small.fontSize), color = c.ink)
         }
         if (linkErrorValue) Text(l.label("The link could not be opened. Check your browser and connection.", "Ссылка не открылась. Проверьте браузер и подключение."), style = StudyType.Small, color = c.bad)

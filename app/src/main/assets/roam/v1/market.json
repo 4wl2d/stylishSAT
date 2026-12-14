@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "market-breakfast",
+    "title": {
+      "en": "Order breakfast at the market",
+      "ru": "Закажите завтрак на рынке"
+    },
+    "goal": {
+      "en": "Ask for something politely at a counter.",
+      "ru": "Вежливо сделайте заказ у стойки."
+    },
+    "phrase": "I'd like …, please.",
+    "notice": {
+      "en": "Say “I'd like” to ask for something now. It's short for “I would like”. “I like” tells someone what you enjoy in general.",
+      "ru": "Если хотите что-то заказать, начните с «I'd like». Это сокращение от «I would like». Если скажете «I like», собеседник узнает, что вам вообще нравится."
+    },
+    "example": "Mina: Morning! What can I get you?\nYou: I'd like a warm roll and a small coffee, please.\nMina: Milk in your coffee?\nYou: Yes, please.",
+    "insight": {
+      "en": "Mina can start making breakfast straight away. She knows which drink you want and what size.",
+      "ru": "Мина уже может готовить завтрак. Из заказа понятно, какой напиток вам нужен и какого объёма."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "You're at the Blue Cup café. Which line is an order for a drink?",
+        "options": [
+          "I like apple juice.",
+          "I'd like an apple juice, please.",
+          "Is that apple juice?"
+        ],
+        "key": "I'd like an apple juice, please.",
+        "hint": {
+          "en": "Which customer is ready for Mina to pour a glass?",
+          "ru": "После какой реплики Мина поймёт, что пора наливать сок?"
+        },
+        "why": {
+          "en": "“I'd like” asks for a drink now. “I like” describes a taste, and the question asks what's in the glass.",
+          "ru": "С «I'd like» вы заказываете напиток. С «I like» вы говорите о своих вкусах, а вопросом уточняете, что в стакане."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "You and Jo are ordering together. Shorten “we would” to one word. “___ like two hot chocolates, please.”",
+        "key": "We'd",
+        "hint": {
+          "en": "Keep “we” and the last letter of “would”.",
+          "ru": "Оставьте «we» и последнюю букву слова «would»."
+        },
+        "why": {
+          "en": "“We'd like” lets one person order for both of you. The apostrophe marks the missing letters.",
+          "ru": "С «We'd like» можно сделать заказ за двоих. Апостроф ставится на месте пропущенных букв."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Hi, it's Jo. I'm at the flower stall. Can you order for me at the Blue Cup? I'd like a cheese roll, please. I love their orange juice, but I have some in my bag today. See you at the green table!",
+        "prompt": "What should you buy for Jo?",
+        "options": [
+          "Just a cheese roll",
+          "Just an orange juice",
+          "A cheese roll and an orange juice"
+        ],
+        "key": "Just a cheese roll",
+        "hint": {
+          "en": "What does Jo already have?",
+          "ru": "Что у Джо уже есть с собой?"
+        },
+        "why": {
+          "en": "Jo asks for the roll with “I'd like”. The juice is already in Jo's bag.",
+          "ru": "После «I'd like» Джо просит булочку с сыром. Сок уже есть в сумке."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's Mina from the café. We have your tea and toast ready. You asked for a big cup of tea. All our big cups are in the wash, so I've put it in two small cups for you.",
+        "prompt": "What will you see next to your toast?",
+        "options": [
+          "One big cup of tea",
+          "One small cup of tea",
+          "Two small cups of tea"
+        ],
+        "key": "Two small cups of tea",
+        "hint": {
+          "en": "Listen for what Mina did when she couldn't find a clean big cup.",
+          "ru": "Что сделала Мина, когда не нашлось чистой большой чашки?"
+        },
+        "why": {
+          "en": "The big cup was your request. Mina tells you at the end how she served the tea.",
+          "ru": "Большую чашку вы просили при заказе. В конце сообщения Мина объясняет, что разлила чай в две маленькие."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "Fix the verb in “I'd likes a pancake, please.” Type only the correct form of “likes”.",
+        "key": "like",
+        "hint": {
+          "en": "Read “I'd” as “I would”. Which verb form follows “would”?",
+          "ru": "Прочитайте «I'd» как «I would». Какая форма глагола идёт после «would»?"
+        },
+        "why": {
+          "en": "After “would”, use the base form “like”, even when the order is for someone else, as in “She'd like a pancake.”",
+          "ru": "После «would» нужна начальная форма «like». Правило действует и в заказе за другого человека, например «She'd like a pancake»."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Mina asks, “Anything else?” You want one more thing, a banana. What do you say?",
+        "options": [
+          "No, that's all, thanks.",
+          "Yes, I'd like a banana too, please.",
+          "Just the coffee for now, thank you."
+        ],
+        "key": "Yes, I'd like a banana too, please.",
+        "hint": {
+          "en": "Keep the first order and add something to it.",
+          "ru": "Первый заказ остаётся в силе. Добавьте к нему ещё один продукт."
+        },
+        "why": {
+          "en": "“Too” adds the banana. “That's all” and “just the coffee” both close the order.",
+          "ru": "Слово «too» добавляет к заказу банан. Реплики «That's all» и «Just the coffee» означают, что больше ничего не нужно."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "At Port Linden station, ask to buy one ticket to the beach now. Which line does that?",
+        "options": [
+          "I'd like a ticket to the beach, please.",
+          "How much is a ticket to the beach?",
+          "I'd like to know when the beach train leaves."
+        ],
+        "key": "I'd like a ticket to the beach, please.",
+        "hint": {
+          "en": "Do you want a ticket, a price or a time?",
+          "ru": "Вам нужен сам билет, его цена или время отправления?"
+        },
+        "why": {
+          "en": "“I'd like a ticket” asks for the ticket itself. “I'd like to know” introduces a request for information.",
+          "ru": "С «I'd like a ticket» вы просите сам билет. Начало «I'd like to know» подойдёт, если вы хотите что-то узнать."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "At a fruit stall, shorten “I would like” to two words. “___ a pear, please.”",
+        "key": "I'd like",
+        "hint": {
+          "en": "Join the first two words with an apostrophe.",
+          "ru": "Соедините первые два слова с помощью апострофа."
+        },
+        "why": {
+          "en": "The little “'d” turns “I like” into a polite request for a pear.",
+          "ru": "Короткое «'d» превращает «I like» в вежливую просьбу дать вам грушу."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "The Blue Cup takes orders by text. Write a short message asking for breakfast and giving a pick-up time.",
+        "sample": "Good morning! I'd like a jam roll and a tea, please. Can I pick them up at nine?",
+        "checks": [
+          {
+            "en": "Did you ask for a specific food or drink with “I'd like”?",
+            "ru": "Вы назвали конкретное блюдо или напиток после «I'd like»?"
+          },
+          {
+            "en": "Does Mina know when you want to collect it?",
+            "ru": "Мина поймёт, когда вы хотите забрать заказ?"
+          }
+        ],
+        "hint": {
+          "en": "Send the order first. Ask about the time in a second sentence.",
+          "ru": "Сначала напишите, что хотите заказать. Затем отдельным вопросом уточните время."
+        },
+        "why": {
+          "en": "“A jam roll and a tea” gives Mina two things to prepare. “At nine” tells her when to have them ready.",
+          "ru": "Из слов «a jam roll and a tea» Мина узнает, что приготовить. По словам «at nine» поймёт, к какому часу."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "The juice stall has small and large drinks. Order a juice for yourself. Say the fruit and the size.",
+        "sample": "Hi! I'd like a large pear juice, please.",
+        "checks": [
+          {
+            "en": "Did you say which fruit and what size?",
+            "ru": "Вы указали, из какого фрукта сделать сок и какого размера взять стакан?"
+          },
+          {
+            "en": "Did your order include “please”?",
+            "ru": "В заказе прозвучало «please»?"
+          }
+        ],
+        "hint": {
+          "en": "Put the size before the name of the drink.",
+          "ru": "Назовите размер порции перед названием напитка."
+        },
+        "why": {
+          "en": "With “a large pear juice”, the seller can pick the right cup and fruit in one go.",
+          "ru": "Услышав «a large pear juice», продавец сразу поймёт, какой стакан взять и какой сок налить."
+        }
+      }
+    ]
+  },
+  {
+    "id": "market-picnic-bread",
+    "title": {
+      "en": "Buy bread for a picnic",
+      "ru": "Купите хлеб для пикника"
+    },
+    "goal": {
+      "en": "Ask for an exact amount using a unit such as a slice or a loaf.",
+      "ru": "Назовите точное количество продукта в ломтиках, буханках или других единицах."
+    },
+    "phrase": "two slices of … / two loaves of …",
+    "notice": {
+      "en": "Count bread in slices or whole loaves. Compare “a slice of bread” with “two slices of bread”. Only “slice” changes when you go from one to two. Watch the spelling in “one loaf” and “two loaves”.",
+      "ru": "Хлеб можно считать ломтиками или целыми буханками. Сравните «a slice of bread» и «two slices of bread». Во множественное число переходит только «slice». Обратите внимание, как меняется написание в паре «one loaf» и «two loaves»."
+    },
+    "example": "Baker: How much bread would you like?\nJo: Four slices of brown bread, please. I'm making two sandwiches.\nBaker: Thick or thin?\nJo: Thin, please.",
+    "insight": {
+      "en": "Jo counts the slices that go into the sandwiches. Four loaves would fill a picnic basket on their own.",
+      "ru": "Джо считает ломтики для бутербродов. Четыре целые буханки заняли бы всю корзину для пикника."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "The baker holds up a whole loaf. You want only one flat piece for toast. What do you ask for?",
+        "options": [
+          "A loaf of bread",
+          "A bag of rolls",
+          "A slice of bread"
+        ],
+        "key": "A slice of bread",
+        "hint": {
+          "en": "Think of what fits into a toaster.",
+          "ru": "Что поместится в тостер?"
+        },
+        "why": {
+          "en": "A slice is a piece cut from a loaf. A roll is a small, individual loaf of bread.",
+          "ru": "«A slice» — ломтик, который отрезали от буханки. «A roll» — отдельная небольшая булочка."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use the right form of “bottle”. “Please put two ___ of water in the picnic bag.”",
+        "key": "bottles",
+        "hint": {
+          "en": "Which word after “two” names the things you can count?",
+          "ru": "Что именно можно пересчитать в этой просьбе?"
+        },
+        "why": {
+          "en": "You count the containers. Add “s” to “bottle” and leave “water” as it is.",
+          "ru": "Вы считаете бутылки. Добавьте «s» к «bottle», а слово «water» оставьте как есть."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Jo's picnic list\nThere are three of us today. Let's each have a roll with two slices of cheese inside. I've got tomatoes from the roof garden and a knife to cut them with. Can you get just the bread and cheese?",
+        "prompt": "Which order gives the group exactly what the note asks for?",
+        "options": [
+          "Three rolls and three slices of cheese",
+          "Three rolls and six slices of cheese",
+          "Six rolls and three slices of cheese"
+        ],
+        "key": "Three rolls and six slices of cheese",
+        "hint": {
+          "en": "Match the bread to the people and the cheese to the filling for each roll.",
+          "ru": "Число булочек зависит от числа гостей. Проверьте, сколько сыра нужно на каждую."
+        },
+        "why": {
+          "en": "Three people need one roll each. Two slices in each of those rolls means six slices in all.",
+          "ru": "На троих нужно три булочки. По два ломтика сыра на каждую — всего шесть ломтиков."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's the baker at the market. Your two whole loaves are ready. I've put them together in one big paper bag. The little bag of bread slices on the shelf is for the café.",
+        "prompt": "What does the baker want you to collect?",
+        "options": [
+          "Two whole loaves in one bag",
+          "Two slices in one bag",
+          "One whole loaf in each of two bags"
+        ],
+        "key": "Two whole loaves in one bag",
+        "hint": {
+          "en": "Listen separately for the bread and the bag.",
+          "ru": "Отдельно запомните, что сказано о хлебе и что о пакете."
+        },
+        "why": {
+          "en": "The baker says “two whole loaves” and puts them together. One bag holds both loaves.",
+          "ru": "Пекарь говорит «two whole loaves» и складывает обе буханки в один пакет."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "The order reads “two loafs of white bread”. Replace only “loafs” with the correct plural.",
+        "key": "loaves",
+        "hint": {
+          "en": "The final “f” changes when you count more than one.",
+          "ru": "Перед окончанием множественного числа буква «f» меняется."
+        },
+        "why": {
+          "en": "The plural of “loaf” ends in “ves”. The word “bread” stays the same.",
+          "ru": "Множественное число от «loaf» оканчивается на «ves». Само слово «bread» не меняется."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "The seller asks, “Shall I cut this cheese for you?” You need four thin slices for sandwiches. What do you say?",
+        "options": [
+          "No, I'll take the whole piece, thanks.",
+          "Yes, four thick slices, please.",
+          "Yes, four thin slices, please."
+        ],
+        "key": "Yes, four thin slices, please.",
+        "hint": {
+          "en": "Tell the seller both how many pieces and how thick to cut them.",
+          "ru": "Сообщите продавцу и количество ломтиков, и их толщину."
+        },
+        "why": {
+          "en": "“Four” gives the number and “thin” describes the cut. “Thick” would give you much bigger bites.",
+          "ru": "«Four» указывает количество, а «thin» — толщину. Со словом «thick» ломтики получатся толстыми."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "At a stationery stall, you need two loose pages for a sketch. Which request gives you just that much paper?",
+        "options": [
+          "Two packs of paper, please.",
+          "Two sheets of paper, please.",
+          "Two rolls of paper, please."
+        ],
+        "key": "Two sheets of paper, please.",
+        "hint": {
+          "en": "Which unit means one flat piece you can draw on?",
+          "ru": "Как называется один плоский кусок бумаги для рисунка?"
+        },
+        "why": {
+          "en": "“A sheet” is one flat piece of paper. A pack usually contains many sheets, and a roll unwinds.",
+          "ru": "«A sheet» — один лист бумаги. В пачке обычно много листов, а рулон разворачивают."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "At the cake stall, fill the gap with three words. Use the number two in words and the correct form of “slice”. “Could I have ___ lemon cake, please?”",
+        "key": "two slices of",
+        "hint": {
+          "en": "Start with the number, count the pieces, then link them to the cake.",
+          "ru": "Начните с числа, назовите, чем отмеряете торт, и добавьте предлог перед его названием."
+        },
+        "why": {
+          "en": "Use the plural “slices” after “two”. “Of” connects the pieces to the food they come from.",
+          "ru": "После «two» нужна форма «slices». Предлог «of» связывает кусочки с названием угощения."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Leave Jo a picnic shopping list. Include something to drink and something to eat. Give a number and a unit for each.",
+        "sample": "Two bottles of apple juice\nOne loaf of brown bread",
+        "checks": [
+          {
+            "en": "Did you give a number for both items?",
+            "ru": "Вы указали количество для обоих продуктов?"
+          },
+          {
+            "en": "Did you name what to count, such as bottles or loaves?",
+            "ru": "Вы указали, что именно считать, например бутылки или буханки?"
+          }
+        ],
+        "hint": {
+          "en": "Picture what Jo will put in the bag. Count those things.",
+          "ru": "Представьте, что именно Джо положит в сумку. Посчитайте эти предметы."
+        },
+        "why": {
+          "en": "“Bottles” and “loaf” make the list useful even if Jo can't call to ask how much to buy.",
+          "ru": "По словам «bottles» и «loaf» Джо поймёт, сколько купить, даже если не сможет вам позвонить."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "Your friends are sharing a melon at the market. Ask the seller to cut a few slices for you. Say how many and how thick.",
+        "sample": "Could I have three thick slices of melon, please?",
+        "checks": [
+          {
+            "en": "Did you name the number of slices?",
+            "ru": "Вы назвали количество ломтиков?"
+          },
+          {
+            "en": "Did you say whether to cut them thick or thin?",
+            "ru": "Вы уточнили, как нарезать дыню — толсто или тонко?"
+          }
+        ],
+        "hint": {
+          "en": "Put the word for thickness between the number and “slices”.",
+          "ru": "Между числом и словом «slices» укажите толщину ломтиков."
+        },
+        "why": {
+          "en": "“Three thick slices” tells the seller how many pieces to cut and how wide to make each one.",
+          "ru": "Услышав «three thick slices», продавец поймёт, сколько ломтиков отрезать и какой толщины."
+        }
+      }
+    ]
+  },
+  {
+    "id": "market-berry-prices",
+    "title": {
+      "en": "Compare berry prices",
+      "ru": "Сравните цены на ягоды"
+    },
+    "goal": {
+      "en": "Compare two prices for the same amount.",
+      "ru": "Сравните цены на одинаковое количество товара."
+    },
+    "phrase": "cheaper than … / more expensive than …",
+    "notice": {
+      "en": "Use “cheaper than” for a lower price and “more expensive than” for a higher one. Put the item you're describing first. If the boxes are different sizes, check the price for the same weight before you say which fruit costs less.",
+      "ru": "Если цена ниже, скажите «cheaper than», если выше — «more expensive than». Первым назовите товар, который описываете. Если упаковки разные, сначала сравните цены за один и тот же вес."
+    },
+    "example": "Jo: A box of strawberries is four pounds here. It's only three at the gate.\nYou: Are the boxes the same size?\nJo: Yes. The ones at the gate are a pound cheaper than these.",
+    "insight": {
+      "en": "Jo starts with the cheaper berries and puts the difference, “a pound”, just before “cheaper”.",
+      "ru": "Джо сначала называет более дешёвые ягоды, а разницу в цене, «a pound», указывает прямо перед «cheaper»."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Mina says, “The plums are cheaper than the peaches.” Both prices are for a kilo. Which costs more?",
+        "options": [
+          "A kilo of peaches",
+          "A kilo of plums",
+          "They cost the same."
+        ],
+        "key": "A kilo of peaches",
+        "hint": {
+          "en": "Which fruit comes before the word “cheaper”?",
+          "ru": "Какой фрукт стоит в предложении перед «cheaper»?"
+        },
+        "why": {
+          "en": "“Cheaper” describes the plums. The peaches are the more expensive fruit.",
+          "ru": "Слово «cheaper» относится к сливам. Значит, персики стоят дороже."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use “cheap” in the correct form. “Today a bag of pears is ___ than a bag of apples.”",
+        "key": "cheaper",
+        "hint": {
+          "en": "A short adjective often takes a two-letter ending when you compare things.",
+          "ru": "При сравнении к короткому прилагательному часто добавляют окончание из двух букв."
+        },
+        "why": {
+          "en": "Add “er” to “cheap” for a comparison between two prices. “Cheapest” would pick the lowest price in a group.",
+          "ru": "Чтобы сравнить две цены, добавьте «er» к «cheap». Форма «cheapest» указывает на самую низкую цену в группе."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Mina's note for the jam team\nWe need a kilo of strawberries for the café. At the market gate, a half-kilo box costs three pounds. The stall by the clock sells a whole kilo for five pounds. Both stalls picked their fruit this morning.",
+        "prompt": "Where can you get exactly a kilo of strawberries for the lowest total price?",
+        "options": [
+          "At the gate, for three pounds",
+          "At either stall, for five pounds",
+          "By the clock, for five pounds"
+        ],
+        "key": "By the clock, for five pounds",
+        "hint": {
+          "en": "How many boxes from the gate would fill the recipe?",
+          "ru": "Сколько коробочек у ворот придётся купить для рецепта?"
+        },
+        "why": {
+          "en": "You need two half-kilo boxes at three pounds each. That's six pounds, a pound more than the full kilo by the clock.",
+          "ru": "Нужны две коробочки по полкило за три фунта каждая. Это шесть фунтов, на фунт дороже, чем килограмм у часов."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Jo, can you make a new sign for the yellow apples? They're a pound more expensive than the red ones, which are two pounds a bag. The old sign says four pounds. That was yesterday's price.",
+        "prompt": "Which price should Jo put on a bag of yellow apples now?",
+        "options": [
+          "Two pounds",
+          "Three pounds",
+          "Four pounds"
+        ],
+        "key": "Three pounds",
+        "hint": {
+          "en": "One price is for red apples. Another was on yesterday's sign.",
+          "ru": "Одна цена относится к красным яблокам, другая осталась со вчерашнего дня."
+        },
+        "why": {
+          "en": "Red apples cost two pounds, and yellow ones cost a pound more. The four-pound sign is out of date.",
+          "ru": "Пакет красных яблок стоит два фунта, а жёлтых — на фунт дороже. Ценник на четыре фунта уже устарел."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "Correct the linking word in “These cherries are cheaper then those.” Type just the replacement for “then”.",
+        "key": "than",
+        "hint": {
+          "en": "You are comparing two prices. You aren't saying what happens next.",
+          "ru": "Вы сравниваете две цены. Речь не о том, что случится дальше."
+        },
+        "why": {
+          "en": "Use “than” to bring in the second item. “Then” often means “after that”.",
+          "ru": "Слово «than» вводит второй предмет сравнения. «Then» часто значит «потом»."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Jo asks, “Is the small bag of nuts better value?” You know both prices but neither weight. What would help you compare the price per kilo?",
+        "options": [
+          "Can we check how much each bag weighs?",
+          "Can we see which bag costs less at the till?",
+          "Can we ask when they packed the nuts?"
+        ],
+        "key": "Can we check how much each bag weighs?",
+        "hint": {
+          "en": "What information is still missing for a fair comparison?",
+          "ru": "Какой информации пока не хватает для сравнения?"
+        },
+        "why": {
+          "en": "The price per kilo depends on weight as well as cost. The cheaper bag at the till might hold far fewer nuts.",
+          "ru": "Чтобы узнать цену за килограмм, нужны и стоимость, и вес. В более дешёвом пакете может оказаться гораздо меньше орехов."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "The harbour rents bikes for six pounds an hour. The park charges ten pounds for two hours. You need a bike for two hours. What can you tell Jo?",
+        "options": [
+          "The harbour is four pounds cheaper than the park.",
+          "Both places cost ten pounds for the ride.",
+          "The park is two pounds cheaper than the harbour."
+        ],
+        "key": "The park is two pounds cheaper than the harbour.",
+        "hint": {
+          "en": "Compare the prices for the whole ride, starting with the hourly rate.",
+          "ru": "Рассчитайте цену всей поездки в каждом месте. Начните с почасовой ставки."
+        },
+        "why": {
+          "en": "Two hours at the harbour cost twelve pounds. The park charges ten for that same time, so it saves you two pounds.",
+          "ru": "Два часа в гавани обойдутся в двенадцать фунтов. В парке за это же время берут десять, так что вы сэкономите два фунта."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Say the same thing from the other side. “Tea is cheaper than coffee.” Use “expensive” in three words. “Coffee is ___ tea.”",
+        "key": "more expensive than",
+        "hint": {
+          "en": "Start with the higher price and finish with a comparison word.",
+          "ru": "Начните с более высокой цены и завершите пропуск словом, которое связывает предметы сравнения."
+        },
+        "why": {
+          "en": "Coffee costs more, so “more expensive” describes it. “Than” connects it to tea.",
+          "ru": "Кофе стоит дороже, поэтому его описывает «more expensive». Дальше перед «tea» нужен союз «than»."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Two stalls sell the same size jar of honey. The flower stall charges seven pounds and the farm stall charges five. Text the café to say where to buy it and how much they'll save.",
+        "sample": "Get the honey at the farm stall. It's two pounds cheaper than the honey at the flower stall.",
+        "checks": [
+          {
+            "en": "Did you name the stall with the lower price?",
+            "ru": "Вы назвали прилавок, где мёд дешевле?"
+          },
+          {
+            "en": "Did you give the difference in pounds?",
+            "ru": "Вы указали разницу в фунтах?"
+          }
+        ],
+        "hint": {
+          "en": "Subtract the smaller price from the larger one. Put that amount before the comparison.",
+          "ru": "Вычтите меньшую цену из большей. Укажите разницу перед сравнением."
+        },
+        "why": {
+          "en": "“Two pounds cheaper” gives the saving. Naming both stalls helps the buyer spot the right jar.",
+          "ru": "«Two pounds cheaper» показывает экономию. Если упомянуть оба прилавка, покупателю будет проще сориентироваться."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "A seller offers you two packs of dates at different prices. Ask how heavy each pack is and which one costs less per kilo.",
+        "sample": "How much does each pack weigh? Which one is cheaper per kilo?",
+        "checks": [
+          {
+            "en": "Did you ask for both weights?",
+            "ru": "Вы спросили, сколько весит каждая упаковка?"
+          },
+          {
+            "en": "Did you compare the prices per kilo?",
+            "ru": "Вы попросили сравнить цены за килограмм?"
+          }
+        ],
+        "hint": {
+          "en": "Ask one question about size and another about price.",
+          "ru": "Задайте один вопрос о весе и ещё один о цене."
+        },
+        "why": {
+          "en": "The first question checks what you get in each pack. “Per kilo” gives the seller one unit to use for both prices.",
+          "ru": "Первый вопрос уточняет вес каждой упаковки. Слова «per kilo» подсказывают продавцу, за какой вес назвать обе цены."
+        }
+      }
+    ]
+  },
+  {
+    "id": "market-pie-filling",
+    "title": {
+      "en": "Choose a pie for Jo",
+      "ru": "Выберите пирог для Джо"
+    },
+    "goal": {
+      "en": "Check what's in a dish before choosing it for someone.",
+      "ru": "Уточните состав блюда, прежде чем заказать его для другого человека."
+    },
+    "phrase": "Is there any … in it? / Are there any … in it?",
+    "notice": {
+      "en": "Ask “Is there any” about an ingredient like butter. Use “Are there any” with plural words like mushrooms. “In it” asks about the dish itself. A sauce that comes “on the side” is served separately.",
+      "ru": "О таком ингредиенте, как масло, спросите «Is there any butter?». Со словами во множественном числе используйте «Are there any», например «Are there any mushrooms?». Слова «in it» относятся к самому блюду. Если соус подают «on the side», он будет отдельно."
+    },
+    "example": "Jo: I'd prefer a pie without onions.\nYou: Are there any onions in the potato pie?\nMina: Only in the sauce. I can serve that on the side.",
+    "insight": {
+      "en": "Jo can eat the pie without adding the sauce. The question helps separate the filling from what comes with it.",
+      "ru": "Джо может съесть пирог без соуса. Вопрос помог выяснить, что входит в начинку, а что подают к пирогу."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Mina says, “There's no cream in the soup. It comes on the side.” Where is the cream?",
+        "options": [
+          "Mixed into the soup",
+          "In a separate container",
+          "Left out of the meal entirely"
+        ],
+        "key": "In a separate container",
+        "hint": {
+          "en": "Can you decide how much to add after the soup arrives?",
+          "ru": "Сможете ли вы сами решить, сколько сливок добавить, когда принесут суп?"
+        },
+        "why": {
+          "en": "“On the side” means the cream is served separately. It's still part of the meal.",
+          "ru": "«On the side» означает, что сливки принесут отдельно. Они входят в заказ."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Choose “is” or “are”. “___ there any butter in the pastry?”",
+        "key": "Is",
+        "hint": {
+          "en": "Say the ingredient aloud. Is it a plural word like “eggs”?",
+          "ru": "Произнесите название ингредиента. Это слово во множественном числе, как «eggs»?"
+        },
+        "why": {
+          "en": "“Butter” names an ingredient you measure by amount. The question starts with “Is there”.",
+          "ru": "Когда речь о количестве масла, «butter» — неисчисляемое существительное. Вопрос начинается с «Is there»."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Today's pies at the Blue Cup\nGarden pie has potatoes and mushrooms under a layer of cheese. For River pie, we blend mushrooms into a smooth bean filling. Sun pie has just two things inside, sweet corn and hot peppers. All three have the same plain crust.",
+        "prompt": "Jo likes hot peppers but dislikes mushrooms. Which pie works as it comes, without asking for changes?",
+        "options": [
+          "Garden pie",
+          "River pie",
+          "Sun pie"
+        ],
+        "key": "Sun pie",
+        "hint": {
+          "en": "Read past the names of the pies. Look for something mixed into a filling or hidden under a topping.",
+          "ru": "Загляните в описание каждого пирога. Проверьте и начинку, и то, что под верхним слоем."
+        },
+        "why": {
+          "en": "The Sun pie has the peppers Jo likes. The Garden pie has mushrooms under the cheese, and they're blended into the River pie too.",
+          "ru": "В пироге «Sun» есть острый перец, который любит Джо. В пироге «Garden» грибы спрятаны под сыром, а в «River» их измельчили вместе с фасолью."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "It's Jo. Could you get me the tomato salad? I love the dressing they make with olive oil. It's the whole olives on top I don't like. Could you ask them to leave those off?",
+        "prompt": "What should you ask the cook to do for Jo?",
+        "options": [
+          "Leave the olives off the top.",
+          "Take the tomatoes out of the salad.",
+          "Bring the dressing in a separate bowl."
+        ],
+        "key": "Leave the olives off the top.",
+        "hint": {
+          "en": "Jo likes one ingredient in the dressing but dislikes it in another form.",
+          "ru": "Один и тот же продукт нравится Джо в заправке, но не в другом виде."
+        },
+        "why": {
+          "en": "Jo enjoys olive oil and the tomatoes. It's only the whole olives on top that Jo wants to skip.",
+          "ru": "Джо нравятся и оливковое масло, и помидоры. Убрать просят только целые оливки сверху."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "Fix one word in “Is there any walnuts in this cake?” Type only the replacement for “Is”.",
+        "key": "Are",
+        "hint": {
+          "en": "Look for the plural ending in the ingredient.",
+          "ru": "Найдите окончание множественного числа в названии ингредиента."
+        },
+        "why": {
+          "en": "“Walnuts” is plural, so “Are there any walnuts” asks about any number of nuts in the cake.",
+          "ru": "Слово «walnuts» стоит во множественном числе, поэтому вопрос о наличии орехов начинается с «Are there any walnuts»."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Mina asks, “Would you like the apple pie?” You want to know if the filling contains sugar before you decide. What do you say?",
+        "options": [
+          "It looks delicious. Could I have some sugar on the side?",
+          "It looks good. Is there any sugar in the filling?",
+          "I'd prefer a little sugar on top, please."
+        ],
+        "key": "It looks good. Is there any sugar in the filling?",
+        "hint": {
+          "en": "Ask about something already inside the pie.",
+          "ru": "Спросите о том, что уже есть внутри пирога."
+        },
+        "why": {
+          "en": "“In the filling” checks the recipe. The other two replies ask Mina to serve extra sugar.",
+          "ru": "Вопрос с «in the filling» уточняет состав начинки. В остальных репликах вы просите подать дополнительный сахар."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "At a craft market, you want a candle with no perfume mixed into the wax. Which question checks the wax itself?",
+        "options": [
+          "Is there any perfume in the wax?",
+          "Are there any perfumes for sale here?",
+          "Does the gift box come with perfume?"
+        ],
+        "key": "Is there any perfume in the wax?",
+        "hint": {
+          "en": "Where would the ingredient be if the candle maker had used it?",
+          "ru": "Где оказалась бы отдушка, если бы её добавили при изготовлении свечи?"
+        },
+        "why": {
+          "en": "“In the wax” identifies the material you care about. The other questions are about separate products.",
+          "ru": "Слова «in the wax» указывают именно на состав воска. В других вопросах речь идёт об отдельных товарах."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Ask about peas in a rice dish. Use “there”, “any” and the right form of “be” in three words. “___ peas in the rice?”",
+        "key": "Are there any",
+        "hint": {
+          "en": "Let the plural noun decide the form of the first word.",
+          "ru": "Форма первого слова зависит от существительного «peas» во множественном числе."
+        },
+        "why": {
+          "en": "Start a question about plural “peas” with “Are there”. Put “any” just before the ingredient.",
+          "ru": "Вопрос о горошке начинается с «Are there», потому что «peas» стоит во множественном числе. Перед самим ингредиентом поставьте «any»."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Message a sandwich stall. Tell them one ingredient you prefer to avoid and ask whether it's already in their sandwich filling.",
+        "sample": "Hi! I'd prefer a sandwich without mustard. Is there any mustard in the egg filling?",
+        "checks": [
+          {
+            "en": "Did you name the ingredient you prefer to avoid?",
+            "ru": "Вы назвали ингредиент, без которого предпочитаете обойтись?"
+          },
+          {
+            "en": "Did you ask specifically about the filling?",
+            "ru": "Вы спросили именно о составе начинки?"
+          }
+        ],
+        "hint": {
+          "en": "Give your preference first, then ask what's mixed in.",
+          "ru": "Сначала скажите, чего вам не хочется, затем уточните, что уже добавили в начинку."
+        },
+        "why": {
+          "en": "“Without mustard” gives the preference. Asking about the egg filling lets the seller check whether the mustard is already mixed in.",
+          "ru": "«Without mustard» передаёт ваше пожелание. Вопрос о яичной начинке подскажет продавцу, что нужно проверить её состав."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "You're ordering noodles for Jo, who likes chilli sauce in small amounts. Find out if it's already mixed in and ask for it separately if possible.",
+        "sample": "Is there any chilli sauce in the noodles already? Could I have it on the side if possible?",
+        "checks": [
+          {
+            "en": "Did you check whether the cook has already added the sauce?",
+            "ru": "Вы спросили, добавил ли повар соус в лапшу?"
+          },
+          {
+            "en": "Did you ask to have the sauce served separately?",
+            "ru": "Вы попросили подать соус отдельно?"
+          }
+        ],
+        "hint": {
+          "en": "Think of two places the sauce could be, in the noodles or in a little bowl.",
+          "ru": "Представьте два варианта подачи соуса — в самой лапше или в маленькой миске."
+        },
+        "why": {
+          "en": "The cook can explain how the noodles are made. If the sauce comes separately, Jo can add just a little.",
+          "ru": "Повар сможет объяснить, как готовят лапшу. Если соус принесут отдельно, Джо сможет добавить совсем немного."
+        }
+      }
+    ]
+  },
+  {
+    "id": "market-side-swap",
+    "title": {
+      "en": "Swap a side dish",
+      "ru": "Попросите другой гарнир"
+    },
+    "goal": {
+      "en": "Ask to replace one part of a meal while keeping the rest.",
+      "ru": "Попросите заменить одну часть заказа, сохранив остальное."
+    },
+    "phrase": "Could I have … instead of …?",
+    "notice": {
+      "en": "Put what you want first and what you want to replace after “instead of”. If the other person has just named the original item, you can end with “instead”. Asking for something “as well” adds it to your meal.",
+      "ru": "Сначала назовите то, что хотите получить. После «instead of» укажите, что хотите заменить. Если собеседник только что назвал исходный вариант, можно закончить фразу словом «instead». А со словами «as well» вы просите добавить ещё одно блюдо."
+    },
+    "example": "Mina: The fish comes with chips. Is that all right?\nYou: Could I have rice instead?\nMina: Of course. Fish and rice for you.",
+    "insight": {
+      "en": "Mina has just mentioned the chips, so “instead” is enough. The fish stays on the order.",
+      "ru": "Мина только что упомянула картошку фри, поэтому достаточно слова «instead». Рыба остаётся в заказе."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "A customer says, “Could I have soup instead of salad with my roll?” What should go on the tray?",
+        "options": [
+          "The roll and the salad",
+          "The roll, the soup and the salad",
+          "The roll and the soup"
+        ],
+        "key": "The roll and the soup",
+        "hint": {
+          "en": "Which dish comes right after “instead of”?",
+          "ru": "Какое блюдо названо сразу после «instead of»?"
+        },
+        "why": {
+          "en": "The soup replaces the salad. The customer still wants the roll, so the tray needs two items.",
+          "ru": "Суп заменяет салат. Булочку гость по-прежнему хочет, поэтому на подносе будет два блюда."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Choose “of” or “for”. “Could I have mint tea instead ___ coffee with breakfast?”",
+        "key": "of",
+        "hint": {
+          "en": "Here the speaker names both drinks. Which word completes the phrase for a replacement?",
+          "ru": "Говорящий называет оба напитка. Какой предлог завершает выражение со значением «вместо»?"
+        },
+        "why": {
+          "en": "Use “instead of” as a pair when you name the original choice, here “coffee”.",
+          "ru": "Если вы называете исходный вариант, здесь «coffee», перед ним нужна связка «instead of»."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Blue Cup lunch deal\nEvery sandwich comes with an apple. It's a cold day, so you can have a small bowl of soup instead of the apple at no extra cost. If you want both, there's a small charge. Drinks are sold separately.",
+        "prompt": "Which lunch can Jo get without paying extra?",
+        "options": [
+          "A sandwich and soup, with no apple",
+          "A sandwich with both soup and an apple",
+          "A sandwich with juice instead of the apple"
+        ],
+        "key": "A sandwich and soup, with no apple",
+        "hint": {
+          "en": "Which change is included in the price, and which choices count as extras?",
+          "ru": "Какая замена входит в стоимость, а за что придётся доплатить?"
+        },
+        "why": {
+          "en": "The café allows soup in place of the apple for free. Keeping both costs extra, and a drink can't replace the apple.",
+          "ru": "За суп вместо яблока доплачивать не нужно. Если хочется и суп, и яблоко, придётся заплатить больше. Напитки оплачиваются отдельно."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's Jo. The baker said I could have a pear instead of the orange in my lunch bag. I wanted to swap the cheese roll for a tomato roll too, but the last one just went. I'll stick with cheese.",
+        "prompt": "Which lunch matches the swap the baker agreed to and the roll Jo is keeping?",
+        "options": [
+          "A cheese roll and an orange",
+          "A cheese roll and a pear",
+          "A tomato roll and a pear"
+        ],
+        "key": "A cheese roll and a pear",
+        "hint": {
+          "en": "Jo mentions two possible changes. Which one does the baker agree to make?",
+          "ru": "Джо упоминает две возможные замены. На какую из них согласился пекарь?"
+        },
+        "why": {
+          "en": "The pear replaces the orange. Jo keeps the cheese roll because the tomato rolls have sold out.",
+          "ru": "Вместо апельсина будет груша. Булочка с сыром остаётся, потому что булочки с помидорами уже раскупили."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "Mina offers chips. Fix “Could I have beans instead of?” Replace the last two words with just one word from that pair.",
+        "key": "instead",
+        "hint": {
+          "en": "Is there a noun after the final preposition?",
+          "ru": "Есть ли существительное после последнего предлога?"
+        },
+        "why": {
+          "en": "The sentence ends after “instead” because Mina already knows which side you want to replace.",
+          "ru": "Фраза заканчивается словом «instead». Мина уже знает, какой гарнир вы хотите заменить."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Mina says, “The lunch comes with juice.” You'd like water in its place, with no juice. Which reply makes that clear?",
+        "options": [
+          "Could I have a glass of water as well?",
+          "Could I have the juice with some ice?",
+          "Could I have water instead?"
+        ],
+        "key": "Could I have water instead?",
+        "hint": {
+          "en": "You want to finish with just one drink.",
+          "ru": "В заказе должен остаться только один напиток."
+        },
+        "why": {
+          "en": "“Instead” refers back to the juice and replaces it. “As well” would put two drinks on the table.",
+          "ru": "«Instead» отсылает к соку и показывает, что его нужно заменить. С «as well» на столе окажутся два напитка."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "The print shop has your poster order on glossy paper. You want the same number of posters, all on matt paper. What should you ask?",
+        "options": [
+          "Could you print a few more on matt paper?",
+          "Could you use matt paper instead of glossy paper for the whole order?",
+          "Could you put a sheet of matt paper in with the posters?"
+        ],
+        "key": "Could you use matt paper instead of glossy paper for the whole order?",
+        "hint": {
+          "en": "Change the material for every copy and keep the quantity.",
+          "ru": "Поменяйте бумагу для всех экземпляров, сохранив их количество."
+        },
+        "why": {
+          "en": "“Instead of glossy paper” replaces the material. “For the whole order” makes the change apply to every poster.",
+          "ru": "«Instead of glossy paper» указывает, какую бумагу заменить. «For the whole order» распространяет замену на все плакаты."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "At a sandwich stall, ask to replace white bread with brown bread. Supply the two missing words starting with “i” and “o”. “Could I have brown bread ___ white bread?”",
+        "key": "instead of",
+        "hint": {
+          "en": "The bread you want comes first. The bread you are giving up is still named.",
+          "ru": "Сначала назван хлеб, который вы хотите получить. Исходный вариант тоже упомянут."
+        },
+        "why": {
+          "en": "Both breads are named, so the full link “instead of” goes between them.",
+          "ru": "Оба сорта хлеба названы, поэтому между ними нужна полная связка «instead of»."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Change one thing in your picnic box by message. Replace the biscuits with fruit and tell the café what to keep.",
+        "sample": "Hi, could I have fruit instead of the biscuits in my picnic box? Please keep the cheese sandwich and the juice.",
+        "checks": [
+          {
+            "en": "Did you clearly replace the biscuits with fruit?",
+            "ru": "Из сообщения ясно, что вы хотите получить фрукты вместо печенья?"
+          },
+          {
+            "en": "Did you name something that should stay in the box?",
+            "ru": "Вы назвали хотя бы один продукт, который нужно оставить в наборе?"
+          }
+        ],
+        "hint": {
+          "en": "Use a second sentence to say what should stay the same.",
+          "ru": "Отдельной фразой уточните, какую часть заказа нужно оставить без изменений."
+        },
+        "why": {
+          "en": "The first sentence gives the swap in the right order. The second saves the café from guessing what else to change.",
+          "ru": "В первой фразе оба продукта названы в нужном порядке. Во второй вы уточняете, что ещё в наборе вас устраивает."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "The soup comes with bread. Ask for a side salad in place of the bread and check whether you'll pay more.",
+        "sample": "Could I have a side salad instead of the bread? Would that cost extra?",
+        "checks": [
+          {
+            "en": "Did you make it clear that the bread should be left out?",
+            "ru": "Понятно ли из вашей просьбы, что хлеб приносить не нужно?"
+          },
+          {
+            "en": "Did you ask about an extra charge?",
+            "ru": "Вы уточнили, придётся ли доплатить?"
+          }
+        ],
+        "hint": {
+          "en": "First settle which side you want. Then ask about the price change.",
+          "ru": "Сначала уточните, что подать к супу. Затем спросите, изменится ли цена."
+        },
+        "why": {
+          "en": "The server knows exactly what “that” means in the price question because the swap comes first.",
+          "ru": "Сначала вы описали замену, поэтому в вопросе о доплате официанту ясно, к чему относится «that»."
+        }
+      }
+    ]
+  },
+  {
+    "id": "market-order-mixup",
+    "title": {
+      "en": "Sort out a mixed-up order",
+      "ru": "Разберитесь с путаницей в заказе"
+    },
+    "goal": {
+      "en": "Explain a difference between an order and what arrived, then ask for a fix.",
+      "ru": "Вежливо объясните, чем полученный заказ отличается от вашего, и попросите исправить ошибку."
+    },
+    "phrase": "I think there's been a mix-up.",
+    "notice": {
+      "en": "“I think there's been a mix-up” signals a possible mistake without blaming anyone. Explain what you ordered and what you received. Finish with a question like “Could you check?” so the other person knows how to help.",
+      "ru": "Фраза «I think there's been a mix-up» помогает сказать о возможной ошибке без упрёка. Уточните, что вы заказывали и что получили. В конце задайте вопрос вроде «Could you check?», чтобы собеседнику было понятно, чем помочь."
+    },
+    "example": "You: Excuse me, I think there's been a mix-up. I ordered a cheese pie, but this one's apple. Could you check the ticket?\nMina: Let's see. Yes, this bag is for the next table. Here's yours.",
+    "insight": {
+      "en": "“But” highlights the difference between the two pies. Checking the ticket gives Mina an easy way to find the right bag.",
+      "ru": "Слово «but» подчёркивает разницу между двумя пирогами. Сверив заказ с талоном, Мина легко находит нужный пакет."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "A customer points to a bag and says, “I think there's been a mix-up. This has someone else's name on it.” What does the customer mean?",
+        "options": [
+          "The bag may belong to another customer.",
+          "They'd like to change the name on a new order.",
+          "They want to pick up an order for a friend."
+        ],
+        "key": "The bag may belong to another customer.",
+        "hint": {
+          "en": "What has the customer just noticed about the label?",
+          "ru": "Что покупатель только что заметил на этикетке?"
+        },
+        "why": {
+          "en": "Someone else's name is evidence of a possible handover mistake. “I think” leaves room for the staff to check.",
+          "ru": "Чужое имя на пакете подсказывает, что при выдаче могли перепутать заказы. Слова «I think» дают сотруднику возможность всё проверить."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Tell Mina what you asked for earlier. Use “order” in the simple past. “I ___ two bowls of soup, but only one arrived.”",
+        "key": "ordered",
+        "hint": {
+          "en": "The request was complete before the food arrived.",
+          "ru": "Заказ уже был сделан к тому моменту, когда еду принесли."
+        },
+        "why": {
+          "en": "“Ordered” describes the earlier request. “Only one arrived” explains why you need help now.",
+          "ru": "«Ordered» относится к уже сделанному заказу. Слова «only one arrived» объясняют, почему вам сейчас нужна помощь."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Jo's message from the picnic table\nI thought the drinks were missing, but I found both of them in the smaller bag. The receipt says two cheese rolls and two lemonades. There's only one cheese roll in the big bag, and I've checked both bags twice. Can you speak to Mina?",
+        "prompt": "Which problem still needs sorting out?",
+        "options": [
+          "The café charged for two drinks but sent one.",
+          "One paid-for cheese roll is missing.",
+          "The bag contains the wrong kind of roll."
+        ],
+        "key": "One paid-for cheese roll is missing.",
+        "hint": {
+          "en": "Compare the items on the receipt with the ones Jo can actually see.",
+          "ru": "Сопоставьте позиции в чеке с тем, что Джо видит в пакете."
+        },
+        "why": {
+          "en": "The receipt lists two cheese rolls and the bag contains one. Both drinks are there, just in a different bag.",
+          "ru": "В чеке две булочки с сыром, а в пакете одна. Оба напитка нашлись в другом пакете."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's Mina at the Blue Cup. I'm sorry about the mix-up. There's no need to join the queue again. Just show your receipt at the side window and we'll swap the bags. I'm taking another order out to the picnic tables.",
+        "prompt": "What should you do to collect the correct lunch?",
+        "options": [
+          "Queue again at the main counter.",
+          "Wait by the picnic tables for a delivery.",
+          "Show your receipt at the side window."
+        ],
+        "key": "Show your receipt at the side window.",
+        "hint": {
+          "en": "Listen for a place and something you need to bring there.",
+          "ru": "Прислушайтесь, куда нужно подойти и что показать на месте."
+        },
+        "why": {
+          "en": "Mina asks to see the receipt at the side window. Her walk to the picnic tables is for a different customer.",
+          "ru": "Мина просит показать чек у бокового окошка. К столикам она идёт по делу другого покупателя."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "Make the request grammatical. “Could you checking the name on the bag?” Type only the correct form of “checking”.",
+        "key": "check",
+        "hint": {
+          "en": "Which form of the verb follows “could you”?",
+          "ru": "Какая форма глагола идёт после «could you»?"
+        },
+        "why": {
+          "en": "Use the base form after “could you”. “Could you check” gives the server a specific action.",
+          "ru": "После «could you» ставьте глагол в начальной форме. Просьба «Could you check» подсказывает сотруднику, что сделать."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Your receipt says iced tea. The tea arrives hot. You still want iced tea and have already paid. Which reply asks for a correction without ordering another drink?",
+        "options": [
+          "Excuse me, I ordered iced tea, but this is hot. Could you swap it, please?",
+          "That's fine, thanks. I’ll keep this hot tea and pay for an iced tea as well.",
+          "I think I'll keep this one. Could I have some milk?"
+        ],
+        "key": "Excuse me, I ordered iced tea, but this is hot. Could you swap it, please?",
+        "hint": {
+          "en": "Look for a reply that explains the difference and asks to exchange the cup.",
+          "ru": "Найдите реплику, которая объясняет разницу и содержит просьбу заменить напиток."
+        },
+        "why": {
+          "en": "“Swap it” asks the server to exchange the hot tea. “As well” would add another drink to the order.",
+          "ru": "Слова «swap it» означают просьбу заменить горячий чай. С «as well» в заказе появится ещё один напиток."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "You booked a quiet room at the library. The confirmation shows a group room. You want staff to check the existing booking first. What do you say?",
+        "options": [
+          "Could I make a second booking for a quiet room?",
+          "I've changed my mind. Could you cancel the group room?",
+          "I think there's been a mix-up. I booked a quiet room, but the email says group room. Could you check?"
+        ],
+        "key": "I think there's been a mix-up. I booked a quiet room, but the email says group room. Could you check?",
+        "hint": {
+          "en": "You want the desk to compare two details before changing anything.",
+          "ru": "Сотруднику нужно сверить две детали, прежде чем что-либо менять."
+        },
+        "why": {
+          "en": "Naming both room types shows the difference. “Could you check?” asks the librarian to look at the booking before making any changes.",
+          "ru": "Когда вы называете оба типа комнат, сразу видно расхождение. Фразой «Could you check?» вы просите библиотекаря сверить бронь перед любыми изменениями."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "A market delivery has the wrong name. Shorten “there has been” to two words. “I think ___ a mix-up.”",
+        "key": "there's been",
+        "hint": {
+          "en": "Join the first two words. Keep the last word as it is.",
+          "ru": "Соедините первые два слова. Последнее оставьте без изменений."
+        },
+        "why": {
+          "en": "Here “there's” stands for “there has”. The word “been” helps you hear which long form the speaker means.",
+          "ru": "Здесь «there's» означает «there has». По следующему слову «been» можно понять, какая форма скрыта за сокращением."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Write to the Blue Cup about a picnic delivery. The receipt lists four rolls but only three arrived. Mention both quantities and ask the café to put it right.",
+        "sample": "Hello, I think there's been a mix-up with our picnic order. We paid for four rolls, but only three arrived. Could you send the missing roll to the green picnic table?",
+        "checks": [
+          {
+            "en": "Did you give both the expected and the actual number of rolls?",
+            "ru": "Вы указали, сколько булочек ожидали и сколько получили?"
+          },
+          {
+            "en": "Did you ask for a specific way to fix the problem?",
+            "ru": "Вы предложили конкретный способ исправить ошибку?"
+          }
+        ],
+        "hint": {
+          "en": "Use the receipt as your starting point. Say what would solve the problem for the group.",
+          "ru": "Начните с того, что указано в чеке. Затем скажите, как можно помочь вашей компании."
+        },
+        "why": {
+          "en": "Comparing four with three accounts for one missing roll. The last sentence tells the café where to bring it.",
+          "ru": "Из сравнения четырёх и трёх понятно, что не хватает одной булочки. В последней фразе сказано, куда её принести."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "At the market bakery, the bag you just received says “Jo”. Your name is Sam. Get the baker's attention, explain the label and ask to check the order before you leave.",
+        "sample": "Excuse me. I think there's been a mix-up. This bag says Jo, but my name's Sam. Could you check which bag is mine?",
+        "checks": [
+          {
+            "en": "Did you get the baker's attention politely?",
+            "ru": "Вы вежливо обратились к пекарю?"
+          },
+          {
+            "en": "Did you give both names and ask the baker to check?",
+            "ru": "Вы назвали оба имени и попросили пекаря проверить заказ?"
+          }
+        ],
+        "hint": {
+          "en": "Start gently, read the label aloud, then say your name.",
+          "ru": "Начните с вежливого обращения, прочитайте вслух имя на этикетке, затем назовите своё."
+        },
+        "why": {
+          "en": "“Excuse me” opens the conversation. The two names help the baker check the bags without guessing who made a mistake.",
+          "ru": "«Excuse me» помогает начать разговор. Зная оба имени, пекарь может сверить пакеты, не выясняя, кто ошибся."
+        }
+      }
+    ]
+  }
+]

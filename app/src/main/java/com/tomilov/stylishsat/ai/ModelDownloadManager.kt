@@ -1,6 +1,7 @@
 package com.tomilov.stylishsat.ai
 
 import android.content.Context
+import android.os.StatFs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,8 +34,17 @@ sealed interface DownloadState {
 }
 
 /** Files stay private and excluded from backup. A .part file is never usable as a model. */
-class ModelDownloadManager(context: Context, private val scope: CoroutineScope) {
-    private val directory = File(context.noBackupFilesDir, "models").apply { mkdirs() }
+class ModelDownloadManager internal constructor(
+    private val directory: File,
+    private val scope: CoroutineScope,
+    // Keep the reserve in free app-available bytes. Never count reclaimable caches as already free.
+    private val available: (File) -> Long = { StatFs(it.absolutePath).availableBytes },
+    private val connectionFactory: (URL) -> HttpURLConnection,
+) {
+    constructor(context: Context, scope: CoroutineScope) : this(
+        File(context.noBackupFilesDir, "models"), scope, connectionFactory = { it.openConnection() as HttpURLConnection },
+    )
+    init { directory.mkdirs() }
     private val mutableState = MutableStateFlow<DownloadState>(DownloadState.Idle)
     val state: StateFlow<DownloadState> = mutableState.asStateFlow()
     private val installMutex = Mutex()
@@ -79,7 +89,7 @@ class ModelDownloadManager(context: Context, private val scope: CoroutineScope) 
         installMutex.withLock {
             val part = File(directory, "${spec.fileName}.part")
             require(source.canonicalFile != part.canonicalFile) { "Choose a source outside the installer staging file" }
-            if (directory.usableSpace < spec.sizeBytes + SPACE_RESERVE) throw IOException("Not enough free storage")
+            if (available(directory) < spec.sizeBytes + SPACE_RESERVE) throw IOException("Not enough free storage")
             source.inputStream().use { input ->
                 part.outputStream().use { output ->
                     val buffer = ByteArray(BUFFER_SIZE)
@@ -118,12 +128,11 @@ class ModelDownloadManager(context: Context, private val scope: CoroutineScope) 
             verifyAndPublish(spec, part)
             return
         }
-        if (directory.usableSpace < spec.sizeBytes - offset + SPACE_RESERVE) {
+        if (available(directory) < spec.sizeBytes - offset + SPACE_RESERVE) {
             throw IOException("Not enough free storage for ${spec.name}; free space and resume.")
         }
         mutableState.value = DownloadState.Downloading(spec.id, offset, spec.sizeBytes)
         val connection = openConnection(spec.url, offset)
-        activeConnection = connection
         try {
             val code = connection.responseCode
             if (code == 200) offset = 0 // Server ignored Range: safely replace, never append a full response.
@@ -193,23 +202,35 @@ class ModelDownloadManager(context: Context, private val scope: CoroutineScope) 
 
     private fun receipt(spec: ModelSpec) = File(directory, "${spec.fileName}.sha256")
 
-    private fun openConnection(source: String, offset: Long): HttpURLConnection {
+    private suspend fun openConnection(source: String, offset: Long): HttpURLConnection {
         var url = URL(source)
         repeat(6) {
+            currentCoroutineContext().ensureActive()
             require(url.protocol == "https") { "Only HTTPS model downloads are allowed" }
-            val connection = (url.openConnection() as HttpURLConnection).apply {
-                connectTimeout = 20_000
-                readTimeout = 30_000
-                instanceFollowRedirects = false
-                setRequestProperty("Accept-Encoding", "identity")
-                if (offset > 0) setRequestProperty("Range", "bytes=$offset-")
-            }
+            val connection = connectionFactory(url)
             activeConnection = connection
-            val code = connection.responseCode
-            if (code !in listOf(301, 302, 303, 307, 308)) return connection
-            val next = connection.getHeaderField("Location") ?: throw IOException("Missing redirect location")
-            connection.disconnect()
-            url = URL(url, next)
+            var transferred = false
+            try {
+                connection.connectTimeout = 20_000
+                connection.readTimeout = 30_000
+                connection.instanceFollowRedirects = false
+                connection.setRequestProperty("Accept-Encoding", "identity")
+                if (offset > 0) connection.setRequestProperty("Range", "bytes=$offset-")
+                currentCoroutineContext().ensureActive()
+                val code = connection.responseCode
+                if (code !in listOf(301, 302, 303, 307, 308)) {
+                    currentCoroutineContext().ensureActive()
+                    transferred = true // downloadAndInstall's finally now owns this hop.
+                    return connection
+                }
+                val next = connection.getHeaderField("Location") ?: throw IOException("Missing redirect location")
+                url = URL(url, next)
+            } finally {
+                if (!transferred) {
+                    connection.disconnect()
+                    activeConnection = null
+                }
+            }
         }
         throw IOException("Too many model server redirects")
     }

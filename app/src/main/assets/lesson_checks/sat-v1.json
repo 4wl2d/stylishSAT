@@ -1,0 +1,674 @@
+[
+  {
+    "lessonId": "lesson_sat_information",
+    "prompt": "Each of 12 photos shows one fox. Four clearly show the same fox. The other eight are too blurry to identify individuals. What must be true?",
+    "choices": [
+      {
+        "text": "Exactly nine different foxes appear.",
+        "feedback": {
+          "en": "Nine assumes each blurry photo adds a new fox. Some could show the same fox again.",
+          "ru": "Ровно девять получится, если на каждом нечётком снимке новая лиса. Но одна лиса могла попасть в кадр несколько раз."
+        }
+      },
+      {
+        "text": "At most nine different foxes appear.",
+        "feedback": {
+          "en": "Count the four clear photos as one fox. Each remaining photo adds at most one, so the upper limit is 1 + 8 = 9.",
+          "ru": "На четырёх чётких снимках одна лиса. На остальных может быть ещё по одной. Всего не больше 1 + 8 = 9 лис."
+        }
+      },
+      {
+        "text": "At least four different foxes appear.",
+        "feedback": {
+          "en": "Four counts photos of one fox. Even the blurry photos could all show that animal.",
+          "ru": "Четыре — это число снимков одной лисы. На всех нечётких снимках тоже может быть она."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_sat_craft",
+    "prompt": "“After Jo cut two scenes, the play moved at a brisker clip.” What does “clip” mean here?",
+    "choices": [
+      {
+        "text": "The pace of the action",
+        "feedback": {
+          "en": "Try “moved at a brisker pace.” Both “moved” and “brisker” tell you to look for a sense of speed.",
+          "ru": "Подставьте «moved at a brisker pace» — действие пошло быстрее. На темп указывают и «moved», и «brisker»."
+        }
+      },
+      {
+        "text": "A short excerpt",
+        "feedback": {
+          "en": "A clip can be an excerpt, but “moved at a brisker excerpt” makes no sense. Test the whole phrase.",
+          "ru": "«Clip» бывает отрывком, но сочетание «moved at a brisker excerpt» лишено смысла. Проверьте замену во всей фразе."
+        }
+      },
+      {
+        "text": "A cut to the script",
+        "feedback": {
+          "en": "Jo did cut the script. The phrase after “moved at” describes the effect of those cuts on the play.",
+          "ru": "Две сцены действительно вырезали. Слова после «moved at» описывают, как это повлияло на ход пьесы."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_sat_expression",
+    "prompt": "“Kai signals his arrival with two knocks on the door. ____, Lio taps twice on the window.” Which transition emphasizes the similarity?",
+    "choices": [
+      {
+        "text": "On the other hand",
+        "feedback": {
+          "en": "The door and window differ. The writer wants to highlight the two taps that the signals share.",
+          "ru": "Дверь и окно действительно различаются. Задача автора — подчеркнуть общее в сигналах, а именно два удара."
+        }
+      },
+      {
+        "text": "In response",
+        "feedback": {
+          "en": "This makes Lio’s taps a reply to Kai. The passage compares two signals without saying one prompted the other.",
+          "ru": "Так стук Лио звучит как ответ Каю. В тексте сопоставлены два сигнала, но не сказано, что один вызвал другой."
+        }
+      },
+      {
+        "text": "In much the same way",
+        "feedback": {
+          "en": "Each person taps twice. “Much the same way” highlights that shared pattern while allowing for the change from door to window.",
+          "ru": "Оба стучат дважды. «In much the same way» значит «почти так же». Сигнал общий, хотя один стучит в дверь, а другой в окно."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_sat_conventions",
+    "prompt": "“The first kite dropped onto the sand, the second climbed out of sight.” Which replacement for “sand, the” correctly joins the two clauses in one sentence?",
+    "choices": [
+      {
+        "text": "sand, but the",
+        "feedback": {
+          "en": "Each half can stand alone. A comma and the coordinating conjunction “but” join them and mark the contrast in flight.",
+          "ru": "Обе части могут быть отдельными предложениями. Запятая и сочинительный союз «but» связывают их и подчёркивают разницу в полёте."
+        }
+      },
+      {
+        "text": "sand, however, the",
+        "feedback": {
+          "en": "“However” signals contrast but cannot join independent clauses with commas alone. Use “but” after the first comma.",
+          "ru": "«However» передаёт противопоставление, но двух запятых с ним недостаточно для связи самостоятельных частей. После первой запятой поставьте «but»."
+        }
+      },
+      {
+        "text": "sand the",
+        "feedback": {
+          "en": "The first thought ends at “sand.” Removing the comma runs two sentences together. Use a comma followed by “but.”",
+          "ru": "Первая мысль заканчивается на «sand». Без запятой два предложения сольются. На границе поставьте запятую и «but»."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_sat_algebra",
+    "prompt": "A freezer starts at 7°C and cools by 2°C per minute. For which times t, in minutes, is the temperature at most −5°C?",
+    "choices": [
+      {
+        "text": "t ≤ 6",
+        "feedback": {
+          "en": "Dividing −2t ≤ −12 by −2 reverses the sign. Check t = 0 in your answer. The freezer is still at 7°C then.",
+          "ru": "При делении −2t ≤ −12 на −2 знак меняется. Проверьте t = 0. Неравенство t ≤ 6 верно, но в камере ещё 7 °C."
+        }
+      },
+      {
+        "text": "t ≥ 1",
+        "feedback": {
+          "en": "After one minute the temperature is positive 5°C. Reaching −5°C from 7°C requires a drop of 12 degrees.",
+          "ru": "Через минуту в камере будет плюс 5 °C. Чтобы с 7 °C дойти до −5 °C, нужно снизить температуру на 12 градусов."
+        }
+      },
+      {
+        "text": "t ≥ 6",
+        "feedback": {
+          "en": "Solve 7 − 2t ≤ −5. Dividing by −2 flips the sign. At minute 6 the freezer reaches −5°C and then gets colder.",
+          "ru": "Решите 7 − 2t ≤ −5. При делении на −2 знак меняется. Через 6 минут температура достигает −5 °C, а затем опускается ниже."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_sat_advanced",
+    "prompt": "Squaring √(x + 7) = x + 1 gives candidates 2 and −3. Why discard −3?",
+    "choices": [
+      {
+        "text": "It makes the quantity under the root negative.",
+        "feedback": {
+          "en": "Substitute inside the root first. −3 + 7 is positive 4. Now compare the signs of the two sides.",
+          "ru": "Сначала подставьте число под корень. Получится −3 + 7 = 4, положительное число. Теперь сравните знаки обеих частей."
+        }
+      },
+      {
+        "text": "It gives 2 on the left and −2 on the right.",
+        "feedback": {
+          "en": "√4 is 2, while −3 + 1 is −2. Squaring hid that sign difference. Substituting 2 gives 3 on both sides.",
+          "ru": "√4 = 2, а −3 + 1 = −2. При возведении в квадрат разница в знаках исчезла. Подстановка x = 2 даёт верное равенство 3 = 3."
+        }
+      },
+      {
+        "text": "It fails the squared equation.",
+        "feedback": {
+          "en": "The squared equation gives 4 = (−2)², which is true. Check the original equation to catch the extra root.",
+          "ru": "После возведения в квадрат получается верное равенство 4 = (−2)². Чтобы найти посторонний корень, вернитесь к исходному уравнению."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_sat_data",
+    "prompt": "In a shipment, 30% of the pears are small. Of those small pears, 40% are ripe. What percentage of all the pears are both small and ripe?",
+    "choices": [
+      {
+        "text": "70% of the shipment",
+        "feedback": {
+          "en": "Adding the percentages mixes two bases. The pears you want are a subset of the small pears, so the answer cannot exceed 30%.",
+          "ru": "Эти проценты взяты от разных групп. Нужные груши входят в число мелких, поэтому их доля не может превышать 30%."
+        }
+      },
+      {
+        "text": "40% of the shipment",
+        "feedback": {
+          "en": "The 40% applies only to small pears. In a batch of 100, apply it to the 30 small ones.",
+          "ru": "40% относятся только к мелким грушам. Представьте партию из 100 груш и возьмите 40% от 30 мелких."
+        }
+      },
+      {
+        "text": "12% of the shipment",
+        "feedback": {
+          "en": "Picture 100 pears. Of the 30 small ones, 0.40 × 30 = 12 are ripe. That gives 12 out of the original 100.",
+          "ru": "Представьте 100 груш. Из 30 мелких спелыми окажутся 0,40 × 30 = 12. Это 12 груш из исходной сотни."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_sat_geometry",
+    "prompt": "A 3D printer copies a solid plastic cube at half the side length. How much plastic fills the new cube compared with the original?",
+    "choices": [
+      {
+        "text": "One quarter as much",
+        "feedback": {
+          "en": "Halving two dimensions gives a quarter of the base area. The height is halved too, so multiply by 1/2 once more.",
+          "ru": "Если вдвое уменьшить длину и ширину, площадь основания сократится вчетверо. Высота тоже уменьшилась вдвое, так что умножьте ещё раз на 1/2."
+        }
+      },
+      {
+        "text": "One eighth as much",
+        "feedback": {
+          "en": "The plastic fills a volume. Apply the scale factor once per dimension, giving 1/2 × 1/2 × 1/2 = 1/8.",
+          "ru": "Пластик заполняет объём. Учитываем масштаб по каждому из трёх измерений и получаем 1/2 × 1/2 × 1/2 = 1/8."
+        }
+      },
+      {
+        "text": "Half as much",
+        "feedback": {
+          "en": "Half is the factor for a single length. A solid shrinks in three directions, so cube that factor.",
+          "ru": "Вдвое уменьшилась каждая длина. Тело уменьшили по трём направлениям, поэтому коэффициент 1/2 нужно возвести в куб."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_sat_information_competing_explanations",
+    "prompt": "Colder milk and faster whisking produced more foam. With all else equal, which test isolates whisk speed?",
+    "choices": [
+      {
+        "text": "Two speeds at one milk temperature",
+        "feedback": {
+          "en": "Only speed changes. A difference in milk temperature can no longer explain any difference in foam.",
+          "ru": "Меняется только скорость взбивания. Если объём пены различается, объяснить это разницей температур уже нельзя."
+        }
+      },
+      {
+        "text": "Two milk temperatures at one speed",
+        "feedback": {
+          "en": "That tests temperature. To learn what speed changes, give the two batches different whisk speeds.",
+          "ru": "Так проверяют влияние температуры. Чтобы оценить роль скорости, взбивайте две порции с разной скоростью."
+        }
+      },
+      {
+        "text": "Cold milk whisked slowly and warm milk whisked fast",
+        "feedback": {
+          "en": "Reversing the pairings still changes both factors at once. Match the temperatures before comparing the speeds.",
+          "ru": "Сочетания поменялись, но по-прежнему меняются сразу два условия. Перед сравнением скоростей выровняйте температуру молока."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_sat_information_character_change",
+    "prompt": "“Another waltz?” Liv groaned, heading for the exit. Then she set down her coat and offered Jo her hand on the dance floor. What changed?",
+    "choices": [
+      {
+        "text": "Waltzes are now her favorite dances.",
+        "feedback": {
+          "en": "One invitation tells us what Liv wants to do now. It cannot rank all the dances she likes.",
+          "ru": "Одно приглашение показывает, чего Лив хочет сейчас. По нему нельзя судить, какие танцы она любит больше всего."
+        }
+      },
+      {
+        "text": "Jo persuaded her to stay.",
+        "feedback": {
+          "en": "Liv stays, but the passage gives no sign that Jo persuaded her. Look for who offers a hand.",
+          "ru": "Лив остаётся, но об уговорах Джо ничего не сказано. Обратите внимание, кто протягивает руку."
+        }
+      },
+      {
+        "text": "Liv seems ready to dance.",
+        "feedback": {
+          "en": "Liv first heads for the exit. Putting down her coat and offering a hand suggest she is ready to dance after all.",
+          "ru": "Сначала Лив направляется к выходу. Затем она откладывает пальто и протягивает руку. Похоже, теперь она готова танцевать."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_sat_craft_argument_roles",
+    "prompt": "“The harbor looks empty in the photo. The exposure lasted six minutes. Fast boats would have left no clear image.” What does the middle sentence do?",
+    "choices": [
+      {
+        "text": "It dates the photo.",
+        "feedback": {
+          "en": "Six minutes tells us how long the exposure lasted. It gives neither a date nor a time of day.",
+          "ru": "Шесть минут — длительность выдержки. Ни дата, ни время суток здесь не указаны."
+        }
+      },
+      {
+        "text": "It helps explain the apparent emptiness.",
+        "feedback": {
+          "en": "The exposure time is the link. During those six minutes, a boat could move too far to appear clearly in the photo.",
+          "ru": "Ключ к объяснению — долгая выдержка. За шесть минут лодка могла переместиться слишком далеко, чтобы получиться на снимке чётко."
+        }
+      },
+      {
+        "text": "It proves no boats crossed.",
+        "feedback": {
+          "en": "The duration describes the camera’s exposure. The last sentence leaves open the possibility that boats did cross.",
+          "ru": "Длительность выдержки говорит о съёмке. Последнее предложение допускает, что лодки всё же пересекали гавань."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_sat_craft_paired_conditions",
+    "prompt": "Judge A says only portraits painted from life can win. Judge B says some such portraits lose. Can both be right?",
+    "choices": [
+      {
+        "text": "Yes. A requirement need not guarantee victory.",
+        "feedback": {
+          "en": "A says every winner was painted from life. B allows other portraits painted from life to lose. Both can happen in one contest.",
+          "ru": "По словам А, все победившие портреты написаны с натуры. Б говорит, что другие такие портреты проиграли. Это возможно в одном конкурсе."
+        }
+      },
+      {
+        "text": "No. A says every portrait painted from life wins.",
+        "feedback": {
+          "en": "This reverses A’s rule. Start with a winner and infer how it was painted. Knowing the technique alone cannot tell you who won.",
+          "ru": "Здесь условие судьи А перевёрнуто. Зная, что портрет победил, можно судить о технике. По одной технике предсказать победу нельзя."
+        }
+      },
+      {
+        "text": "No. B describes a winner that broke A’s rule.",
+        "feedback": {
+          "en": "B describes losing entries. To contradict A, B would need a winning portrait painted without a live sitter.",
+          "ru": "Б говорит о проигравших работах. Чтобы опровергнуть А, нужен портрет, который победил, хотя был написан не с натуры."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_sat_expression_synthesis_contract",
+    "prompt": "A 2 kg case has an orange lining that makes black cables easy to spot. Which caption explains a documented benefit?",
+    "choices": [
+      {
+        "text": "The 2 kg case has an orange lining.",
+        "feedback": {
+          "en": "Both details are true. The missing piece is what the lining helps someone do. Add the benefit for finding cables.",
+          "ru": "Оба факта верны. Не хватает ответа на вопрос, чем полезна подкладка. Упомяните, что с ней проще найти кабели."
+        }
+      },
+      {
+        "text": "Black cables stand out against the orange lining.",
+        "feedback": {
+          "en": "“Stand out” links the lining’s color directly to easier spotting. The weight plays no part in that benefit.",
+          "ru": "«Stand out» передаёт, что на оранжевом фоне кабели хорошо видны. Вес чехла к этому преимуществу отношения не имеет."
+        }
+      },
+      {
+        "text": "The orange lining keeps black cables from tangling.",
+        "feedback": {
+          "en": "Preventing tangles would be useful, but the notes mention only visibility. Keep the benefit tied to the stated facts.",
+          "ru": "Защита от спутывания была бы полезна, но сказано только о видимости кабелей. Выберите преимущество, указанное в заметках."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_sat_expression_restatement_result",
+    "prompt": "“Of the 50 panels, 10 face east. ____, one fifth of the panels face east.” Which transition fits the relationship?",
+    "choices": [
+      {
+        "text": "Put another way",
+        "feedback": {
+          "en": "Reduce 10/50 to 1/5. The second sentence gives the same information in a different form.",
+          "ru": "Сократите 10/50 до 1/5. Второе предложение передаёт ту же информацию в другой форме."
+        }
+      },
+      {
+        "text": "By way of illustration",
+        "feedback": {
+          "en": "An example might name one east-facing panel. The second sentence still describes the full group of 50.",
+          "ru": "В качестве примера можно было бы назвать одну панель, обращённую на восток. Здесь снова описана вся группа из 50 панелей."
+        }
+      },
+      {
+        "text": "Because of this",
+        "feedback": {
+          "en": "No new outcome is reported. Ten out of fifty already means one fifth, so choose a transition that restates the fact.",
+          "ru": "Нового следствия нет. Десять из пятидесяти уже составляют одну пятую. Выберите связку для переформулировки."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_sat_conventions_possession_contraction",
+    "prompt": "Two sisters own one oven together. Complete the sentence. “The [1] oven is off while [2] being repaired.”",
+    "choices": [
+      {
+        "text": "sister’s / it’s",
+        "feedback": {
+          "en": "“It’s” expands correctly to “it is.” Count the owners too. Two sisters need the apostrophe after the plural s.",
+          "ru": "«It’s» верно раскрывается как «it is». Теперь посчитайте владелиц. Сестёр две, поэтому апостроф ставится после окончания множественного числа s."
+        }
+      },
+      {
+        "text": "sisters’ / its",
+        "feedback": {
+          "en": "“Sisters’” shows joint ownership. The next gap needs a verb in “it is being repaired.” Use the contraction “it’s.”",
+          "ru": "«Sisters’» верно передаёт принадлежность двум сёстрам. Во втором пропуске нужен глагол из «it is being repaired». Используйте сокращение «it’s»."
+        }
+      },
+      {
+        "text": "sisters’ / it’s",
+        "feedback": {
+          "en": "Two owners give the plural “sisters,” then the apostrophe marks possession. “It’s being repaired” means “it is being repaired.”",
+          "ru": "Две владелицы дают форму «sisters», а апостроф после s обозначает принадлежность. «It’s being repaired» раскрывается как «it is being repaired»."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_sat_conventions_precise_comparisons",
+    "prompt": "“Unlike Leo’s first mural, ____” Which ending makes a direct comparison between two works of art?",
+    "choices": [
+      {
+        "text": "Leo painted his second mural outdoors.",
+        "feedback": {
+          "en": "The noun after the comma is Leo. That compares a mural with a person. Move the second mural into the subject position.",
+          "ru": "После запятой стоит Лео. Получается сравнение росписи с человеком. Сделайте вторую роспись подлежащим."
+        }
+      },
+      {
+        "text": "the city paid for his second mural.",
+        "feedback": {
+          "en": "The city is the subject here. Mentioning the second mural later leaves “Unlike Leo’s first mural” attached to the city.",
+          "ru": "Здесь подлежащее — город. Вторая роспись упомянута позже, поэтому начальный оборот по-прежнему сравнивает первую роспись с городом."
+        }
+      },
+      {
+        "text": "his second mural covers an entire wall.",
+        "feedback": {
+          "en": "Read just the two noun phrases around the comma. “Leo’s first mural” and “his second mural” name comparable things.",
+          "ru": "Прочитайте именные группы по обе стороны запятой. «Leo’s first mural» и «his second mural» обозначают две настенные росписи, их можно сравнивать."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_sat_algebra_slope_points",
+    "prompt": "A candle burns steadily from 19 cm at minute 2 to 13 cm at minute 5. Which model gives its height h in cm after t minutes?",
+    "choices": [
+      {
+        "text": "h = 19 − 2t",
+        "feedback": {
+          "en": "The rate is right, but 19 cm is the height at minute 2. Go back two minutes by adding 4 cm to find the starting height.",
+          "ru": "Скорость верная, но 19 см — высота через 2 минуты. Чтобы вернуться к началу, прибавьте потерянные за это время 4 см."
+        }
+      },
+      {
+        "text": "h = 23 − 2t",
+        "feedback": {
+          "en": "The slope is (13 − 19)/(5 − 2) = −2 cm per minute. Starting at 23 cm gives 19 cm at minute 2 and 13 cm at minute 5.",
+          "ru": "Скорость изменения высоты равна (13 − 19)/(5 − 2) = −2 см/мин. При начальной высоте 23 см получаем 19 см через 2 минуты и 13 см через 5 минут."
+        }
+      },
+      {
+        "text": "h = 15 + 2t",
+        "feedback": {
+          "en": "This fits minute 2 but predicts 25 cm at minute 5. Subtract the heights in the same time order to get a negative slope.",
+          "ru": "Для 2 минут формула подходит, но для 5 даёт 25 см. Вычитайте высоты в том же порядке, что и значения времени. Наклон должен быть отрицательным."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_sat_algebra_substitution",
+    "prompt": "Blue blocks weigh b grams each. Red blocks weigh 3 grams more each. Three red blocks balance five blue blocks. Which equation models the balance?",
+    "choices": [
+      {
+        "text": "3(b + 3) = 5b",
+        "feedback": {
+          "en": "Replace each red block with b + 3 grams. The parentheses give all three blocks the extra 3 grams each.",
+          "ru": "Замените массу каждого красного бруска выражением b + 3. Благодаря скобкам прибавка в 3 г учитывается для каждого из трёх брусков."
+        }
+      },
+      {
+        "text": "3b + 3 = 5b",
+        "feedback": {
+          "en": "This adds 3 grams once for the entire red group. Each red block adds 3 grams, for 9 extra grams in all.",
+          "ru": "Здесь 3 г прибавлены один раз ко всей группе красных брусков. Каждый из трёх тяжелее на 3 г, значит, всего нужно прибавить 9 г."
+        }
+      },
+      {
+        "text": "3b = 5(b + 3)",
+        "feedback": {
+          "en": "This adds 3 grams to each blue block. Match b + 3 to red and b to blue before multiplying by the counts.",
+          "ru": "Здесь 3 г прибавлены к массе каждого синего бруска. Перед умножением подпишите массы. Для красного это b + 3, для синего — b."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_sat_advanced_complete_square",
+    "prompt": "Which equivalent form of f(x) = −x² + 8x + 3 makes its maximum value easy to read?",
+    "choices": [
+      {
+        "text": "−(x − 4)² − 13",
+        "feedback": {
+          "en": "The outer minus changes the correction from −16 to +16. Check x = 0. This expression gives −29 instead of 3.",
+          "ru": "Минус перед скобками меняет поправку с −16 на +16. Проверьте x = 0. Здесь получается −29 вместо 3."
+        }
+      },
+      {
+        "text": "−(x + 4)² + 19",
+        "feedback": {
+          "en": "Expanding gives a middle term of −8x. To get +8x after the outer minus sign, use x − 4 inside the square.",
+          "ru": "Раскройте скобки. Средний член равен −8x. Чтобы после умножения на минус получить +8x, в скобках должно стоять x − 4."
+        }
+      },
+      {
+        "text": "−(x − 4)² + 19",
+        "feedback": {
+          "en": "Write −[(x − 4)² − 16] + 3. The square is smallest at x = 4, where subtracting zero leaves the maximum of 19.",
+          "ru": "Запишите −[(x − 4)² − 16] + 3. При x = 4 квадрат равен нулю. Во всех остальных случаях из 19 вычитается положительное число, значит, максимум равен 19."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_sat_advanced_exponential_intervals",
+    "prompt": "A glow stick loses 20% of its current brightness every 3 minutes. What percentage of its original brightness remains after 6 minutes?",
+    "choices": [
+      {
+        "text": "64% remains",
+        "feedback": {
+          "en": "Six minutes gives 6/3 = 2 intervals. Each leaves 80% of the current brightness, so 0.8 × 0.8 = 0.64.",
+          "ru": "За 6 минут проходят 6/3 = 2 интервала. Каждый раз остаётся 80% текущей яркости. Получаем 0,8 × 0,8 = 0,64."
+        }
+      },
+      {
+        "text": "60% remains",
+        "feedback": {
+          "en": "That subtracts 20 percentage points twice. The second loss is 20% of the remaining 80%, just 16% of the original.",
+          "ru": "Здесь дважды вычли по 20 процентных пунктов. Вторая потеря равна 20% от оставшихся 80%, то есть 16% исходной яркости."
+        }
+      },
+      {
+        "text": "4% remains",
+        "feedback": {
+          "en": "Squaring 0.2 treats 20% as the amount kept. Use the fraction left after each loss, 1 − 0.2 = 0.8.",
+          "ru": "Если возвести 0,2 в квадрат, получится, что каждый раз остаётся 20%. Для остатка нужен множитель 1 − 0,2 = 0,8."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_sat_data_conditional_table",
+    "prompt": "A grove has 7 mature and 5 young oaks, plus 10 mature and 8 young pines. Which question about the grove has the answer 7/12?",
+    "choices": [
+      {
+        "text": "What fraction of mature trees are oaks?",
+        "feedback": {
+          "en": "Start with all mature trees, including the 10 mature pines. That denominator is 7 + 10 = 17, giving 7/17.",
+          "ru": "Сначала возьмите все взрослые деревья, включая 10 взрослых сосен. Знаменатель равен 7 + 10 = 17, а доля дубов — 7/17."
+        }
+      },
+      {
+        "text": "What fraction of oaks are mature?",
+        "feedback": {
+          "en": "Restrict the count to oaks. There are 7 + 5 = 12 oaks, and 7 of these 12 are mature.",
+          "ru": "Учитывайте только дубы. Всего их 7 + 5 = 12, а взрослых среди них 7."
+        }
+      },
+      {
+        "text": "What fraction of all trees are mature oaks?",
+        "feedback": {
+          "en": "All four counts belong in the denominator here. The 7 mature oaks are 7 out of 30 trees in the whole grove.",
+          "ru": "Здесь в знаменателе нужна сумма всех четырёх чисел. На всю рощу приходится 7 взрослых дубов из 30 деревьев."
+        }
+      }
+    ],
+    "correct": 1
+  },
+  {
+    "lessonId": "lesson_sat_data_residuals",
+    "prompt": "A model predicts an 11-minute wait for a bus. The residual for this trip is −4 minutes. How long was the actual wait?",
+    "choices": [
+      {
+        "text": "15 minutes",
+        "feedback": {
+          "en": "A 15-minute wait gives a residual of 15 − 11 = +4. A negative residual puts the actual wait below the prediction.",
+          "ru": "При ожидании в 15 минут остаток был бы 15 − 11 = +4. Отрицательный остаток означает, что ждать пришлось меньше, чем предсказывала модель."
+        }
+      },
+      {
+        "text": "4 minutes",
+        "feedback": {
+          "en": "Four minutes measures the size of the prediction error. Apply the signed error to the 11-minute prediction to recover the wait.",
+          "ru": "Четыре минуты — величина ошибки прогноза. Чтобы найти время ожидания, прибавьте к 11 минутам ошибку с её знаком."
+        }
+      },
+      {
+        "text": "7 minutes",
+        "feedback": {
+          "en": "Actual wait equals prediction plus residual, so 11 + (−4) = 7 minutes. Check by subtracting 11 from 7.",
+          "ru": "Фактическое время равно прогнозу плюс остаток. Получаем 11 + (−4) = 7 минут. Для проверки вычтите 11 из 7."
+        }
+      }
+    ],
+    "correct": 2
+  },
+  {
+    "lessonId": "lesson_sat_geometry_coordinates",
+    "prompt": "A straight trail joins (−9, 7) and (3, 2) on a grid measured in kilometers. A sign stands halfway along it. How far is the sign from either end?",
+    "choices": [
+      {
+        "text": "6.5 km",
+        "feedback": {
+          "en": "The horizontal and vertical gaps are 12 and 5 km. The whole trail measures √(12² + 5²) = 13 km. Half is 6.5 km.",
+          "ru": "По горизонтали между точками 12 км, по вертикали 5 км. Длина всей тропы равна √(12² + 5²) = 13 км. Половина — 6,5 км."
+        }
+      },
+      {
+        "text": "13 km",
+        "feedback": {
+          "en": "The distance formula gives 13 km between the endpoints. The sign splits that distance into two equal parts.",
+          "ru": "По формуле расстояния получаем 13 км между концами тропы. Указатель делит это расстояние на две равные части."
+        }
+      },
+      {
+        "text": "8.5 km",
+        "feedback": {
+          "en": "Adding 12 and 5 measures a route with a right-angle turn. Use the hypotenuse for the straight trail, then halve it.",
+          "ru": "Сумма 12 и 5 даёт длину пути с поворотом под прямым углом. Для прямой тропы найдите гипотенузу и разделите её длину пополам."
+        }
+      }
+    ],
+    "correct": 0
+  },
+  {
+    "lessonId": "lesson_sat_geometry_composite_area",
+    "prompt": "A 2 m wide flower border runs along the inside of all four edges of a 12 m by 10 m rectangular garden. What area does the border cover?",
+    "choices": [
+      {
+        "text": "48 m²",
+        "feedback": {
+          "en": "The inner rectangle is indeed 8 m by 6 m. Its 48 m² is the space left in the middle. Subtract it from the whole garden.",
+          "ru": "Внутренний прямоугольник действительно имеет размеры 8 м на 6 м. Его 48 м² — площадь середины. Вычтите её из площади всего сада."
+        }
+      },
+      {
+        "text": "72 m²",
+        "feedback": {
+          "en": "Remove 2 m at both ends of each dimension. The middle is 8 m by 6 m, so the border covers 12 × 10 − 8 × 6 = 72 m².",
+          "ru": "Уменьшите каждый размер на 2 м с обеих сторон. В центре останется прямоугольник 8 м на 6 м. Цветы занимают 12 × 10 − 8 × 6 = 72 м²."
+        }
+      },
+      {
+        "text": "88 m²",
+        "feedback": {
+          "en": "Perimeter times width counts each corner twice. Subtract the four extra 2 m by 2 m squares from 88 m².",
+          "ru": "При умножении периметра на ширину каждый угол учитывается дважды. Вычтите из 88 м² площади четырёх лишних квадратов со стороной 2 м."
+        }
+      }
+    ],
+    "correct": 1
+  }
+]

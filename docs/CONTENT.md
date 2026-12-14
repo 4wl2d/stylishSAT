@@ -1,5 +1,19 @@
 # Learning content
 
+## Port Linden, book 1
+
+Free Roam has its own versioned [book](../app/src/main/assets/roam/v1), separate from imported exam packages. There are six connected scenes in each of six districts. A scene introduces a phrase or pattern, gives a dialogue and a bilingual explanation, and supplies ten activities. Each book contains 36 lessons and 360 activities. The 288 closed questions use deterministic keys. The 72 open tasks include one writing and one speaking invitation per scene, each with a sample and two self-checks.
+
+First visits combine recognition, a short typed response, a reading or listening task, and original production. Learners can also select a district or focus. Later rounds use fresh contexts, missed concepts and scheduled recall. A review-only day leaves the following visit open for new material. Rehearsing familiar items cannot earn independent credit. The phrase collection needs two successes on different questions without hints. A recovery needs a fresh unaided success after a wrong answer in the same skill. Skips stay in the notebook and answers from a single sitting cannot recover one another. Retention needs previous independent evidence and a successful later scheduled review.
+
+The [36 voice notes](../app/src/main/assets/roam/v1/audio.json) are single-speaker synthetic Ogg/Opus clips. Each entry records a script digest, file digest, voice and duration. Transcripts can be opened before answering as a hint. Human listening review remains pending.
+
+The same [supplement manifest](../app/src/main/assets/curriculum-v1.json) binds 48 [lesson checks](../app/src/main/assets/lesson_checks) to the original SAT and IELTS lesson texts. A changed imported lesson cannot inherit a check written for a different example. These supplementary questions never enter grading, level calculations or diagnostic and paper selection.
+
+Run `python3 tools/content/validate_bank.py --report build/content-validation.json` to check both collections. The separate `python3 tools/content/render_roam_audio.py --check` decodes every new clip with FFmpeg. The renderer is an authoring tool. Its voice models stay outside Git and the APK. Before changing published material, introduce a new version and retain the old assets and exact exercise versions for earlier attempts.
+
+## Exam bank, package 7
+
 884 exercises and 48 bilingual mini-lessons: 288 SAT questions; 24 short IELTS Reading passages × 10 questions plus five full-length Academic passages (864–891 words, 13–14 questions each); 24 Listening recordings × 10 questions; 31 Writing tasks; and 18 Speaking sets. Also included: 12 written samples and six spoken samples.
 
 Every Writing task has a 4–6 point self-check list written for that task: the views and position a Task 2 prompt asks for, or the overview, comparisons and figures a Task 1 visual requires. Learners mark their own response against it and save revised versions; the app compares versions but never assigns a band.

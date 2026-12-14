@@ -47,6 +47,7 @@ object TutorRequestFactory {
         }
         val excerpts = buildList {
             exercise.passage?.let { add(TutorExcerpt("${exercise.sourceId}/passage", it)) }
+            if (!exercise.exam.isExam) exercise.transcript?.let { add(TutorExcerpt("${exercise.sourceId}/transcript", it)) }
             if (open) {
                 exercise.criteria.forEachIndexed { index, criterion ->
                     add(TutorExcerpt("${exercise.id}/criterion-${index + 1}", criterion.en.ifBlank { criterion.ru }))
@@ -59,7 +60,7 @@ object TutorRequestFactory {
         }
         return TutorRequest(task = listOfNotNull(group, exercise.prompt, chart, figure).joinToString("\n\n"),
             answer = answer, authoritativeExplanation = authority,
-            language = if (language == Language.RU) "ru" else "en", excerpts = excerpts)
+            language = if (language == Language.RU) "ru" else "en", excerpts = excerpts, generalEnglish = !exercise.exam.isExam)
     }
 
     private fun describe(figure: Figure, questionId: String): String = buildString {

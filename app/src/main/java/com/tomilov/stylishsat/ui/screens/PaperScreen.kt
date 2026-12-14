@@ -1,6 +1,5 @@
 package com.tomilov.stylishsat.ui.screens
 
-import android.media.MediaPlayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -23,7 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -32,7 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.tomilov.stylishsat.StudyUiState
@@ -91,7 +88,7 @@ private fun ColumnScope.PaperWorking(s: StudyUiState, vm: StudyViewModel, run: P
     val timeUp = run.timeUp(part)
     if (!timeUp) LaunchedEffect(run.id, part.id, run.phase, lifecycle) {
         lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            while (true) { delay(1000); vm.paperTick(run.id, part.id) }
+            while (true) { delay(1000); vm.sittings.paperTick(run.id, part.id) }
         }
     }
     var menuValue by remember { mutableStateOf(false) }
@@ -125,7 +122,7 @@ private fun ColumnScope.PaperWorking(s: StudyUiState, vm: StudyViewModel, run: P
     if (discardValue) AlertDialog(onDismissRequest = { discardValue = false }, containerColor = c.paper,
         text = { Text(l.label("Leave without marking? Parts you already submitted stay in your history; the current part is not marked and its typed answers stay in the saved record.",
             "Выйти без проверки? Уже сданные части останутся в истории; текущая часть не проверяется, введённые ответы сохранятся в записи."), style = StudyType.Body, color = c.ink) },
-        confirmButton = { TextButton(onClick = { discardValue = false; vm.abandonPaper(run.id); close() }) { Text(l.label("Leave", "Выйти"), style = StudyType.Button, color = c.bad) } },
+        confirmButton = { TextButton(onClick = { discardValue = false; vm.sittings.abandonPaper(run.id); close() }) { Text(l.label("Leave", "Выйти"), style = StudyType.Button, color = c.bad) } },
         dismissButton = { TextButton(onClick = { discardValue = false }) { Text(l.label("Stay", "Остаться"), style = StudyType.Button, color = c.ink) } })
 }
 
@@ -136,7 +133,7 @@ private fun TimeUpBanner(run: PaperRun, vm: StudyViewModel, l: Language) {
         Text(l.label("Time's up. Your answers are saved.", "Время вышло. Ответы сохранены."), style = StudyType.Title, color = c.ink)
         Text(l.label("Submit now, or keep working: the extra time is recorded and your answers still count as independent evidence.",
             "Сдайте сейчас или продолжайте: дополнительное время записывается, ответы засчитываются как самостоятельные."), style = StudyType.Small, color = c.ink)
-        StudyButton(l.label("Keep working", "Продолжить"), { vm.paperOvertime(run.id) }, tone = Tone.Ink, compact = true)
+        StudyButton(l.label("Keep working", "Продолжить"), { vm.sittings.paperOvertime(run.id) }, tone = Tone.Ink, compact = true)
     }
 }
 
@@ -150,12 +147,12 @@ private fun ColumnScope.SubmitBar(run: PaperRun, part: PaperPart, vm: StudyViewM
             run.kind == PaperKind.SECTION && !run.strict -> l.label("Check answers", "Проверить ответы")
             run.kind == PaperKind.SECTION -> l.label("Submit section", "Сдать секцию")
             else -> l.label("Submit ${part.title}", "Сдать: ${part.title}")
-        }, { if (blank > 0) confirmValue = true else vm.submitPaperPart(run.id) }, Modifier.fillMaxWidth(), arrow = true)
+        }, { if (blank > 0) confirmValue = true else vm.sittings.submitPaperPart(run.id) }, Modifier.fillMaxWidth(), arrow = true)
     }
     if (confirmValue) AlertDialog(onDismissRequest = { confirmValue = false }, containerColor = c.paper,
         text = { Text(l.label("$blank question(s) are blank. A blank is recorded as not answered. You cannot return to this part after submitting.",
             "Без ответа: $blank. Пустой ответ записывается как пропуск. После сдачи вернуться к этой части нельзя."), style = StudyType.Body, color = c.ink) },
-        confirmButton = { TextButton(onClick = { confirmValue = false; vm.submitPaperPart(run.id) }) { Text(l.label("Submit", "Сдать"), style = StudyType.Button, color = c.ink) } },
+        confirmButton = { TextButton(onClick = { confirmValue = false; vm.sittings.submitPaperPart(run.id) }) { Text(l.label("Submit", "Сдать"), style = StudyType.Button, color = c.ink) } },
         dismissButton = { TextButton(onClick = { confirmValue = false }) { Text(l.label("Keep working", "Продолжить"), style = StudyType.Button, color = c.inkSoft) } })
 }
 
@@ -171,7 +168,7 @@ private fun ColumnScope.BreakView(run: PaperRun, vm: StudyViewModel, l: Language
             "Встаньте, выпейте воды и дайте отдых глазам. У следующего модуля свой таймер, он начнётся, когда вы продолжите."), style = StudyType.Body, color = c.inkSoft)
     }
     Column(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        StudyButton(l.label("Continue to ${next?.title.orEmpty()}", "Продолжить: ${next?.title.orEmpty()}"), { vm.endBreak(run.id) }, Modifier.fillMaxWidth(), arrow = true)
+        StudyButton(l.label("Continue to ${next?.title.orEmpty()}", "Продолжить: ${next?.title.orEmpty()}"), { vm.sittings.endBreak(run.id) }, Modifier.fillMaxWidth(), arrow = true)
     }
 }
 
@@ -221,7 +218,7 @@ private fun ColumnScope.SheetView(run: PaperRun, part: PaperPart, vm: StudyViewM
                 }
             }
             HighlightablePassage(passage, run.highlights["source:$source"].orEmpty(), highlightingValue, StudyType.Reading.copy(fontSize = 17.sp, lineHeight = 28.sp)) {
-                vm.paperHighlight(run.id, "source:$source", it)
+                vm.sittings.paperHighlight(run.id, "source:$source", it)
             }
         } else {
             if (timeUp) TimeUpBanner(run, vm, l)
@@ -230,17 +227,17 @@ private fun ColumnScope.SheetView(run: PaperRun, part: PaperPart, vm: StudyViewM
             playerPath?.let { path ->
                 if (audio.size > 1) Meta(l.label("Recording ${audio.indexOf(path) + 1} of ${audio.size}", "Запись ${audio.indexOf(path) + 1} из ${audio.size}"), color = c.ink)
                 key(path) {
-                    if (run.strict) SectionAudio(path, run.audio[path] ?: AudioProgress(), true, l) { position, completed -> vm.paperAudio(run.id, path, position, completed) }
+                    if (run.strict) SectionAudio(path, run.audio[path] ?: AudioProgress(), true, l) { position, completed -> vm.sittings.paperAudio(run.id, path, position, completed) }
                     else {
                         // Practice keeps one saved playback position and adds speed and loop; the transcript waits until marking.
-                        val clip = rememberClipPlayer(path, run.audio[path]?.positionMs ?: 0) { position, completed -> vm.paperAudio(run.id, path, position, completed) }
+                        val clip = rememberClipPlayer(path, run.audio[path]?.positionMs ?: 0) { position, completed -> vm.sittings.paperAudio(run.id, path, position, completed) }
                         PracticePlayer(clip, l, l.label("Pause, rewind, slow down or loop while you practise.", "Ставьте на паузу, перематывайте, замедляйте или повторяйте во время практики."))
                     }
                 }
                 if (run.phase == PaperPhase.TRANSFER) Text(l.label("All recordings have finished. Use the check time to complete and review your answers in every part.",
                     "Все записи прозвучали. Используйте время на проверку, чтобы дописать и проверить ответы во всех частях."), style = StudyType.Small, color = c.inkSoft)
             }
-            QuestionList(run, items, numbers, enabled = !timeUp, l) { key, value -> vm.paperAnswer(run.id, key, value) }
+            QuestionList(run, items, numbers, enabled = !timeUp, l) { key, value -> vm.sittings.paperAnswer(run.id, key, value) }
         }
     }
     SubmitBar(run, part, vm, l)
@@ -251,7 +248,8 @@ private fun ColumnScope.SheetView(run: PaperRun, part: PaperPart, vm: StudyViewM
 private fun QuestionList(run: PaperRun, items: List<Exercise>, numbers: Map<String, Int>, enabled: Boolean, l: Language, answer: (String, String) -> Unit) {
     val blocks = remember(items) { items.fold(mutableListOf<MutableList<Exercise>>()) { acc, item ->
         val previous = acc.lastOrNull()?.lastOrNull()
-        if (previous != null && item.group != null && previous.group?.id == item.group.id) acc.last().add(item) else acc.add(mutableListOf(item))
+        val groupId = item.group?.id
+        if (groupId != null && previous?.group?.id == groupId) acc.last().add(item) else acc.add(mutableListOf(item))
         acc
     } }
     blocks.forEach { block ->
@@ -333,11 +331,11 @@ private fun ColumnScope.ModuleView(run: PaperRun, part: PaperPart, vm: StudyView
     when (toolValue) {
         WorkTool.Calculator -> CalculatorSheet(vm, l) { toolValue = null }
         WorkTool.Reference -> ReferenceSheet(l) { toolValue = null }
-        WorkTool.Note -> NoteSheet(run.id + exercise.versionKey, run.notes[exercise.versionKey].orEmpty(), l, { vm.paperNote(run.id, exercise.versionKey, it) }) { toolValue = null }
+        WorkTool.Note -> NoteSheet(run.id + exercise.versionKey, run.notes[exercise.versionKey].orEmpty(), l, { vm.sittings.paperNote(run.id, exercise.versionKey, it) }) { toolValue = null }
         null -> Unit
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.tapSurface(RoundedCornerShape(50), c.sunken) { vm.paperReview(run.id, true) }.padding(horizontal = 14.dp, vertical = 9.dp),
+        Row(Modifier.tapSurface(RoundedCornerShape(50), c.sunken) { vm.sittings.paperReview(run.id, true) }.padding(horizontal = 14.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(l.label("Question ${index + 1} of $total", "Вопрос ${index + 1} из $total"), style = StudyType.Button.copy(fontSize = 14.sp), color = c.ink)
             Spacer(Modifier.width(6.dp))
@@ -345,7 +343,7 @@ private fun ColumnScope.ModuleView(run: PaperRun, part: PaperPart, vm: StudyView
         }
         Spacer(Modifier.weight(1f))
         Row(Modifier.tapSurface(RoundedCornerShape(50), if (flagged) c.marker else c.paper, border = BorderStroke(1.dp, if (flagged) c.marker else c.line), role = Role.Checkbox) {
-            vm.paperFlag(run.id, exercise.versionKey)
+            vm.sittings.paperFlag(run.id, exercise.versionKey)
         }.semantics { selected = flagged }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(Glyph.Bookmark, tint = if (flagged) c.onMarker else c.ink, size = 16.dp, filled = flagged)
             Spacer(Modifier.width(6.dp))
@@ -364,7 +362,7 @@ private fun ColumnScope.ModuleView(run: PaperRun, part: PaperPart, vm: StudyView
         exercise.passage?.let { passage ->
             Block(padding = 18.dp) {
                 HighlightablePassage(passage, run.highlights[exercise.versionKey].orEmpty(), highlightingValue && !timeUp, StudyType.Reading.copy(fontSize = 17.sp, lineHeight = 28.sp)) {
-                    vm.paperHighlight(run.id, exercise.versionKey, it)
+                    vm.sittings.paperHighlight(run.id, exercise.versionKey, it)
                 }
             }
         }
@@ -373,13 +371,13 @@ private fun ColumnScope.ModuleView(run: PaperRun, part: PaperPart, vm: StudyView
         Text(exercise.prompt, style = StudyType.Question.copy(fontSize = 19.sp, lineHeight = 28.sp), color = c.ink)
         key(run.id, exercise.versionKey) {
             AnswerInput(exercise, run.answers[exercise.versionKey].orEmpty(), !timeUp, index + 1, l, false,
-                run.eliminated[exercise.versionKey].orEmpty(), eliminatingValue, { vm.paperEliminate(run.id, exercise.versionKey, it) }) { vm.paperAnswer(run.id, exercise.versionKey, it) }
+                run.eliminated[exercise.versionKey].orEmpty(), eliminatingValue, { vm.sittings.paperEliminate(run.id, exercise.versionKey, it) }) { vm.sittings.paperAnswer(run.id, exercise.versionKey, it) }
         }
     }
     Row(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StudyButton(l.label("Back", "Назад"), { vm.paperGo(run.id, index - 1) }, Modifier.weight(1f), tone = Tone.Quiet, enabled = index > 0)
+        StudyButton(l.label("Back", "Назад"), { vm.sittings.paperGo(run.id, index - 1) }, Modifier.weight(1f), tone = Tone.Quiet, enabled = index > 0)
         StudyButton(if (index + 1 == total) l.label("Review", "К проверке") else l.label("Next", "Далее"),
-            { if (index + 1 == total) vm.paperReview(run.id, true) else vm.paperGo(run.id, index + 1) }, Modifier.weight(1f), arrow = true)
+            { if (index + 1 == total) vm.sittings.paperReview(run.id, true) else vm.sittings.paperGo(run.id, index + 1) }, Modifier.weight(1f), arrow = true)
     }
 }
 
@@ -403,7 +401,7 @@ private fun ColumnScope.ModuleReview(run: PaperRun, part: PaperPart, vm: StudyVi
                     val answered = run.answers[exercise.versionKey].orEmpty().isNotBlank()
                     val flagged = exercise.versionKey in run.flagged
                     Box(Modifier.size(46.dp).tapSurface(RoundedCornerShape(12.dp), if (answered) c.ink else c.paper,
-                        border = BorderStroke(if (flagged) 2.dp else 1.dp, if (flagged) c.warn else c.line)) { vm.paperGo(run.id, index) }
+                        border = BorderStroke(if (flagged) 2.dp else 1.dp, if (flagged) c.warn else c.line)) { vm.sittings.paperGo(run.id, index) }
                         .semantics { contentDescription = "${index + 1}" + (if (answered) "" else l.label(", unanswered", ", без ответа")) + (if (flagged) l.label(", marked", ", отмечен") else "") },
                         contentAlignment = Alignment.Center) {
                         Text("${index + 1}", style = StudyType.Mono, color = if (answered) c.paper else c.ink)
@@ -415,7 +413,7 @@ private fun ColumnScope.ModuleReview(run: PaperRun, part: PaperPart, vm: StudyVi
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Meta(l.label("■ answered", "■ отвечено")); Meta(l.label("□ unanswered", "□ без ответа")); Meta(l.label("● marked", "● отмечено"), color = c.warn)
         }
-        StudyButton(l.label("Back to question ${run.itemIndex + 1}", "Вернуться к вопросу ${run.itemIndex + 1}"), { vm.paperReview(run.id, false) }, Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true)
+        StudyButton(l.label("Back to question ${run.itemIndex + 1}", "Вернуться к вопросу ${run.itemIndex + 1}"), { vm.sittings.paperReview(run.id, false) }, Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true)
     }
     SubmitBar(run, part, vm, l, l.label("Submit module", "Сдать модуль"))
 }
@@ -531,77 +529,36 @@ private fun PartResult(s: StudyUiState, run: PaperRun, part: PaperPart, items: L
 @Composable
 fun SectionAudio(assetPath: String, progress: AudioProgress, strict: Boolean, l: Language, report: (Long, Boolean) -> Unit) {
     val c = Study.colors
-    val context = LocalContext.current
-    val owner = LocalLifecycleOwner.current
-    var playerValue by remember(assetPath) { mutableStateOf<MediaPlayer?>(null) }
-    var playingValue by remember(assetPath) { mutableStateOf(false) }
-    var positionValue by remember(assetPath) { mutableLongStateOf(progress.positionMs) }
-    var durationValue by remember(assetPath) { mutableLongStateOf(0L) }
-    var errorValue by remember(assetPath) { mutableStateOf("") }
+    val player = rememberAssetPlayer(assetPath, progress.positionMs, pollMillis = 1000L, report = report)
     val finished = progress.completed
-    DisposableEffect(assetPath, owner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) playerValue?.let { player ->
-                if (playingValue) { player.pause(); playingValue = false; report(player.currentPosition.toLong(), false) }
-            }
-        }
-        owner.lifecycle.addObserver(observer)
-        onDispose {
-            owner.lifecycle.removeObserver(observer)
-            playerValue?.let { if (playingValue) report(it.currentPosition.toLong(), false); it.release() }
-            playerValue = null
-        }
-    }
-    if (playingValue) LaunchedEffect(playerValue) {
-        while (true) {
-            delay(1000)
-            val player = playerValue ?: break
-            positionValue = player.currentPosition.toLong()
-            report(positionValue, false)
-        }
-    }
-    fun ensure(): MediaPlayer? = playerValue ?: try {
-        MediaPlayer().also { player ->
-            context.assets.openFd(assetPath).use { player.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
-            player.setOnCompletionListener { playingValue = false; positionValue = durationValue; report(durationValue, true) }
-            player.setOnErrorListener { _, _, _ -> errorValue = l.label("Audio could not play. Try again.", "Не удалось воспроизвести аудио."); playingValue = false; true }
-            player.prepare()
-            durationValue = player.duration.toLong()
-            player.seekTo(progress.positionMs.coerceIn(0, durationValue).toInt())
-            playerValue = player
-        }
-    } catch (error: Exception) { errorValue = error.message ?: "Audio unavailable"; null }
-    val play = { ensure()?.let { if (!strict && finished && positionValue >= durationValue) it.seekTo(0); it.start(); playingValue = true } }
-    val pause = { playerValue?.let { it.pause(); playingValue = false; positionValue = it.currentPosition.toLong(); report(positionValue, false) } }
+    val play = { if (!strict || !finished) player.start(allowReplay = !strict) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.raised).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             when {
                 strict && finished -> GlyphIcon(Glyph.Check, tint = c.good, size = 28.dp)
-                strict && playingValue -> GlyphIcon(Glyph.Headphones, tint = c.ink, size = 28.dp)
-                else -> GlyphButton(if (playingValue) Glyph.Pause else Glyph.Play, if (playingValue) l.label("Pause audio", "Пауза") else l.label("Play audio", "Слушать"),
-                    { if (playingValue) pause() else play() }, tint = c.paper, background = c.ink, size = 52.dp)
+                strict && player.playing -> GlyphIcon(Glyph.Headphones, tint = c.ink, size = 28.dp)
+                else -> GlyphButton(if (player.playing) Glyph.Pause else Glyph.Play, if (player.playing) l.label("Pause audio", "Пауза") else l.label("Play audio", "Слушать"),
+                    { if (!strict && player.playing) player.pause() else play() }, tint = c.paper, background = c.ink, size = 52.dp)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Meta(l.label("Listening · synthetic audio · expert review pending", "Listening · синтетическая запись · экспертная проверка ожидается"))
                 Text(when {
                     strict && finished -> l.label("Recording finished. It plays once.", "Запись закончилась. Она звучит один раз.")
-                    strict && playingValue -> l.label("Playing once. Answer as you listen.", "Звучит один раз. Отвечайте по ходу.")
+                    strict && player.playing -> l.label("Playing once. Answer as you listen.", "Звучит один раз. Отвечайте по ходу.")
                     strict && progress.started -> l.label("Paused when you left. Resume from the same point.", "Пауза при выходе. Продолжите с того же места.")
                     strict -> l.label("Plays once, without pausing or rewinding.", "Звучит один раз, без паузы и перемотки.")
                     else -> l.label("Pause, rewind and replay as needed.", "Можно ставить на паузу, перематывать и слушать снова.")
                 }, style = StudyType.Small, color = c.inkSoft)
-                if (errorValue.isNotEmpty()) Text(errorValue, style = StudyType.Small, color = c.bad)
+                if (player.error.isNotEmpty()) Text(l.label("Audio could not play. Try again.", "Не удалось воспроизвести аудио."), style = StudyType.Small, color = c.bad)
             }
-            if (!strict) GlyphButton(Glyph.ArrowLeft, l.label("Back 10 seconds", "Назад на 10 секунд"), {
-                ensure()?.let { player -> player.seekTo((player.currentPosition - 10_000).coerceAtLeast(0)); positionValue = player.currentPosition.toLong(); report(positionValue, false) }
-            })
+            if (!strict) GlyphButton(Glyph.ArrowLeft, l.label("Back 10 seconds", "Назад на 10 секунд"), { player.rewind() })
         }
-        if (strict && !finished && !playingValue) StudyButton(if (progress.started) l.label("Resume recording", "Продолжить запись") else l.label("Start recording", "Начать запись"),
-            { play() }, Modifier.fillMaxWidth(), compact = true, glyph = Glyph.Play)
-        if (durationValue > 0) {
-            Bar((positionValue.toFloat() / durationValue).coerceIn(0f, 1f), height = 4.dp)
-            Text("${clock((positionValue / 1000).toInt())} / ${clock((durationValue / 1000).toInt())}", style = StudyType.Mono.copy(fontSize = 12.sp), color = c.inkSoft)
+        if (strict && !finished && !player.playing) StudyButton(if (progress.started) l.label("Resume recording", "Продолжить запись") else l.label("Start recording", "Начать запись"),
+            play, Modifier.fillMaxWidth(), compact = true, glyph = Glyph.Play)
+        if (player.durationMs > 0) {
+            Bar((player.positionMs.toFloat() / player.durationMs).coerceIn(0f, 1f), height = 4.dp)
+            Text("${clock((player.positionMs / 1000).toInt())} / ${clock((player.durationMs / 1000).toInt())}", style = StudyType.Mono.copy(fontSize = 12.sp), color = c.inkSoft)
         }
     }
 }

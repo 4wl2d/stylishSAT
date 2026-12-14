@@ -111,7 +111,7 @@ private val keypad = listOf(
 @Composable
 fun CalculatorSheet(vm: StudyViewModel, l: Language, dismiss: () -> Unit) {
     val c = Study.colors
-    val calc by vm.calculator.collectAsStateWithLifecycle()
+    val calc by vm.calculator.state.collectAsStateWithLifecycle()
     val preview = remember(calc.expression, calc.angle, calc.ans) {
         if (calc.expression.isBlank()) null else Calculator.evaluate(calc.expression, calc.angle, calc.ans)
     }
@@ -158,7 +158,7 @@ fun CalculatorSheet(vm: StudyViewModel, l: Language, dismiss: () -> Unit) {
                     }
                     val tone = when (key) { "=" -> c.ink; "AC", "⌫", "2nd", "DEG" -> c.sunken; else -> c.raised }
                     Box(Modifier.weight(1f).height(48.dp).tapSurface(RoundedCornerShape(12.dp), if (key == "2nd" && calc.second) c.marker else tone,
-                        border = BorderStroke(1.dp, c.line)) { vm.calculatorKey(input) }
+                        border = BorderStroke(1.dp, c.line)) { vm.calculator.key(input) }
                         .semantics { contentDescription = keyDescription(label, l) }, contentAlignment = Alignment.Center) {
                         Text(label, style = StudyType.Mono.copy(fontSize = 16.sp), color = if (key == "=") c.paper else c.ink)
                     }
@@ -168,7 +168,7 @@ fun CalculatorSheet(vm: StudyViewModel, l: Language, dismiss: () -> Unit) {
         if (calc.history.isNotEmpty()) {
             Meta(l.label("Recent · tap to reuse the result", "Недавние · нажмите, чтобы вставить результат"))
             calc.history.forEach { line ->
-                Text(line, Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(10.dp), c.paper) { vm.calculatorInsert(line.substringAfterLast("= ")) }
+                Text(line, Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(10.dp), c.paper) { vm.calculator.insert(line.substringAfterLast("= ")) }
                     .padding(vertical = 6.dp), style = StudyType.Mono.copy(fontSize = 13.sp), color = c.inkSoft, maxLines = 1)
             }
         }

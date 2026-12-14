@@ -53,7 +53,7 @@ fun ExamScreen(s: StudyUiState, vm: StudyViewModel, openPaper: (String) -> Unit)
                 Text(option.title, style = StudyType.Title.copy(fontSize = 18.sp), color = c.ink)
                 Text(option.detail, style = StudyType.Small, color = c.ink)
                 Meta(option.availability, color = if (option.ready) c.inkSoft else c.warn)
-                StudyButton(l.label("Start", "Начать"), { vm.startExam(option.kind, option.sections)?.let(openPaper) }, Modifier.fillMaxWidth(),
+                StudyButton(l.label("Start", "Начать"), { vm.sittings.startExam(option.kind, option.sections)?.let(openPaper) }, Modifier.fillMaxWidth(),
                     tone = Tone.Ink, compact = true, enabled = active == null && option.ready)
             }
         }

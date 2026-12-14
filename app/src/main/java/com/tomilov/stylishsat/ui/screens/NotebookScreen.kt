@@ -76,7 +76,7 @@ fun NotebookScreen(s: StudyUiState, vm: StudyViewModel, openAttempt: (String) ->
             items(shown, key = { it.id }) { attempt ->
                 val entry = s.notebook[attempt.id]
                 val skill = s.pack?.skills?.firstOrNull { it.id == attempt.skillId }?.title?.text(l) ?: attempt.skillId
-                val prompt = s.pack?.exercises?.firstOrNull { it.id == attempt.exerciseId }?.prompt
+                val prompt = s.pack?.exercises?.firstOrNull { it.id == attempt.exerciseId && it.version == attempt.exerciseVersion && it.exam == attempt.exam }?.prompt
                 Column(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(18.dp), c.raised) { openAttempt(attempt.id) }.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Meta(listOfNotNull(skill, shortDate(StudyRhythm.day(attempt, java.time.ZoneId.systemDefault()), l),
@@ -159,7 +159,7 @@ fun AttemptReviewScreen(s: StudyUiState, vm: StudyViewModel, attemptId: String, 
             }
             if (exercise.type == ExerciseType.WRITING && attempt.answer.isNotBlank())
                 StudyButton(l.label("Check and revise", "Проверить и доработать"), { openRevision(attempt.id) }, Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true, arrow = true)
-            if (marked) StudyButton(l.label("Marked for review · unmark", "Отмечено для повторения · снять отметку"), { vm.toggleMark(attempt.workId) },
+            if (marked) StudyButton(l.label("Marked for review · unmark", "Отмечено для повторения · снять отметку"), { attempt.workId?.let(vm::toggleMark) },
                 Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true, glyph = Glyph.Bookmark)
             if (mistake) NotebookTools(s, vm, attempt, exercise, entry)
         }
@@ -196,26 +196,30 @@ private fun NotebookTools(s: StudyUiState, vm: StudyViewModel, attempt: Attempt,
         MistakeCause.entries.forEach { cause ->
             val on = entry?.cause == cause
             Text(causeLabel(cause, l), Modifier.tapSurface(RoundedCornerShape(50), if (on) c.ink else c.raised, border = BorderStroke(1.dp, if (on) c.ink else c.line), role = Role.RadioButton) {
-                vm.notebookCause(attempt.id, if (on) null else cause)
+                vm.review.notebookCause(attempt.id, if (on) null else cause)
             }.semantics { selected = on }.padding(horizontal = 14.dp, vertical = 9.dp), style = StudyType.Button.copy(fontSize = 14.sp), color = if (on) c.paper else c.ink)
         }
     }
     key(attempt.id) {
         val note = rememberTextFieldState(entry?.note.orEmpty())
-        LaunchedEffect(note) { snapshotFlow { note.text.toString() }.collect { vm.notebookNote(attempt.id, it) } }
+        LaunchedEffect(note) { snapshotFlow { note.text.toString() }.collect { vm.review.notebookNote(attempt.id, it) } }
         OutlinedTextField(state = note, modifier = Modifier.fillMaxWidth(), label = { Text(l.label("In your words: what went wrong, and what will you check next time?", "Своими словами: в чём ошибка и что проверить в следующий раз?")) },
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 8), shape = RoundedCornerShape(16.dp), colors = studyFieldColors())
     }
-    val queued = entry?.queuedExerciseId?.let { id -> s.pack?.exercises?.firstOrNull { it.id == id } }
+    val queued = entry?.queuedExerciseId?.let { id ->
+        val version = entry.queuedExerciseVersion
+        if (version != null) rememberExercise(s, vm, entry.exam, id, version)
+        else s.pack?.exercises?.firstOrNull { it.id == id && it.exam == entry.exam }
+    }
     if (queued != null) MarginNote {
         Meta(if (entry.queuedFromFamily) l.label("Queued · same family", "В очереди · та же семья") else l.label("Queued · similar question in this skill", "В очереди · похожее задание навыка"))
         Text(queued.prompt, style = StudyType.Small, color = c.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        val answered = s.attempts.any { it.exerciseId == queued.id && it.timestampEpochMillis >= (entry.queuedAt ?: 0) }
+        val answered = s.examAttempts.any { it.exerciseId == queued.id && it.exerciseVersion == queued.version && it.timestampEpochMillis >= (entry.queuedAt ?: 0) }
         if (answered) Meta(l.label("Answered", "Решено"), color = c.good)
-    } else StudyButton(l.label("Queue a fresh question from this family", "Поставить в очередь новое задание этой семьи"), { vm.queueFollowUp(attempt.id, exercise) },
+    } else StudyButton(l.label("Queue a fresh question from this family", "Поставить в очередь новое задание этой семьи"), { vm.review.queueFollowUp(attempt.id, exercise) },
         Modifier.fillMaxWidth(), tone = Tone.Ink, compact = true, glyph = Glyph.Plus)
     StudyButton(if (entry?.resolved == true) l.label("Resolved · reopen", "Разобрано · вернуть") else l.label("Mark as resolved", "Отметить как разобранное"),
-        { vm.resolveMistake(attempt.id, entry?.resolved != true) }, Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true, glyph = if (entry?.resolved == true) Glyph.Check else null)
+        { vm.review.resolveMistake(attempt.id, entry?.resolved != true) }, Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true, glyph = if (entry?.resolved == true) Glyph.Check else null)
     Text(l.label("Notes and follow-ups never change the saved result, the key or your skill level.", "Заметки и повторения не меняют сохранённый результат, ключ или уровень навыка."),
         style = StudyType.Small, color = c.inkSoft)
 }

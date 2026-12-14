@@ -1,10 +1,12 @@
 # Install StylishSAT
 
+The published 0.5.0 APK offers SAT and IELTS Academic. Free Roam is available in the 0.6.0 source build. See [development](DEVELOPMENT.md) for local builds.
+
 1. Open [the latest release](https://github.com/4wl2d/stylishSAT/releases/latest).
 2. Download `stylishsat-VERSION.apk` to an Android 10+ ARM64 or x86_64 device.
 3. Open the APK and allow installation from your browser/file manager when Android asks.
-4. Choose SAT or IELTS Academic; set language, target, exam date and daily time in Settings.
-5. Start the diagnostic or browse lessons. Bundled practice, explanations and audio work without AI models.
+4. Choose your language, learning mode and daily minutes. You can change them later. An exam date is optional.
+5. In 0.6.0, choose Free Roam to start a scene. For exam practice, start the diagnostic or browse lessons. Bundled practice, explanations and audio work without AI models.
 
 The universal APK contains both architectures. The source ZIP is for developers and cannot be installed as an Android app.
 
@@ -20,7 +22,7 @@ Install a newer official release over the previous official release to retain da
 
 Older local debug/draft APKs use another key and cannot be updated in place with this release. Do not uninstall a draft containing data you need: uninstalling deletes progress, drafts, recordings and models, and 0.4.0 and earlier have no backup/export feature. Keep it and install the public release on another device or Android user profile.
 
-Version 0.5.0 adds Settings → Your data: export an encrypted file with a passphrase, then restore it after reinstalling or on another device. Models are not included and download again. See [privacy](PRIVACY.md).
+From 0.5.0, use Settings → Your data to export an encrypted file. Keep the passphrase separately. Restore on a compatible app version at least as new as the one that made the backup. Models and interface settings are excluded. Free Roam records need 0.6.0 or later. If a backup uses a newer imported exam package, install the matching content from Settings in either exam mode before restoring. Keep the original package file with the backup. See [privacy](PRIVACY.md).
 
 ## Verify a download
 

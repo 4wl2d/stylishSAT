@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/media/hero.svg" alt="StylishSAT — A little practice. A clearer path." width="960"></p>
+<h1 align="center">StylishSAT</h1>
 
 <p align="center">
   <a href="https://github.com/4wl2d/stylishSAT/releases/latest"><img src="https://img.shields.io/github/v/release/4wl2d/stylishSAT?color=285B48&label=download" alt="Latest release"></a>
@@ -7,81 +7,67 @@
   <img src="https://img.shields.io/badge/Android-10%2B-38755B" alt="Android 10 or newer">
 </p>
 
-<p align="center"><b>Offline SAT & IELTS Academic practice for Android.</b><br>Learn, practise and pick up exactly where you left off.</p>
+<p align="center"><b>Learn everyday English, prepare for the SAT or work on IELTS Academic.</b><br>Three independent paths in one offline Android app.</p>
 
-<p align="center"><a href="https://github.com/4wl2d/stylishSAT/releases/latest">Download APK</a> · <a href="docs/INSTALL.md">Installation</a> · <a href="docs/README.ru.md">Русский</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="https://github.com/4wl2d/stylishSAT/releases/latest">Published APK</a> · <a href="docs/INSTALL.md">Installation</a> · <a href="docs/README.ru.md">Русский</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-**Version: 0.5.0.** This README describes the study tools and motion in this release. Signed APKs and exact validation records are available in [Releases](https://github.com/4wl2d/stylishSAT/releases).
-
-## Your next study session, ready offline
-
-StylishSAT brings short bilingual lessons, English exam-style exercises and your learning history into one local app. Today offers one next step: continue a session, take a diagnostic, build or follow a daily route, or work through an intensive. Core practice works immediately without an account or an AI model.
-
-| Learn | Practise | Continue |
-| --- | --- | --- |
-| 48 Russian/English mini-lessons | 884 SAT and IELTS exercises | Saved answers, drafts and progress |
-| Worked examples and staged hints | SAT Reading & Writing / Math; all four IELTS skills; full IELTS sections | Adaptive review and routes to your exam date |
-| 30 bundled multi-voice recordings/samples | Exact closed-answer checking | Separate SAT and IELTS histories |
-
-Menus, lessons and explanations support English and Russian. Exam prompts and answers stay in English. Writing includes charts and prepared feedback; Speaking supports recording, playback and editable transcripts.
-
-## The study flow
-
-- **First-run setup:** choose English or Russian, SAT or IELTS Academic, and 15, 30, 45 or 60 minutes a day. Start the diagnostic or choose to look around first. Learners with saved study history skip this setup.
-- **Today:** a single next action, a weekly activity strip, a streak and saved answer time against your daily goal. Open adaptive practice, a timed check or a 2/4/6-hour intensive; return to unfinished drafts or choose a day in the route. With an exam date, the route runs to that date: a short sprint on your weakest areas when the exam is close, or rules first, mixed practice, harder exam practice and regular full sittings when it is months away. A goal and known result change how long the rules block is. Without a date, the course is 28 days.
-- **Study sessions:** step-by-step progress, an exercise clock, answer choices marked after checking, and actions above the keyboard. Close a session to return to Today, or use **More → Save and end for today**. After completing a practice session, the summary offers another round.
-- **Working tools:** a scientific calculator and the reference sheet on SAT Math, answer elimination, passage highlighting, scratch notes and mark for review in drills and exam modules.
-- **Exam:** uncalibrated papers under exam timing, apart from Today — Digital SAT modules with adaptive second modules, flags and a review page; IELTS Reading (60 minutes), Listening (played once, then transfer time) and Writing (20 + 40 minutes). Results are raw counts and time, never a scaled score or band.
-- **Library:** search skills and lesson text, open a skill page, read its lessons and launch focused practice. IELTS Reading and Listening pages list full sections: every question for one passage or recording on one page, as practice or under exam conditions (a clock for Reading; one play for Listening).
-- **Progress:** independent answer accuracy, a 17-week activity map, skill progress and saved answer history for the selected exam. Activity and minutes come from saved answers.
-- **Mistake notebook:** wrong and skipped answers reopen the exact question version with the key and explanation; write why it went wrong and queue a fresh question from the same family.
-- **Writing revisions:** check a submitted essay against its own task checklist, mark each point yourself, write new versions and compare them word by word. No band is assigned.
-- **Settings:** daily-minute presets, the exam date, goal and known result that shape the route, a calmer-motion switch, optional model downloads, content imports, saved recordings, and an encrypted export and restore of your data. **About** contains privacy, content-status, grading and license information.
-
-The interface uses a paper-and-ink palette, a highlighter accent and a dark theme that follows the Android system setting. Motion is quick and purposeful: sessions rise over Today, pages follow the predictive back gesture, the answer key is marked with a drawn highlighter stroke and finished sessions count up their score. **Calmer motion**, or Android's *Remove animations*, replaces slides with fades and turns off confetti, shakes and staggered entrances.
-
-<details>
-<summary>Archived screenshots — 0.3.0 interface</summary>
-
-These screenshots show the earlier interface, captured from the signed 0.3.0 release variant on an Android 15 ARM64 emulator. They predate the 0.4.0 redesign described above.
+**0.6.0 is a local source build.** The [published 0.5.0 release](https://github.com/4wl2d/stylishSAT/releases/tag/v0.5.0) predates Free Roam. Build this checkout to try the features below. No account, connection or model is required for lessons, feedback and audio.
 
 <p align="center">
-  <img src="docs/media/today.png" width="240" alt="Archived StylishSAT 0.3.0 Today screen">
-  <img src="docs/media/library.png" width="240" alt="Archived StylishSAT 0.3.0 lesson library">
-  <img src="docs/media/practice.png" width="240" alt="Archived StylishSAT 0.3.0 practice screen">
+  <img src="docs/media/roam-home.png" width="240" alt="Free Roam home with the first harbour scene">
+  <img src="docs/media/roam-explore.png" width="240" alt="Explore the six Port Linden districts">
+  <img src="docs/media/roam-radio.png" width="240" alt="Choose a story in the local radio district">
 </p>
 
-</details>
+<p align="center"><sub>0.6.0 local release variant on an Android 16 ARM64 emulator</sub></p>
 
-## Install and start
+## Take a walk through Port Linden
 
-Download the published APK from [Releases](https://github.com/4wl2d/stylishSAT/releases/latest) on an Android 10+ ARM64 or x86_64 device. See [installation and updates](docs/INSTALL.md), especially if you already use a local debug build. The first-run setup leads into the diagnostic or Today. Official 0.3.1 installations can update with their saved learning data intact.
+Start **Free Roam**, pick a daily goal as small as five minutes and meet Mia and her dog on the pier. Learn to introduce yourself. Then read a message, pick a natural reply or write a caption of your own. Later you might need to find the last ferry, negotiate a deadline at the print studio or challenge a claim about the town square.
 
-Lessons, exercises, prepared explanations and bundled audio work without model downloads. Optional on-device Gemma 4 E2B IT and Whisper base.en models add text feedback and speech transcription on eligible ARM64 devices in the 8 GB RAM class. They download separately (~2.74 GB combined). You can also preview, copy or share a prompt to ChatGPT manually and save returned feedback. AI and external feedback never change answer keys, grades or mastery.
+- **Today** suggests a short scene, a different example of something you missed, or a chance to recall it later.
+- **Explore** opens all six neighbourhoods from the start. Practise words in context, grammar, reading, listening, writing or speaking.
+- **Phrases** collects a pattern after two different unaided successes in a scene. Try saying it before revealing the example.
+- **Progress** distinguishes first successes, recoveries, later recall and original responses. Hints and repeated material are useful practice but don't unlock independent milestones.
 
-## Content, grading and privacy
+The first book contains 36 bilingual scenes, 360 activities and 36 synthetic voice notes. Use the recording controls, type a transcript or ask for the listening text as a hint. Free Roam has no diagnostic, exam date or countdown.
 
-The learning bank contains AI-authored, machine-validated draft content. Independent editorial review, expert AI-quality acceptance and student testing remain pending. Closed answers are checked deterministically; accuracy and skill progress are training indicators. StylishSAT does not provide calibrated SAT scores, IELTS bands or pronunciation assessment. Read [content scope](docs/CONTENT.md). The [release validation record](docs/RELEASE_VALIDATION.md) documents 0.3.1 and earlier evidence.
+## Work towards an exam
 
-No ads, analytics, automatic uploads or cloud sync. Learning data stays in private app storage and is excluded from Android backup; uninstalling removes it. The 0.5.0 source adds a passphrase-encrypted export file you keep yourself (no account, no cloud); the published 0.3.1 APK and 0.4.0 builds have no export. [Privacy](docs/PRIVACY.md).
+The original bank contains 884 exercises, 48 bilingual lessons and 30 recordings or spoken samples. Each published lesson now includes a separate ungraded check with feedback for every choice. Menus and explanations support English and Russian. Tasks stay in English.
 
-## Build and contribute
+| SAT | IELTS Academic |
+| --- | --- |
+| Try a three-question warm-up or focus on Reading and Writing or Math. | Start with Reading and Listening, or choose a specific Writing task or Speaking set. |
+| Take the diagnostic in one sitting or four questions at a time. | Complete the diagnostic one skill at a time or cover all four together. |
+| Work with a calculator, reference sheet, notes, highlighting, elimination and flags. | Listen at different speeds, replay evidence, plan an answer and compare writing revisions. |
+| Practise timed modules with an adaptive second module. | Practise full reading and listening sections, or sit timed Reading, Listening and Writing papers. |
+
+Daily routes use your exam date, goal and known result. Without a date the course lasts 28 days. A 2, 4 or 6 hour intensive focuses on your current priorities. A completed diagnostic frees up time for the remaining blocks.
+
+## Keep your place
+
+Switch paths at the top of the screen. Each keeps its own profile, sessions, drafts, attempts and reviews. The mistake notebook reopens the exact version you saw. You can mark a cause, write a note and queue a follow-up. During practice a wrong answer can lead straight to a new example. **Calmer motion** and the Android animation setting reduce movement.
+
+Closed answers are checked deterministically. Writing and speaking stay ungraded. Optional Gemma 4 E2B IT and Whisper base.en models add local feedback and transcription on eligible ARM64 devices in the 8 GB RAM class. Downloads total about 2.74 GB. You can also preview a prompt and choose whether to share it yourself. AI never changes grades, keys or skill levels.
+
+No ads, analytics or automatic cloud sync. **Settings → Your data** exports an encrypted backup. Keep your passphrase and file safe before changing devices. Uninstalling removes private app data. Read [privacy](docs/PRIVACY.md) and [installation](docs/INSTALL.md).
+
+The [learning material](docs/CONTENT.md) is AI-authored draft content. Machine validation does not establish educational effectiveness. Independent editing, expert AI review, human listening and student trials are pending. There are no calibrated exam scores, IELTS bands or pronunciation grades.
+
+## Build and verify
+
+Use JDK 25, the checked-in wrapper and the [pinned Android SDK components](docs/DEVELOPMENT.md). From the checkout you want to test, run
 
 ```sh
-git clone git@github.com:4wl2d/stylishSAT.git
-cd stylishSAT
-git switch main
 mkdir -p build
 python3 tools/release/check_repository.py
 python3 tools/content/validate_bank.py --report build/content-validation.json
 ./gradlew :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 ```
 
-For the exact 0.5.0 source, check out tag `v0.5.0`; `main` may include later changes.
-
-Use JDK 25 and the checked-in Gradle wrapper. The pinned Android components are SDK platform 37.0, Build Tools 37.0.0, NDK 28.2.13676358 and CMake 3.22.1. Set `ANDROID_HOME` or `sdk.dir` in an ignored `local.properties`; first builds need internet. No model is needed for these checks.
-
-Release output is unsigned at `app/build/outputs/apk/release/app-release-unsigned.apk` until the maintainer signs it. For local installation, build `./gradlew :app:assembleDebug`; debug APKs use a different certificate from official releases. The [development guide](docs/DEVELOPMENT.md) covers test-device setup. See [contributing](CONTRIBUTING.md), [versioning](docs/VERSIONING.md), [release procedure](docs/RELEASING.md) and [agent instructions](AGENTS.md).
+The release output is unsigned until signed separately. Debug builds cannot update an official installation. See the [development guide](docs/DEVELOPMENT.md), [validation record](docs/RELEASE_VALIDATION.md), [version policy](docs/VERSIONING.md), [release procedure](docs/RELEASING.md), [contributing guide](CONTRIBUTING.md) and [agent instructions](AGENTS.md).
 
 ## License
 

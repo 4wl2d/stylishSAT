@@ -2,6 +2,7 @@ package com.tomilov.stylishsat.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
@@ -20,9 +21,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import com.tomilov.stylishsat.BackupStatus
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
@@ -53,10 +53,17 @@ fun SettingsScreen(s: StudyUiState, vm: StudyViewModel, back: () -> Unit) {
         }
         Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()
             .padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(34.dp)) {
-            ProfileSection(s, vm, Modifier.rise(0))
+            if (s.exam.isExam) ProfileSection(s, vm, Modifier.rise(0))
+            else Section(l.label("Free Roam · minutes a day", "Free Roam · минут в день"), Modifier.rise(0)) {
+                Segmented(listOf(5, 10, 15, 20).map { it to "$it" }, s.profile.dailyMinutes, { value ->
+                    vm.saveProfile(s.profile.copy(dailyMinutes = value))
+                }, Modifier.fillMaxWidth(), fill = true)
+                Hint(l.label("Your daily goal includes time spent on saved answers.",
+                    "К цели засчитывается время работы над сохранёнными ответами."))
+            }
             Section(l.label("Language", "Язык"), Modifier.rise(1)) {
                 Segmented(Language.entries.map { it to if (it == Language.RU) "Русский" else "English" }, l, vm::selectLanguage, Modifier.fillMaxWidth(), fill = true)
-                Hint(l.label("Menus and explanations follow this choice. Exam tasks stay in English.", "Интерфейс и объяснения меняют язык. Экзаменационные задания остаются на английском."))
+                Hint(l.label("Menus and explanations follow this choice. Tasks stay in English.", "Язык меняется для меню и объяснений. Задания остаются на английском."))
             }
             MotionSection(s, vm, Modifier.rise(2))
             ModelsSection(s, vm, Modifier.rise(3))
@@ -248,9 +255,11 @@ private fun ContentSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifi
                 Text("${pack.title.text(l)} · v${pack.version}", style = StudyType.Strong, color = c.ink)
                 Hint(l.label("${pack.exercises.size} tasks · ${pack.lessons.size} lessons", "${pack.exercises.size} заданий · ${pack.lessons.size} уроков"))
             }
-            StudyButton(l.label("Import", "Импорт"), { importLauncher.launch(arrayOf("application/json", "text/plain")) }, tone = Tone.Quiet, compact = true)
+            if (s.exam.isExam) StudyButton(l.label("Import", "Импорт"), { importLauncher.launch(arrayOf("application/json", "text/plain")) }, tone = Tone.Quiet, compact = true)
         }
-        Hint(l.label("Imports are validated. Your answers and the exact task versions you answered are kept.", "Импорт проверяется. Ваши ответы и точные версии заданий сохраняются."))
+        if (!s.exam.isExam) Hint(l.label("Includes offline voice notes, examples and self-checks.",
+            "Включает офлайн-аудио, примеры и вопросы для самопроверки."))
+        else Hint(l.label("Imports are validated. Your answers and the exact task versions you answered are kept.", "Импорт проверяется. Ваши ответы и точные версии заданий сохраняются."))
     }
 }
 
@@ -262,7 +271,7 @@ private fun RecordingsSection(s: StudyUiState, vm: StudyViewModel) {
     LaunchedEffect(s.attempts.size, s.session?.recordingPath) {
         recordingsValue = withContext(Dispatchers.IO) { vm.runtime.recorder.recordings() }
     }
-    DisposableEffect(Unit) { onDispose { vm.runtime.playback.stop() } }
+    StopPlaybackOnLeave(vm.runtime.playback)
     if (recordingsValue.isEmpty()) return
     Section(l.label("Recordings", "Записи")) {
         Column {
@@ -290,33 +299,37 @@ private const val MIN_PASSPHRASE = 10
 private fun DataSection(s: StudyUiState, vm: StudyViewModel) {
     val l = s.language
     val c = Study.colors
-    val status by vm.backup.collectAsStateWithLifecycle()
+    val status by vm.backups.backup.collectAsStateWithLifecycle()
     // The passphrase is kept only in memory for the file picker round trip and is never saved.
-    var passphrase by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf("") }
+    val passphrase = remember { TextFieldState() }
+    val confirm = remember { TextFieldState() }
+    fun passphraseCopy() = CharArray(passphrase.text.length) { passphrase.text[it] }
     var dialog by remember { mutableStateOf<Boolean?>(null) }
     var restoreUri by remember { mutableStateOf<Uri?>(null) }
     var lostPassphrase by remember { mutableStateOf(false) }
-    fun clear() { passphrase = ""; confirm = ""; dialog = null }
+    fun clear() { passphrase.clearText(); confirm.clearText(); dialog = null }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-        if (uri != null && passphrase.length >= MIN_PASSPHRASE) vm.exportBackup(uri, passphrase.toCharArray()) else if (uri != null) lostPassphrase = true
+        if (uri != null && passphrase.text.length >= MIN_PASSPHRASE) vm.backups.exportBackup(uri, passphraseCopy()) else if (uri != null) lostPassphrase = true
         clear()
     }
     val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) { restoreUri = uri; vm.clearBackupStatus(); dialog = false }
+        if (uri != null) { restoreUri = uri; vm.backups.clearBackupStatus(); dialog = false }
     }
     val working = status is BackupStatus.Working
     Section(l.label("Your data", "Ваши данные")) {
         Text(l.label("Everything stays on this device, and uninstalling the app deletes it. Export an encrypted file to keep your own copy: no account and no cloud.",
             "Всё хранится только на устройстве, и удаление приложения стирает данные. Экспортируйте зашифрованный файл, чтобы сохранить свою копию: без аккаунта и облака."),
             style = StudyType.Small, color = c.ink)
-        Hint(l.label("Includes answers, drafts, revisions, plans, the mistake notebook, exam sittings and recordings. Downloaded models and app settings are not included.",
-            "Включает ответы, черновики, версии, планы, тетрадь ошибок, пробные экзамены и записи. Скачанные модели и настройки приложения не включаются."))
+        Hint(l.label("Includes answers, drafts, revisions, plans, notes, sittings and recordings across all three modes. Downloaded models and app settings are not included.",
+            "Включает ответы, черновики, версии, планы, заметки, пробные экзамены и записи всех трёх режимов. Скачанные модели и настройки приложения не включаются."))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StudyButton(l.label("Export encrypted file", "Экспорт в зашифрованный файл"), { vm.clearBackupStatus(); dialog = true }, Modifier.weight(1f), tone = Tone.Quiet, compact = true, enabled = !working)
+            StudyButton(l.label("Export encrypted file", "Экспорт в зашифрованный файл"), { vm.backups.clearBackupStatus(); dialog = true }, Modifier.weight(1f), tone = Tone.Quiet, compact = true, enabled = !working)
             StudyButton(l.label("Restore", "Восстановить"), { restoreLauncher.launch(arrayOf("*/*")) }, tone = Tone.Quiet, compact = true, enabled = !working)
         }
         val message = when (val current = status) {
+            is BackupStatus.NeedsPackage -> l.label(
+                "This backup uses exam package v${current.version}. Import the matching package in SAT or IELTS settings, then restore again. Nothing has changed.",
+                "Для этой копии нужен пакет заданий v${current.version}. Импортируйте его в настройках SAT или IELTS и повторите восстановление. Данные не изменились.")
             BackupStatus.Idle -> if (lostPassphrase) l.label("The passphrase was cleared while choosing the file. Start the export again.", "Пароль сброшен при выборе файла. Начните экспорт снова.") else null
             is BackupStatus.Working -> if (current.export) l.label("Encrypting…", "Шифрование…") else l.label("Checking the file and restoring…", "Проверка файла и восстановление…")
             is BackupStatus.Exported -> l.label("Saved ${current.answers} answers and ${current.recordings} recordings. Keep the file and passphrase safe: without the passphrase nobody, including you, can open it.",
@@ -338,8 +351,8 @@ private fun DataSection(s: StudyUiState, vm: StudyViewModel) {
         } }
     }
     dialog?.let { exporting ->
-        val tooShort = passphrase.length < MIN_PASSPHRASE
-        val mismatch = exporting && confirm != passphrase
+        val tooShort = passphrase.text.length < MIN_PASSPHRASE
+        val mismatch = exporting && !confirm.text.contentEquals(passphrase.text)
         AlertDialog(onDismissRequest = { clear(); restoreUri = null }, containerColor = c.paper,
             title = { Text(if (exporting) l.label("Encrypt your data", "Зашифровать данные") else l.label("Open backup", "Открыть копию"), style = StudyType.Title, color = c.ink) },
             text = {
@@ -348,18 +361,17 @@ private fun DataSection(s: StudyUiState, vm: StudyViewModel) {
                         "Придумайте пароль не короче $MIN_PASSPHRASE символов. Он нигде не хранится и не может быть восстановлен.")
                         else l.label("Enter the passphrase used for this file. Work already on this device is kept.", "Введите пароль этого файла. Данные, уже бывшие на устройстве, сохранятся."),
                         style = StudyType.Small, color = c.inkSoft)
-                    OutlinedTextField(passphrase, { passphrase = it }, Modifier.fillMaxWidth(), label = { Text(l.label("Passphrase", "Пароль")) }, singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-                        shape = RoundedCornerShape(16.dp), colors = studyFieldColors())
-                    if (exporting) OutlinedTextField(confirm, { confirm = it }, Modifier.fillMaxWidth(), label = { Text(l.label("Repeat passphrase", "Повторите пароль")) }, singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-                        shape = RoundedCornerShape(16.dp), colors = studyFieldColors(), isError = confirm.isNotEmpty() && mismatch)
+                    OutlinedSecureTextField(state = passphrase, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(l.label("Passphrase", "Пароль")) }, shape = RoundedCornerShape(16.dp), colors = studyFieldColors())
+                    if (exporting) OutlinedSecureTextField(state = confirm, modifier = Modifier.fillMaxWidth(),
+                        label = { Text(l.label("Repeat passphrase", "Повторите пароль")) },
+                        shape = RoundedCornerShape(16.dp), colors = studyFieldColors(), isError = confirm.text.isNotEmpty() && mismatch)
                 }
             },
             confirmButton = {
                 TextButton(enabled = !tooShort && !mismatch, onClick = {
                     if (exporting) { lostPassphrase = false; dialog = null; exportLauncher.launch("stylishsat-backup-${LocalDate.now()}.stylishsat") }
-                    else { restoreUri?.let { vm.restoreBackup(it, passphrase.toCharArray()) }; restoreUri = null; clear() }
+                    else { restoreUri?.let { vm.backups.restoreBackup(it, passphraseCopy()) }; restoreUri = null; clear() }
                 }) { Text(if (exporting) l.label("Choose where to save", "Выбрать место") else l.label("Restore", "Восстановить"), style = StudyType.Button, color = if (!tooShort && !mismatch) c.ink else c.inkFaint) }
             },
             dismissButton = { TextButton(onClick = { clear(); restoreUri = null }) { Text(l.label("Cancel", "Отмена"), style = StudyType.Button, color = c.inkSoft) } })
@@ -385,10 +397,10 @@ private fun AboutSection(s: StudyUiState, modifier: Modifier = Modifier) {
                 l.label("Licenses & content provenance", "Лицензии и происхождение материалов") to {
                     licensesValue = listOf("licenses/whisper-LICENSE.txt", "licenses/content-notices.txt").joinToString("\n\n") { path -> runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }.getOrDefault(path) }
                 },
-                "SAT · College Board ↗" to { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://satsuite.collegeboard.org/sat/whats-on-the-test/structure"))) }; Unit },
-                "IELTS Academic ↗" to { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ielts.org/take-a-test/test-types/ielts-academic-test"))) }; Unit },
+                "SAT · College Board ↗" to { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure".toUri())) }.getOrNull() },
+                "IELTS Academic ↗" to { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://ielts.org/take-a-test/test-types/ielts-academic-test".toUri())) }.getOrNull() },
             )
-            rows.forEach { (title, action) ->
+            rows.take(if (s.exam.isExam) rows.size else 1).forEach { (title, action) ->
                 Hairline()
                 Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(12.dp), c.paper, onClick = action).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(title, Modifier.weight(1f), style = StudyType.Body, color = c.ink)

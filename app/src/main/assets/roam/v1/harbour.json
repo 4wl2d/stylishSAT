@@ -1,0 +1,1083 @@
+[
+  {
+    "id": "harbour-say-hello",
+    "title": {
+      "en": "Say hello on the pier",
+      "ru": "Поздоровайтесь на пирсе"
+    },
+    "goal": {
+      "en": "Say your name and introduce a friend.",
+      "ru": "Назовите своё имя и представьте друга."
+    },
+    "phrase": "I'm … / This is …",
+    "notice": {
+      "en": "Start with “Hi!” for a friendly hello. Say “I'm” (short for “I am”) before your name. Say “This is” before the name of a friend beside you. Watch the difference between “Hi, Sam!” and “Hi, I'm Sam!”",
+      "ru": "Начните с дружеского «Hi!» — «Привет!». Перед своим именем скажите «I'm» (сокращение от «I am»), а перед именем того, кто рядом, — «This is». Сравните «Hi, Sam!» — «Привет, Сэм!» и «Hi, I'm Sam!» — «Привет, я Сэм!»."
+    },
+    "example": "Mia: Hi! I'm Mia. This is Toast.\nYou: Hi, Toast! I'm Sam.\nToast: Woof!",
+    "insight": {
+      "en": "Mia introduces her dog, Toast. Sam says hello to the dog first!",
+      "ru": "Мия знакомит вас со своим псом Тостом. А Сэм первым делом здоровается с собакой!"
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Your name is Jo. Say hello and tell Mia your name.",
+        "options": ["Hi, Jo!", "Hi, I'm Jo!", "Hi, I'm Mia!"],
+        "key": "Hi, I'm Jo!",
+        "hint": {
+          "en": "Which two letters and an apostrophe go before your own name?",
+          "ru": "Вас зовут Джо. Какие две буквы с апострофом ставят перед своим именем?"
+        },
+        "why": {
+          "en": "“I'm Jo” tells Mia who you are. “Hi, Jo!” is what Mia can say back.",
+          "ru": "Словами «I'm Jo» вы представляетесь. А «Hi, Jo!» может сказать Мия в ответ."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Hi! I ___ Sam. Use am or is.",
+        "key": "am",
+        "hint": {
+          "en": "Say “I'm Sam” slowly, in its long form.",
+          "ru": "Произнесите «I'm Sam» медленно, без сокращения."
+        },
+        "why": {
+          "en": "“I am Sam” is the full form of “I'm Sam”. Both give your name.",
+          "ru": "«I am Sam» — полная форма «I'm Sam». Представиться можно и так и так."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Hi, I'm Mia. Welcome to my little bookshop by the sea in Port Linden! I'm at the desk. Kit is by the door. And the little dog on the blue chair? That's Toast. He's here for the biscuits.",
+        "prompt": "You say “Hi, Kit!” Where do you look?",
+        "options": ["At the desk", "At the blue chair", "At the door"],
+        "key": "At the door",
+        "hint": {
+          "en": "Find Kit's name. The next few words tell you where Kit is.",
+          "ru": "Вы здороваетесь с Китом. Найдите имя Kit и посмотрите, какое место указано сразу за ним."
+        },
+        "why": {
+          "en": "“Kit is by the door” puts Kit next to the door. Mia is at the desk, and Toast is on the chair.",
+          "ru": "«Kit is by the door» значит, что Кит у двери. За столом Мия, а на стуле Тост."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, I'm Kit. I'm on the pier with my sister Mia. See the little dog in her arms? That's Toast. Come and say hello to us!",
+        "prompt": "Who is holding the dog?",
+        "options": ["Mia", "Kit", "You"],
+        "key": "Mia",
+        "hint": {
+          "en": "Listen for “my sister”. Who has the dog in her arms?",
+          "ru": "Прислушайтесь к словам «my sister» — «моя сестра». У кого на руках собака?"
+        },
+        "why": {
+          "en": "Kit is speaking. “In her arms” means the dog is in his sister Mia's arms.",
+          "ru": "Говорит Кит. Слова «in her arms» означают, что пёс на руках у его сестры Мии."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“This are my friend Kit.” Replace are with the right present form of be. Type one word.",
+        "key": "is",
+        "hint": {
+          "en": "Think of the two words Mia used before Toast's name.",
+          "ru": "Вспомните, как представить того, кто рядом. Какое слово идёт после «This»?"
+        },
+        "why": {
+          "en": "Say “This is my friend Kit.” Use “is” with “this” for one person.",
+          "ru": "Скажите «This is my friend Kit» — «Это мой друг Кит». После «this» здесь нужно «is»."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "You're Kim. Mia asks, “Hi! Are you Sam?” Tell her who you are.",
+        "options": ["Yes, I'm Sam.", "No, I'm Kim. Hi!", "Hi, Kim!"],
+        "key": "No, I'm Kim. Hi!",
+        "hint": {
+          "en": "Mia has the wrong name. Give her yours.",
+          "ru": "Мия спрашивает, Сэм ли вы. Она ошиблась с именем. Как её поправить?"
+        },
+        "why": {
+          "en": "“No” answers the question. “I'm Kim” gives Mia the right name.",
+          "ru": "«No» — ответ на вопрос. А из слов «I'm Kim» Мия узнаёт, как вас зовут."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "At school, your friend Ana is next to you. Introduce Ana to Max.",
+        "options": ["Max, this is Ana.", "Hi, Max. I'm Ana.", "Max, is Ana here?"],
+        "key": "Max, this is Ana.",
+        "hint": {
+          "en": "You're speaking to Max about the friend beside you.",
+          "ru": "Вы обращаетесь к Максу и представляете ему подругу, которая стоит рядом с вами."
+        },
+        "why": {
+          "en": "“Max” gets his attention. “This is Ana” gives him your friend's name. “I'm Ana” would be Ana's own line.",
+          "ru": "Сначала вы окликаете Макса, затем представляете подругу словами «This is Ana». «I'm Ana» могла бы сказать сама Ана."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Your name is Lee. Write the short form of I am in “Hi, ___ Lee!”",
+        "key": "I'm",
+        "hint": {
+          "en": "Keep the first and last letters. Put an apostrophe between them.",
+          "ru": "Оставьте первую и последнюю буквы, а между ними поставьте апостроф."
+        },
+        "why": {
+          "en": "“I am” becomes “I'm”. The apostrophe takes the place of the letter a.",
+          "ru": "«I am» сокращается до «I'm». Апостроф ставится на месте буквы a."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Write a little card for a photo of you and a pet. Give both names. You can make them up.",
+        "sample": "Hi! I'm Jo. This is my cat, Pip.",
+        "checks": [
+          {
+            "en": "Did you put your name after “I'm” or “I am”?",
+            "ru": "Вы поставили своё имя после «I'm» или «I am»?"
+          },
+          {
+            "en": "Did you introduce the pet with “This is”?",
+            "ru": "Вы представили питомца словами «This is»?"
+          }
+        ],
+        "hint": {
+          "en": "Try one short line for you and one for the pet.",
+          "ru": "Подпишите фото. В одной фразе назовите себя, в другой — питомца. Имена можно придумать."
+        },
+        "why": {
+          "en": "“I'm Jo” names the person in the photo. “This is my cat, Pip” tells us which name belongs to the cat.",
+          "ru": "По словам «I'm Jo» понятно, как зовут человека на фото. Из фразы «This is my cat, Pip» ясно, что Пип — кличка кота."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "A new neighbour says, “Hi, I'm Alex.” Say hello to Alex by name. Then say your name.",
+        "sample": "Hi, Alex! I'm Sam.",
+        "checks": [
+          {
+            "en": "Did you say Alex's name in your greeting?",
+            "ru": "Вы поздоровались с Алексом, назвав его по имени?"
+          },
+          {
+            "en": "Did you say your own name after “I'm” or “I am”?",
+            "ru": "После «I'm» или «I am» вы назвали своё имя?"
+          }
+        ],
+        "hint": {
+          "en": "Say the neighbour's name first. Pause before you give yours.",
+          "ru": "Сначала поздоровайтесь с новым соседом по имени. Сделайте паузу и представьтесь."
+        },
+        "why": {
+          "en": "The pause after “Hi, Alex!” helps Alex hear where your own introduction starts.",
+          "ru": "После «Hi, Alex!» сделайте небольшую паузу. Так Алексу будет легче расслышать ваше имя."
+        }
+      }
+    ]
+  },
+  {
+    "id": "harbour-book-delivery",
+    "title": {
+      "en": "Take the books across the bay",
+      "ru": "Отвезите книги на другой берег"
+    },
+    "goal": {
+      "en": "Describe a routine and say what's different today.",
+      "ru": "Расскажите, что вы делаете обычно и что сегодня изменилось."
+    },
+    "phrase": "I usually walk. Today I'm taking the ferry.",
+    "notice": {
+      "en": "For a habit, use the present simple, as in “I usually walk” or “Mia usually walks”. For something happening now or for a short time, use am, is or are with a verb ending in -ing. “Today” is a useful clue when the speaker is doing something different from usual.",
+      "ru": "О привычке говорите в Present Simple, например «I usually walk» или «Mia usually walks». Если действие происходит прямо сейчас или ситуация временная, используйте Present Continuous — am, is или are с глаголом на -ing. Обратите внимание на «today», когда говорящий сравнивает сегодняшний день с обычным."
+    },
+    "example": "Mia: I usually walk round the bay. Today I'm taking the ferry.\nKit: With six boxes of books? Good idea!",
+    "insight": {
+      "en": "Walking is Mia's habit. The six boxes explain her choice of transport for this trip.",
+      "ru": "Обычно Мия обходит залив пешком. Сегодня у неё шесть коробок с книгами, поэтому она едет на пароме."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Kit says, “I usually work in the bookshop. Today I'm helping on the ferry.” Where does he work most days?",
+        "options": ["In the bookshop", "On the ferry", "In both places every day"],
+        "key": "In the bookshop",
+        "hint": {
+          "en": "Find the part about what Kit usually does.",
+          "ru": "Найдите часть фразы со словом «usually» — «обычно»."
+        },
+        "why": {
+          "en": "The bookshop is his regular workplace. “I'm helping” describes the change for today.",
+          "ru": "Обычно Кит работает в книжном магазине. «I'm helping» описывает, чем он занят именно сегодня."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Most days Mia ___ the shop at nine. Use open in the present simple.",
+        "key": "opens",
+        "hint": {
+          "en": "Mia is one person. What ending does the verb take with “she”?",
+          "ru": "Вместо имени Mia можно сказать «she». Какое окончание тогда нужно глаголу в Present Simple?"
+        },
+        "why": {
+          "en": "“Most days” describes a routine. With Mia, the present simple form is “opens”. Compare “I open” and “she opens”.",
+          "ru": "«Most days» указывает на привычный распорядок. Сравните формы Present Simple для разных лиц — «I open» и «she opens»."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "I usually leave the books at the café on the other side of the bay. This week the café is closed, so I'm leaving them at the flower shop next door. The owner has a big dry shelf for us.\nMia",
+        "prompt": "You want a book this week. Where should you go?",
+        "options": ["To the café as usual", "To the flower shop", "To the ferry office"],
+        "key": "To the flower shop",
+        "hint": {
+          "en": "Which place is open and has room for books while the café is closed?",
+          "ru": "Кафе закрыто. Где на этой неделе нашлось место для книг?"
+        },
+        "why": {
+          "en": "“This week” and “I'm leaving them” point to a temporary collection point. The café is Mia's usual stop.",
+          "ru": "Слова «this week» и «I'm leaving them» подсказывают, что Мия временно оставляет книги в цветочном магазине. Обычно она относит их в кафе."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "I normally take the first boat home. Today I'm waiting for the next one. Kit is still at the bookshop and I need his help with these boxes. The first boat is leaving now.",
+        "prompt": "Why is the speaker missing the first boat?",
+        "options": ["The boat is late.", "The bookshop is closed.", "The speaker needs a hand."],
+        "key": "The speaker needs a hand.",
+        "hint": {
+          "en": "Listen for the boxes. Why is it worth waiting for Kit?",
+          "ru": "Обратите внимание на коробки. Почему стоит дождаться Кита?"
+        },
+        "why": {
+          "en": "“Needs a hand” means “needs help”. Kit is still at the shop, and the speaker needs his help with the boxes.",
+          "ru": "«Needs a hand» значит «нуждается в помощи». Кит ещё в магазине, а без его помощи трудно унести коробки."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“Look! Mia carrying a box.” Add the missing present form of be. Type one full word.",
+        "key": "is",
+        "hint": {
+          "en": "The action is happening now. Which form of be goes with “she”?",
+          "ru": "Действие происходит прямо сейчас. Какая форма be сочетается с «she»?"
+        },
+        "why": {
+          "en": "“Mia is carrying a box” needs both parts of the present continuous. “Carrying” alone leaves the sentence incomplete.",
+          "ru": "В «Mia is carrying a box» нужны обе части Present Continuous. Одного «carrying» здесь недостаточно."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "A passenger asks, “Do you take this ferry every day?” You normally cycle. Today your bike is at the repair shop.",
+        "options": ["Yes, I take it every day. I always leave my bike at home.", "No, I usually cycle. My bike's in the shop today.", "No, I'm cycling to work right now."],
+        "key": "No, I usually cycle. My bike's in the shop today.",
+        "hint": {
+          "en": "Give your normal way to travel, then explain why you're on the ferry.",
+          "ru": "Сначала назовите свой обычный транспорт, затем объясните, почему сегодня вы на пароме."
+        },
+        "why": {
+          "en": "“I usually cycle” answers the question about your routine. Your bike is being repaired, so cycling right now is out.",
+          "ru": "«I usually cycle» отвечает на вопрос о привычке. Сейчас велосипед в ремонте, так что ехать на нём вы не можете."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "At the pool you teach children every week. Just for this week, you're also helping adults. Which line belongs in your update?",
+        "options": ["I teach adults every week. Today I'm helping children.", "I teach children and adults every week.", "I teach children every week. This week I'm helping adults too."],
+        "key": "I teach children every week. This week I'm helping adults too.",
+        "hint": {
+          "en": "Which group will you still teach next week? Keep that group with “every week”.",
+          "ru": "С какой группой вы продолжите занятия на следующей неделе? Именно к ней относится «every week»."
+        },
+        "why": {
+          "en": "Teaching children is the regular job. “This week I'm helping adults too” adds a temporary job without dropping the usual one.",
+          "ru": "С детьми вы занимаетесь постоянно. Слова «This week I'm helping adults too» показывают, что на этой неделе добавились ещё и взрослые."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "You're on the bus now. Finish “I ___ the bus home.” Use take in the present continuous, two words, no short form.",
+        "key": "am taking",
+        "hint": {
+          "en": "Start with the form of be for “I”. Drop the final e in take before adding -ing.",
+          "ru": "Начните с формы be для «I». Уберите последнюю e в take перед добавлением -ing."
+        },
+        "why": {
+          "en": "“I am taking the bus home” describes this journey. “I take the bus home” sounds like a routine.",
+          "ru": "«I am taking the bus home» описывает эту поездку. «I take the bus home» звучит как рассказ о привычке."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Friends pick up bread from you. Write a note saying where you usually leave it and where you're leaving it today because of the rain.",
+        "sample": "I usually leave the bread by the gate. It's raining, so today I'm leaving it inside the café.",
+        "checks": [
+          {
+            "en": "Did you give the usual place with a present simple verb?",
+            "ru": "Вы назвали привычное место, использовав глагол в Present Simple?"
+          },
+          {
+            "en": "Can your friends tell where to go today and why?",
+            "ru": "Друзьям понятно, куда идти сегодня и почему?"
+          }
+        ],
+        "hint": {
+          "en": "Pick a dry place for today. Connect the rain to the change with “so”.",
+          "ru": "Выберите для хлеба сухое место. Свяжите причину и перемену словом «so» — «поэтому»."
+        },
+        "why": {
+          "en": "The note starts with the familiar gate. After “so”, the new place and “I'm leaving” tell friends what to do on this rainy day.",
+          "ru": "Вначале вы напоминаете о привычном месте у ворот. После «so» форма «I'm leaving» и новое место подсказывают друзьям, где сегодня забрать хлеб."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "A friend calls during your lunch break. Say what you usually eat for lunch and what you're eating right now.",
+        "sample": "I usually have soup for lunch. Today I'm eating a cheese sandwich on the pier.",
+        "checks": [
+          {
+            "en": "Did you name your usual lunch with “usually”?",
+            "ru": "Вы рассказали о привычном обеде со словом «usually»?"
+          },
+          {
+            "en": "Did you use “I'm” and an -ing verb for the meal in front of you?",
+            "ru": "Вы использовали «I'm» и глагол с окончанием -ing, чтобы описать, что едите сейчас?"
+          }
+        ],
+        "hint": {
+          "en": "Picture your plate. Start with a normal day, then switch to today.",
+          "ru": "Представьте, что у вас на тарелке. Начните с обычного обеда, затем расскажите о сегодняшнем."
+        },
+        "why": {
+          "en": "“I usually have” makes soup the normal lunch. “I'm eating” lets the listener picture today's sandwich.",
+          "ru": "Из «I usually have» понятно, что на обед у вас чаще всего суп. А «I'm eating» переносит слушателя на пирс, где вы едите бутерброд."
+        }
+      }
+    ]
+  },
+  {
+    "id": "harbour-book-swap",
+    "title": {
+      "en": "Invite a neighbour to the book swap",
+      "ru": "Пригласите соседа обменяться книгами"
+    },
+    "goal": {
+      "en": "Offer something or invite someone to join you.",
+      "ru": "Предложите что-нибудь собеседнику или пригласите его куда-нибудь."
+    },
+    "phrase": "Would you like …? / Would you like to …?",
+    "notice": {
+      "en": "“Would you like a ticket?” offers a thing. To invite someone to do something, put “to” before the verb, as in “Would you like to come?” A similar question, “Do you like books?”, asks about taste in general.",
+      "ru": "Вопросом «Would you like a ticket?» вы предлагаете билет. Чтобы предложить действие, поставьте перед глаголом «to», как в приглашении «Would you like to come?». Похожий вопрос «Do you like books?» — о том, любит ли человек книги вообще."
+    },
+    "example": "Kit: Would you like to come to our book swap?\nJo: I'd love to! How does it work?\nKit: Bring a book, take a book. Would you like a bag?",
+    "insight": {
+      "en": "Kit invites Jo with “to come”, then offers a bag. Jo's “I'd love to!” is an enthusiastic yes to the invitation.",
+      "ru": "Сначала Кит приглашает Джо на встречу, используя «to come», затем предлагает сумку. Ответ Джо «I'd love to!» означает «С удовольствием!»."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Mia points to a shelf and asks, “Would you like to choose a book?” What is she inviting you to do?",
+        "options": ["Tell her if you like books", "Put your books on the shelf", "Pick a book for yourself"],
+        "key": "Pick a book for yourself",
+        "hint": {
+          "en": "What action comes right after “Would you like to”?",
+          "ru": "Какое действие названо сразу после «Would you like to»?"
+        },
+        "why": {
+          "en": "“Choose” here means “pick”. Mia is offering you a chance to take a book from the shelf.",
+          "ru": "Здесь «choose» и «pick» означают «выбрать». Мия предлагает вам выбрать книгу с полки."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "___ you like a paper bag for those books? Use Would or Are.",
+        "key": "Would",
+        "hint": {
+          "en": "You're offering a bag. Think of the first word in a polite offer.",
+          "ru": "Вы предлагаете пакет для книг. Вспомните, с какого слова начинается вежливое предложение."
+        },
+        "why": {
+          "en": "“Would you like a paper bag?” offers an object. The words “a paper bag” go straight after “like”.",
+          "ru": "Во фразе «Would you like a paper bag?» вы предлагаете предмет. Поэтому «a paper bag» идёт сразу после «like»."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Would you like to join us for the book swap on the pier? Bring a book if you have one. New to town and still waiting for your boxes? We've saved a whole table of books for people who come empty-handed. Just look for the yellow flag!",
+        "prompt": "How can you join the swap today without bringing a book?",
+        "options": ["Go straight to the table with the yellow flag", "Wait for your boxes before joining", "Bring an empty box in place of a book"],
+        "key": "Go straight to the table with the yellow flag",
+        "hint": {
+          "en": "“Empty-handed” means arriving with nothing to give. What have the organisers set aside?",
+          "ru": "«Empty-handed» значит «с пустыми руками». Что приготовили для тех, кто пришёл без книги?"
+        },
+        "why": {
+          "en": "“If you have one” makes bringing a book optional. The yellow flag shows people without books where to start.",
+          "ru": "По словам «if you have one» понятно, что приносить книгу необязательно. Жёлтый флаг указывает на стол для тех, кто пришёл без книг."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's Mia. Would you like to read a story to the children at the swap? I've got a funny one about a dog who opens a bakery. I can bring the book. You just need to bring your best dog voice!",
+        "prompt": "What would Mia like you to do?",
+        "options": ["Bring a book from home", "Read aloud to the children", "Find a story about a bakery"],
+        "key": "Read aloud to the children",
+        "hint": {
+          "en": "Separate Mia's invitation from what she says she can bring.",
+          "ru": "Отделите то, что Мия предлагает сделать вам, от того, что она готова принести сама."
+        },
+        "why": {
+          "en": "Mia already has the story and will bring it. The invitation is to read it to the children, complete with a dog voice.",
+          "ru": "Книга у Мии уже есть, и она сама её принесёт. Вам предлагают прочитать историю детям и озвучить пса."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“Would you like to bringing a friend?” Correct bringing. Use one word and keep the same verb.",
+        "key": "bring",
+        "hint": {
+          "en": "After “would like to”, use the form of the verb you see in a dictionary.",
+          "ru": "После «would like to» нужна начальная форма глагола, как в словаре."
+        },
+        "why": {
+          "en": "Say “Would you like to bring a friend?” The verb after “to” in this invitation has no -ing ending.",
+          "ru": "Получится «Would you like to bring a friend?» После «to» в таком приглашении у глагола нет окончания -ing."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Kit asks, “Would you like to sit with us?” You want to accept and check there's room for Mia too.",
+        "options": ["Thanks for asking, but Mia and I have to leave now.", "Yes, I like sitting here.", "I'd love to. Is there room for Mia too?"],
+        "key": "I'd love to. Is there room for Mia too?",
+        "hint": {
+          "en": "Which answer says yes to the invitation and asks about one more person?",
+          "ru": "Какая реплика и принимает приглашение, и уточняет, хватит ли места ещё для одного человека?"
+        },
+        "why": {
+          "en": "“I'd love to” accepts the invitation. “Is there room for Mia too?” checks before you invite someone else over.",
+          "ru": "Словами «I'd love to» вы принимаете приглашение. Вопрос «Is there room for Mia too?» помогает выяснить, можно ли позвать и Мию."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "You're showing a visitor round a pottery studio. Invite them to try making a cup right now.",
+        "options": ["Would you like to make a cup?", "Do you like making cups?", "Would you like a cup?"],
+        "key": "Would you like to make a cup?",
+        "hint": {
+          "en": "Are you offering a finished object, asking about a hobby or offering an activity?",
+          "ru": "Что вы хотите сделать — предложить готовую чашку, спросить об увлечении или дать гостю самому слепить чашку?"
+        },
+        "why": {
+          "en": "“To make” invites the visitor to work with the clay. “A cup” on its own offers the object. “Do you like making” asks about a preference.",
+          "ru": "«To make» приглашает гостя поработать с глиной. С «a cup» вы предлагаете саму чашку, а с «Do you like making» спрашиваете о предпочтениях."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Invite a new neighbour for a walk. Finish “Would you ___ join me for a walk?” Use like and one more word.",
+        "key": "like to",
+        "hint": {
+          "en": "Keep the little word that marks an action right next to “join”.",
+          "ru": "Поставьте короткое слово, которое вводит действие, вплотную к «join»."
+        },
+        "why": {
+          "en": "“Would you like to join me?” links “like” to the action “join” with “to”.",
+          "ru": "В приглашении «Would you like to join me?» слово «to» соединяет «like» с действием «join»."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Text a friend about a free concert by the water. Invite them to come with you and say when it starts.",
+        "sample": "There's a free concert on the pier tonight. Would you like to come with me? It starts at seven.",
+        "checks": [
+          {
+            "en": "Did you invite your friend with “Would you like to” and an action?",
+            "ru": "Вы пригласили друга с помощью «Would you like to» и глагола действия?"
+          },
+          {
+            "en": "Can your friend find the place and start time in your text?",
+            "ru": "Друг поймёт из сообщения, где и во сколько начнётся концерт?"
+          }
+        ],
+        "hint": {
+          "en": "Give the event a place and time. Make going together the action in your question.",
+          "ru": "Укажите место и время концерта. В самом вопросе предложите пойти вместе."
+        },
+        "why": {
+          "en": "“Come with me” turns news about a concert into a personal invitation. “At seven” helps your friend decide.",
+          "ru": "Слова «come with me» превращают новость о концерте в личное приглашение. «At seven» помогает другу решить, получится ли прийти."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "You're making tea for a guest. Offer them a drink, then invite them to sit outside with you.",
+        "sample": "Would you like some tea? Would you like to sit outside with me?",
+        "checks": [
+          {
+            "en": "Did you put the drink straight after “like”?",
+            "ru": "Вы назвали напиток сразу после «like»?"
+          },
+          {
+            "en": "Did you put “to” before the action in your invitation?",
+            "ru": "В приглашении вы поставили «to» перед глаголом действия?"
+          }
+        ],
+        "hint": {
+          "en": "Make two short offers. The first is for a thing, the second for an activity.",
+          "ru": "Задайте два коротких вопроса. Сначала предложите напиток, затем пригласите гостя посидеть вместе на улице."
+        },
+        "why": {
+          "en": "“Some tea” names the drink on offer. The extra “to” in “to sit” signals what you're inviting the guest to do.",
+          "ru": "«Some tea» называет напиток, который вы предлагаете. «To» в сочетании «to sit» указывает, что дальше речь идёт о действии."
+        }
+      }
+    ]
+  },
+  {
+    "id": "harbour-evening-walk",
+    "title": {
+      "en": "Say no to an evening walk",
+      "ru": "Вежливо откажитесь от вечерней прогулки"
+    },
+    "goal": {
+      "en": "Turn down an invitation warmly and clearly.",
+      "ru": "Вежливо и ясно откажитесь от приглашения."
+    },
+    "phrase": "I'd love to, but I can't make it.",
+    "notice": {
+      "en": "“I'd love to” means “I would love to” and sounds like a yes on its own. If you want to go but can't, finish the thought with “but I can't make it”. Here “make it” means get there or attend. “Thanks for asking” is a warm way to start, even if you don't want to give a reason.",
+      "ru": "«I'd love to» — это сокращённое «I would love to», то есть «С удовольствием». Само по себе это согласие. Если вам хочется пойти, но не получается, добавьте «but I can't make it» — «но я не смогу прийти». Можно начать с «Thanks for asking» — «Спасибо за приглашение», даже если вы не хотите объяснять причину."
+    },
+    "example": "Mia: We're walking to the lighthouse after the book swap. Want to come?\nKit: I'd love to, but I can't make it tonight. I'm closing the shop.\nMia: I'll send you a photo of the sunset!",
+    "insight": {
+      "en": "Kit likes the idea, but he has to stay at the shop. Mia understands she can set off without him.",
+      "ru": "Киту нравится идея, но он должен остаться в магазине. Мия понимает, что может идти без него."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Jo texts, “Thanks for asking, but I can't make it tonight.” What does Jo mean?",
+        "options": ["I'll be a little late.", "I can't come tonight.", "I can come if you wait."],
+        "key": "I can't come tonight.",
+        "hint": {
+          "en": "Think about what the group needs to know before it leaves.",
+          "ru": "Подумайте, что нужно знать группе перед выходом. Стоит ли ждать Джо?"
+        },
+        "why": {
+          "en": "In a reply to an invitation, “I can't make it” means the person won't be there. A late arrival would need a different message.",
+          "ru": "В ответе на приглашение «I can't make it» означает, что человек не придёт. Если бы Джо просто задерживалась, об этом нужно было бы сказать иначе."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "I'd ___ to come, but I'm working tonight. Use love or loving.",
+        "key": "love",
+        "hint": {
+          "en": "Read “I'd” as “I would”. Which form follows would?",
+          "ru": "Прочитайте «I'd» как «I would». Какая форма глагола нужна после would?"
+        },
+        "why": {
+          "en": "Use the base form “love” after “would”. The words after “but” explain why you can't come.",
+          "ru": "После «would» нужна начальная форма «love». Часть после «but» объясняет, почему у вас не получится прийти."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Thanks for inviting me to the walk and the picnic afterwards. I can't make it to the lighthouse because my shift ends at eight. But the picnic is right outside the shop, so I'll join you there as soon as I lock up. Save me a sandwich!\nKit",
+        "prompt": "What should the group do about Kit?",
+        "options": ["Wait for him before starting the walk", "Take him off the picnic list", "Walk without him and keep some food for him"],
+        "key": "Walk without him and keep some food for him",
+        "hint": {
+          "en": "There are two plans. Check exactly which one comes after “I can't make it to”.",
+          "ru": "На вечер два плана. Посмотрите, что именно Кит называет после «I can't make it to»."
+        },
+        "why": {
+          "en": "Kit rules out the lighthouse walk. “I'll join you there” and the sandwich request show he still plans to come to the picnic.",
+          "ru": "Кит пропустит прогулку до маяка. По фразе «I'll join you there» и просьбе оставить бутерброд понятно, что на пикник он придёт."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Thanks for asking me to play guitar on the beach. I'd love to, but I can't make it this evening. My train leaves at six. You can still borrow my guitar if someone else wants to play.",
+        "prompt": "What can the group still count on?",
+        "options": ["The use of the guitar", "A song before the train leaves", "The speaker's company on the beach"],
+        "key": "The use of the guitar",
+        "hint": {
+          "en": "Listen for the offer after the speaker explains the train time.",
+          "ru": "Прислушайтесь к предложению, которое звучит после упоминания поезда."
+        },
+        "why": {
+          "en": "The speaker can't come, but “you can still borrow my guitar” leaves the instrument available for another player.",
+          "ru": "В сообщении звучит отказ, но остаётся предложение «you can still borrow my guitar» — гитару можно взять для другого музыканта."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“Thanks for ask, but I can't come.” Replace ask with the correct form of the same verb.",
+        "key": "asking",
+        "hint": {
+          "en": "When an action follows “thanks for”, it takes the same ending as in “thanks for helping”.",
+          "ru": "Если после «thanks for» стоит глагол, ему нужно такое же окончание, как в «thanks for helping»."
+        },
+        "why": {
+          "en": "“Thanks for asking” thanks the person for the invitation. After “for”, use the -ing form of the verb.",
+          "ru": "Фразой «Thanks for asking» вы благодарите за приглашение. После «for» здесь нужна форма глагола с окончанием -ing."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "“We're leaving in five minutes. Shall we wait for you?” You have to stay at work. Thank them and give a clear answer.",
+        "options": ["I'd love to. See you in five!", "Thanks for asking, but I can't make it. Go ahead without me.", "Thanks! I might finish early, so could you wait a little longer?"],
+        "key": "Thanks for asking, but I can't make it. Go ahead without me.",
+        "hint": {
+          "en": "Choose a message that lets the group leave now without wondering if you'll arrive.",
+          "ru": "Выберите реплику, после которой друзья смогут сразу уйти и не будут гадать, придёте ли вы."
+        },
+        "why": {
+          "en": "“I can't make it” gives a definite no. “Go ahead without me” answers the practical question about waiting.",
+          "ru": "«I can't make it» — однозначный отказ. «Go ahead without me» прямо отвечает на вопрос, нужно ли вас ждать."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "A colleague offers you a spare seat at a talk. You can't go and want to keep the reason private. Free up the seat for someone else.",
+        "options": ["Could you hold it for me until tomorrow?", "I'd love to, but I have a doctor's appointment.", "Thanks for thinking of me. I can't make it, so please offer it to someone else."],
+        "key": "Thanks for thinking of me. I can't make it, so please offer it to someone else.",
+        "hint": {
+          "en": "You need to decline, release the seat and leave personal details out.",
+          "ru": "Нужно отказаться, освободить место для другого человека и сохранить причину в тайне."
+        },
+        "why": {
+          "en": "The thanks show appreciation. “I can't make it” is enough information for the colleague to pass the seat on.",
+          "ru": "Вы благодарите коллегу за внимание. Фразы «I can't make it» достаточно, чтобы коллега мог предложить место кому-нибудь ещё."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "You can't join a bike ride. Write I'd in full in “___ love to, but I'm busy.” Type two words.",
+        "key": "I would",
+        "hint": {
+          "en": "The next verb is “love” in its base form. Think of the first word of a polite invitation.",
+          "ru": "Дальше стоит начальная форма «love». Вспомните, с какого слова часто начинается вежливое приглашение."
+        },
+        "why": {
+          "en": "“I'd love to” expands to “I would love to”. The other possible meaning of “I'd”, “I had”, doesn't fit before “love”.",
+          "ru": "«I'd love to» раскрывается как «I would love to». Другая возможная расшифровка «I'd» — «I had» — перед «love» здесь не подходит."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Mia invites you to dinner tonight. Write a warm no and suggest a different evening when you're free.",
+        "sample": "Thanks for inviting me! I can't make it tonight. How about dinner on Thursday?",
+        "checks": [
+          {
+            "en": "Did you thank Mia and make it clear you can't come tonight?",
+            "ru": "Вы поблагодарили Мию и ясно сказали, что сегодня вечером прийти не сможете?"
+          },
+          {
+            "en": "Did you suggest a specific evening for dinner?",
+            "ru": "Вы предложили поужинать вместе в другой конкретный день?"
+          }
+        ],
+        "hint": {
+          "en": "After your reply about tonight, try a short question starting with “How about”.",
+          "ru": "Сначала ответьте про сегодняшний вечер. Затем попробуйте задать короткий вопрос с «How about» — «Как насчёт…»."
+        },
+        "why": {
+          "en": "“Tonight” limits the refusal to one evening. The question about Thursday shows Mia you'd still like to see her.",
+          "ru": "«Tonight» ограничивает отказ одним вечером. Вопрос про четверг показывает Мии, что вы всё же хотите встретиться."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "Your friends ask you to stay for a second film. You have an early start tomorrow. Decline and wish them a good time.",
+        "sample": "I'd love to, but I have to get up early tomorrow. Enjoy the film!",
+        "checks": [
+          {
+            "en": "Did you explain why you need to leave after the first film?",
+            "ru": "Вы объяснили, почему вам нужно уйти после первого фильма?"
+          },
+          {
+            "en": "Did you end with a wish for your friends?",
+            "ru": "В конце вы пожелали друзьям хорошо провести время?"
+          }
+        ],
+        "hint": {
+          "en": "Say what you have to do tomorrow morning. Finish with a short line about the film.",
+          "ru": "Скажите, зачем вам нужно выспаться. В конце пожелайте друзьям приятного просмотра."
+        },
+        "why": {
+          "en": "The early morning explains why you have to go. “Enjoy the film!” makes it clear your friends can carry on without you.",
+          "ru": "Ранний подъём объясняет, почему вам пора уходить. По фразе «Enjoy the film!» друзья поймут, что могут продолжить вечер без вас."
+        }
+      }
+    ]
+  },
+  {
+    "id": "harbour-lantern-crew",
+    "title": {
+      "en": "Meet the lantern crew",
+      "ru": "Соберитесь на праздник фонариков"
+    },
+    "goal": {
+      "en": "Confirm a plan with a day, a time and a meeting point.",
+      "ru": "Подтвердите день, время и место встречи."
+    },
+    "phrase": "in May / on Friday / at six",
+    "notice": {
+      "en": "Use “in” for a month or a general part of the day, as in “in May” or “in the morning”. Use “on” for a day, even in “on Friday morning”, and “at” for a clock time. For a plan you've agreed on, you can say “We're meeting on Friday at six”. Leave out the preposition before “this Friday” or “tomorrow”.",
+      "ru": "Перед месяцем или частью дня часто ставят «in», как в «in May» и «in the morning». Для дня недели нужно «on», даже в сочетании «on Friday morning», а для времени на часах — «at». Если вы уже договорились, можно сказать «We're meeting on Friday at six». Перед «this Friday» и «tomorrow» предлог не нужен."
+    },
+    "example": "Jo: When are we making the lanterns?\nMia: On Friday at six. We're meeting by the blue bench.\nJo: Great. I'll bring the paper!",
+    "insight": {
+      "en": "“On Friday” and “at six” give two levels of detail. The blue bench tells Jo exactly where to bring the paper.",
+      "ru": "«On Friday» называет день, «at six» уточняет время. Теперь Джо знает, когда и куда принести бумагу для фонариков."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "“We're meeting on Friday at six.” The plan is already agreed. Which detail does “at six” give you?",
+        "options": ["The time to meet", "The day to meet", "The number of people coming"],
+        "key": "The time to meet",
+        "hint": {
+          "en": "Picture the number six on a clock, a calendar or a guest list. Which one goes with “at” here?",
+          "ru": "Представьте шестёрку на часах, в календаре или в списке гостей. К чему здесь относится «at»?"
+        },
+        "why": {
+          "en": "“At six” means six o'clock. “On Friday” gives the day, and the message says nothing about the size of the group.",
+          "ru": "«At six» значит «в шесть часов». День указан словами «on Friday», а о числе участников здесь ничего не сказано."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "The lantern festival takes place ___ May. Choose in, on or at.",
+        "key": "in",
+        "hint": {
+          "en": "May is a whole month. Think of the preposition for a broad period of time.",
+          "ru": "Май — целый месяц. Вспомните предлог для такого большого отрезка времени."
+        },
+        "why": {
+          "en": "“In May” places the festival within a month. Add a date and the pattern changes to “on the first of May”.",
+          "ru": "«In May» указывает только месяц. Если назвать точную дату, предлог меняется, например «on the first of May» — «первого мая»."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "The lantern walk starts on Friday at seven in the evening. If you're carrying one of the big fish lanterns, meet Mia by the blue bench half an hour before the start. Everyone else can go straight to the clock tower at seven. The walk ends at the beach.",
+        "prompt": "You're carrying the biggest fish. Where and when do you need to be?",
+        "options": ["At the clock tower at seven", "By the blue bench at half past six", "On the beach at half past six"],
+        "key": "By the blue bench at half past six",
+        "hint": {
+          "en": "Find the instructions for people with big lanterns. Count back thirty minutes from the start.",
+          "ru": "Найдите указания для тех, кто несёт большие фонарики. Отсчитайте полчаса назад от начала шествия."
+        },
+        "why": {
+          "en": "If you're carrying a big fish lantern, you meet Mia by the bench. Half an hour before seven is half past six.",
+          "ru": "Те, кто несёт большие фонарики в виде рыб, встречаются с Мией у скамейки. За полчаса до семи — это в половине седьмого."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "It's Kit. We're painting the lanterns on Saturday morning at ten. The café opens at eleven, so let's meet outside by the red tables. I'll bring the paint. Can you bring some old shirts?",
+        "prompt": "Which calendar note matches Kit's plan?",
+        "options": ["Saturday at eleven inside the café", "Saturday at ten inside the café", "Saturday at ten by the red tables"],
+        "key": "Saturday at ten by the red tables",
+        "hint": {
+          "en": "Two times come up. Which one is for painting, and will the café be open then?",
+          "ru": "Вы услышите два времени. Когда начнут расписывать фонарики и будет ли к этому часу открыто кафе?"
+        },
+        "why": {
+          "en": "Painting starts at ten, an hour before the café opens. That's why Kit chooses the tables outside.",
+          "ru": "Фонарики начнут расписывать в десять, за час до открытия кафе. Поэтому Кит предлагает встретиться у столиков на улице."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“We're meeting in Sunday morning.” Replace in with the right preposition. Type one word.",
+        "key": "on",
+        "hint": {
+          "en": "“Morning” now has a day of the week attached. Use the preposition for that day.",
+          "ru": "Здесь у слова «morning» появился конкретный день недели. Нужен предлог для этого дня."
+        },
+        "why": {
+          "en": "Compare “in the morning” with “on Sunday morning”. Naming the day changes the preposition.",
+          "ru": "Сравните «in the morning» — «утром» и «on Sunday morning» — «в воскресенье утром». С днём недели меняется предлог."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "“So that's Friday at six by the fountain?” The day and time are right. You've agreed to meet by the blue bench. Correct just the place.",
+        "options": ["Yes, Friday at six, but by the blue bench.", "Almost. Saturday at six, by the blue bench.", "That's right. See you by the fountain!"],
+        "key": "Yes, Friday at six, but by the blue bench.",
+        "hint": {
+          "en": "Keep the two details that are already right. Change the landmark.",
+          "ru": "Сохраните две верные детали. Замените только ориентир."
+        },
+        "why": {
+          "en": "Repeating “Friday at six” confirms the time. “But by the blue bench” corrects the meeting point without changing the day.",
+          "ru": "Повторив «Friday at six», вы подтверждаете день и время. Слова «but by the blue bench» уточняют только место встречи."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Your dental appointment is at twelve this Tuesday. Which reminder gives the exact start time?",
+        "options": ["I need to be at the dentist's this Tuesday by noon.", "I'm seeing the dentist this Tuesday at noon.", "I'm seeing the dentist this Tuesday after noon."],
+        "key": "I'm seeing the dentist this Tuesday at noon.",
+        "hint": {
+          "en": "A deadline for arriving and an appointment time can be different. Look for a precise time.",
+          "ru": "Время, к которому нужно прийти, и время начала приёма могут различаться. Найдите точное время начала."
+        },
+        "why": {
+          "en": "“At noon” fixes the appointment at twelve. “By noon” gives the latest arrival time, and “after noon” means later than twelve.",
+          "ru": "«At noon» значит ровно в полдень. «By noon» — не позднее полудня, а «after noon» — после двенадцати."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Band practice starts at eight o'clock. Give the exact start time in “We start ___.” Use a preposition and eight, two words.",
+        "key": "at eight",
+        "hint": {
+          "en": "Which short preposition would you use with a time on a clock?",
+          "ru": "Какой короткий предлог нужен перед временем на часах?"
+        },
+        "why": {
+          "en": "“At eight” gives the clock time. You can leave out “o'clock” when the hour is clear.",
+          "ru": "«At eight» называет час встречи. Когда понятно, что речь о времени, «o'clock» можно опустить."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "A volunteer is bringing lights to the harbour. Text them your agreed plan for Wednesday evening. Pick an exact time and a landmark.",
+        "sample": "We're meeting on Wednesday at seven in the evening, by the clock tower. See you there!",
+        "checks": [
+          {
+            "en": "Did you use “on” with Wednesday and “at” with a clock time?",
+            "ru": "Вы поставили «on» перед Wednesday и «at» перед временем на часах?"
+          },
+          {
+            "en": "Does the volunteer know where to bring the lights?",
+            "ru": "Волонтёру понятно, куда принести огоньки?"
+          }
+        ],
+        "hint": {
+          "en": "Start with “We're meeting”. Picture a spot a newcomer could find in the evening.",
+          "ru": "Начните с «We're meeting». Выберите место, которое даже новичок найдёт вечером."
+        },
+        "why": {
+          "en": "“We're meeting” presents an agreed plan. The day, hour and clock tower give the volunteer enough detail to find the group.",
+          "ru": "«We're meeting» передаёт, что вы уже договорились. День, час и ориентир — башня с часами — помогут волонтёру найти группу."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "Your cousin is arriving on the morning train this Sunday. Tell them you'll meet them at nine and say exactly where to look for you.",
+        "sample": "I'm meeting you this Sunday at nine. Look for me by the station café.",
+        "checks": [
+          {
+            "en": "Did you say “this Sunday” without a preposition and “at nine” for the time?",
+            "ru": "Вы сказали «this Sunday» без предлога и «at nine», чтобы указать время?"
+          },
+          {
+            "en": "Did you give a clear meeting point at the station?",
+            "ru": "Вы назвали конкретное место встречи на вокзале?"
+          }
+        ],
+        "hint": {
+          "en": "Imagine a busy station. Name something your cousin can see as they get off the train.",
+          "ru": "Представьте шумный вокзал. Назовите ориентир, который будет виден сразу при выходе из поезда."
+        },
+        "why": {
+          "en": "“This Sunday at nine” gives the plan in one breath. The café makes it easy to find you in a crowd.",
+          "ru": "«This Sunday at nine» коротко передаёт день и час встречи. Кафе поможет найти вас в толпе."
+        }
+      }
+    ]
+  },
+  {
+    "id": "harbour-group-photo",
+    "title": {
+      "en": "Reschedule the harbour photo",
+      "ru": "Перенесите съёмку в гавани"
+    },
+    "goal": {
+      "en": "Suggest a new time and check that it works for everyone.",
+      "ru": "Предложите новое время и уточните, всем ли оно подходит."
+    },
+    "phrase": "Could we move it from … to …?",
+    "notice": {
+      "en": "When a plan changes, put the old time after “from” and the new one after “to”. Use “by” for the size of the change, as in “by an hour”. “Bring it forward” means make it earlier, while “push it back” means make it later. Give the new clock time too, so nobody has to guess.",
+      "ru": "При переносе встречи после «from» укажите прежнее время, а после «to» — новое. Если важно, на сколько сдвигается встреча, используйте «by», например «by an hour» — «на час». «Bring it forward» значит перенести на более раннее время, а «push it back» — на более позднее. Назовите и новый час встречи, чтобы никто не гадал."
+    },
+    "example": "Kit: Could we move the group photo from six to half past six? Toast is still at the dog groomer's.\nMia: Half past six works for me. Same place?\nKit: Yes, by the blue bench. Everyone's in the photo, even Toast!",
+    "insight": {
+      "en": "Kit asks for a later photo so the dog can join in. Mia repeats the new time and checks that the meeting point is still the same.",
+      "ru": "Кит предлагает сфотографироваться попозже, чтобы Тост тоже попал в кадр. Мия повторяет новое время и проверяет, не изменилось ли место встречи."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "“Could we bring the photo forward from seven to six?” What does the photographer want?",
+        "options": ["A photo one hour later", "A photo lasting one hour", "A photo one hour earlier"],
+        "key": "A photo one hour earlier",
+        "hint": {
+          "en": "Compare the time after “from” with the time after “to”. Which comes first on the clock?",
+          "ru": "Сравните время после «from» со временем после «to». Какой час наступит раньше?"
+        },
+        "why": {
+          "en": "Seven was the original time. Six is an hour earlier, which is what “bring forward” means here.",
+          "ru": "Изначально съёмку назначили на семь. Шесть — на час раньше. Именно это здесь означает «bring forward»."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Heavy rain is forecast. Could we move the photo ___ Monday to Tuesday? Choose from, by or at.",
+        "key": "from",
+        "hint": {
+          "en": "Monday is the original day. Which word pairs with “to” to show a change?",
+          "ru": "Сначала хотели встретиться в понедельник. Какое слово ставят в паре с «to», чтобы показать изменение?"
+        },
+        "why": {
+          "en": "“From Monday to Tuesday” after “move the photo” gives the original day first and the proposed day second.",
+          "ru": "В просьбе «move the photo from Monday to Tuesday» сначала назван прежний день съёмки, затем предложен новый."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Our first plan was a photo by the bench at six. I suggested half past six so Toast could join us, but the photographer has another job then. We've settled on a quarter past six instead. Same bench. Please bring your lanterns, and someone bring a biscuit for Toast!\nKit",
+        "prompt": "Which detail should go in the final reminder?",
+        "options": ["Meet by the bench at a quarter past six.", "Meet by the bench at six.", "Meet by the bench at half past six."],
+        "key": "Meet by the bench at a quarter past six.",
+        "hint": {
+          "en": "A suggestion can change again. Look for “settled on”, which signals a decision.",
+          "ru": "Предложение ещё может измениться. Найдите «settled on» — так говорят об окончательном решении."
+        },
+        "why": {
+          "en": "Six was the first plan. The photographer couldn't do half past six. “We've settled on” confirms a quarter past six.",
+          "ru": "Сначала хотели встретиться в шесть. В половине седьмого фотограф занят. После «We've settled on» указано окончательное время — четверть седьмого."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's Mia. The rain should stop soon. Let's push the photo back by twenty minutes, from four to twenty past four. We can still meet by the bench. Could you let the people at the bookshop know?",
+        "prompt": "What should you tell the people at the bookshop?",
+        "options": ["The photo is at twenty to four by the bench.", "The photo is at twenty past four by the bench.", "The photo is at four inside the bookshop."],
+        "key": "The photo is at twenty past four by the bench.",
+        "hint": {
+          "en": "Listen for the direction of the change. Is Mia giving the rain more time to stop?",
+          "ru": "Подумайте, на какое время логичнее перенести съёмку, если Мия предлагает переждать дождь."
+        },
+        "why": {
+          "en": "“Push the photo back” means take it later. Twenty minutes after four is twenty past four, and the bench stays the meeting point.",
+          "ru": "«Push the photo back» означает перенести съёмку на более позднее время. Через двадцать минут после четырёх будет двадцать минут пятого. Место встречи прежнее — у скамейки."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“Let's push the start back to ten minutes, from six to ten past six.” Replace the first to with by or at.",
+        "key": "by",
+        "hint": {
+          "en": "Ten minutes is the length of the delay. Ten past six is the new clock time.",
+          "ru": "Десять минут — величина задержки. Десять минут седьмого — новое время на часах."
+        },
+        "why": {
+          "en": "“Back by ten minutes” says how much later. Keep “to” before “ten past six” to name the new start time.",
+          "ru": "«Back by ten minutes» показывает, на сколько позже начнётся встреча. Перед «ten past six» оставьте «to» — дальше названо новое время."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Kit asks, “Could we move the photo from Friday to Saturday, still at six?” You can come. Confirm the new day and time, then check the place.",
+        "options": ["Friday at six works for me. Same place?", "Saturday works for me. Shall we make it seven by the bench?", "Saturday at six works for me. Still by the bench?"],
+        "key": "Saturday at six works for me. Still by the bench?",
+        "hint": {
+          "en": "Keep the hour Kit gives. Repeat the day after “to”, then ask about the landmark.",
+          "ru": "Сохраните названный Китом час. Повторите день после «to», затем уточните ориентир."
+        },
+        "why": {
+          "en": "“Saturday at six” accepts the new day and keeps the hour. “Still by the bench?” checks the one detail Kit left out.",
+          "ru": "«Saturday at six» подтверждает новый день и прежний час. «Still by the bench?» уточняет единственную деталь, о которой Кит не упомянул."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Your online lesson is at three. You need it to finish earlier, so ask to start half an hour earlier without changing its length.",
+        "options": ["Could we bring the lesson forward to half past two?", "Could we push the lesson back to half past three?", "Could we start at three and finish half an hour early?"],
+        "key": "Could we bring the lesson forward to half past two?",
+        "hint": {
+          "en": "The whole lesson needs to move. Work out what time comes thirty minutes before three.",
+          "ru": "Нужно сдвинуть весь урок. Посчитайте, сколько будет за тридцать минут до трёх."
+        },
+        "why": {
+          "en": "Half past two is thirty minutes before three. Starting then moves the whole lesson earlier. Keeping the old start and finishing early would shorten it.",
+          "ru": "Половина третьего — на тридцать минут раньше трёх. Так можно сдвинуть урок целиком. Если начать в три, а закончить раньше, урок станет короче."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Move a call to a later time. Complete “Could we ___ the call by an hour?” Use push and one more word.",
+        "key": "push back",
+        "also": ["push out"],
+        "hint": {
+          "en": "Think of the opposite of bringing the call forward. Which short word follows “push”?",
+          "ru": "Вспомните сочетание с противоположным значением к «bring forward». Какое короткое слово стоит после «push»?"
+        },
+        "why": {
+          "en": "“Push back the call by an hour” asks for a call one hour later. You may also hear “push out” for a delay at work.",
+          "ru": "«Push back the call by an hour» значит перенести звонок на час позже. В рабочих разговорах о переносе на более поздний срок встречается и «push out»."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Your ferry gets in late. Text the group to move dinner from seven to a later time of your choice. Check if everyone can still come.",
+        "sample": "My ferry's running late. Could we move dinner from seven to half past seven? Does that work for everyone?",
+        "checks": [
+          {
+            "en": "Did you put seven after “from” and a later time after “to”?",
+            "ru": "Вы поставили seven после «from», а более позднее время после «to»?"
+          },
+          {
+            "en": "Did you ask the group to confirm the new time?",
+            "ru": "Вы попросили всех подтвердить, что новое время подходит?"
+          }
+        ],
+        "hint": {
+          "en": "Give the reason in one line. Suggest a new hour or minute, then ask if it works.",
+          "ru": "Коротко объясните причину, предложите точное время и спросите, всем ли оно подходит."
+        },
+        "why": {
+          "en": "The ferry delay explains the request. Giving both times makes the change clear, and the last question leaves room for another suggestion.",
+          "ru": "Задержка парома объясняет просьбу. Оба времени названы явно, а последний вопрос даёт друзьям возможность предложить другой вариант."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "The photographer offers you an earlier slot for the harbour photo. Tell your friends it's now at five instead of six. Remind them where to meet and what to bring for Toast.",
+        "sample": "We've brought the photo forward from six to five. Meet by the blue bench at five, and bring a biscuit for Toast!",
+        "checks": [
+          {
+            "en": "Will your friends hear that the photo is an hour earlier, at five?",
+            "ru": "Друзьям будет понятно, что съёмка на час раньше, в пять?"
+          },
+          {
+            "en": "Did you name a meeting point and something to bring for the dog?",
+            "ru": "Вы назвали место встречи и сказали, что принести для собаки?"
+          }
+        ],
+        "hint": {
+          "en": "Say the old and new times together. Then repeat just the new time with a meeting point and a treat for the dog.",
+          "ru": "Сначала назовите прежнее и новое время. Затем повторите только новое, укажите место встречи и напомните об угощении для пса."
+        },
+        "why": {
+          "en": "“Brought the photo forward” signals an earlier start. Repeating “at five” next to the bench gives friends one clear plan to remember.",
+          "ru": "«Brought the photo forward» указывает на более раннее начало. Повтор «at five» вместе с ориентиром помогает запомнить, куда и во сколько прийти."
+        }
+      }
+    ]
+  }
+]

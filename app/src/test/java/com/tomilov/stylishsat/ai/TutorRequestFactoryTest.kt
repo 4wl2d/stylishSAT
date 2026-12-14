@@ -1,11 +1,33 @@
 package com.tomilov.stylishsat.ai
 
+import com.tomilov.stylishsat.curriculum.Curriculum
 import com.tomilov.stylishsat.domain.*
 import java.io.File
 import org.junit.Assert.*
 import org.junit.Test
 
 class TutorRequestFactoryTest {
+    @Test fun everydayPromptsKeepTheCorrectAuthorityAndLanguageWithoutExamFraming() {
+        val assets = listOf(File("src/main/assets"), File("app/src/main/assets")).first { it.isDirectory }
+        val book = Curriculum.load { File(assets, it).readBytes() }.book
+        for (exercise in book.pack.exercises) for (language in Language.entries) {
+            val answer = exercise.sampleAnswer ?: exercise.acceptedAnswers.first()
+            val request = TutorRequestFactory.create(exercise, answer, language)
+            val prompt = TutorPromptBuilder.build(request)
+            assertTrue(exercise.id, prompt is PromptResult.Fits)
+            prompt as PromptResult.Fits
+            assertTrue(prompt.system.contains(if (language == Language.RU) "Russian" else "English"))
+            assertFalse(prompt.system.contains("SAT"))
+            assertFalse(ChatGptHandoff.preview(request).contains("IELTS"))
+            assertTrue(prompt.text.contains(answer))
+            exercise.transcript?.let { assertTrue(prompt.text.contains(it)) }
+            if (StudyPlanner.openResponse(exercise)) {
+                assertTrue(prompt.system.contains("ungraded"))
+                assertFalse(request.authoritativeExplanation.contains("Application check"))
+            } else assertTrue(request.authoritativeExplanation.startsWith("Application check: CORRECT."))
+        }
+    }
+
     private fun bank(): ContentPack = ContentPackCodec.decode(listOf(
         File("src/main/assets/content/seed-v1.json"), File("app/src/main/assets/content/seed-v1.json")
     ).first { it.isFile }.readText())

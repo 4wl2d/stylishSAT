@@ -1,0 +1,254 @@
+[
+  {
+    "id": "harbour-say-hello",
+    "sha256": "c42a13e57484ef65a8d08ec36fbb8fd5bc85638b28f0c3fbb942d66d1edc2abc",
+    "textSha256": "80aee5b52fd0df200d3186557f2b2fa30c84863ce62f4e5309f12a2890287468",
+    "durationMs": 10578,
+    "voice": "en_US-john-medium"
+  },
+  {
+    "id": "harbour-book-delivery",
+    "sha256": "e7f38c59319fa31a0872138adb4634abc9a45283236516395789938006900f00",
+    "textSha256": "8b4fc1e5791a8662295ed44a2afcad2c74ede9250cb49fb644fbf6be490b4723",
+    "durationMs": 13609,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "harbour-book-swap",
+    "sha256": "26832b84d2bc5710be6e393c7058ea065753200d06788dcd4e9e5c7cfc909f35",
+    "textSha256": "69227adf8c727db75e84e3e404679c4f788a78d1215b79c060a9cee7af5b5758",
+    "durationMs": 14653,
+    "voice": "en_US-kristin-medium"
+  },
+  {
+    "id": "harbour-evening-walk",
+    "sha256": "46c74cf676659ed1b6e2b4535767d552e28cf55f804723d316d159d498d4054d",
+    "textSha256": "aec16e8d72ab2c852281d3b753b1628724f4af6aca2c61cb31fa61942756b8ce",
+    "durationMs": 13214,
+    "voice": "en_GB-cori-high"
+  },
+  {
+    "id": "harbour-lantern-crew",
+    "sha256": "cab9761a5cf2a6a8cb063e514c7ca3e61ccc0a4396c05185cfd71da631ed33f0",
+    "textSha256": "72ca9e3193325d374e40da7198e74b096555b934b210d81f4e05e85577ec5170",
+    "durationMs": 15048,
+    "voice": "en_US-john-medium"
+  },
+  {
+    "id": "harbour-group-photo",
+    "sha256": "6a814c62908f6adbf5dafde82177271081fc8b6332d7d0ac3a3cd5e895450fd9",
+    "textSha256": "a17357c7ee44374da83fd9f4e8d6ad89cbd4df51529ae9427f7d75c94bdf863e",
+    "durationMs": 16139,
+    "voice": "en_US-kristin-medium"
+  },
+  {
+    "id": "market-breakfast",
+    "sha256": "5f2dafba8eb0f95ee18074ea6e270f8c2d538fc5b36c05819c6f8b0c8a5a5b6e",
+    "textSha256": "42e523bd1add45ade8a590edef3c85b49259959076a16cb8c3a4779182714034",
+    "durationMs": 13887,
+    "voice": "en_US-kristin-medium"
+  },
+  {
+    "id": "market-picnic-bread",
+    "sha256": "9ea3e08f8a2050a599f3ccc2e0cbe2482c8dc409df582a176f65dc5d9c47abc1",
+    "textSha256": "5fb47829ce0ccd48c5e68dac1d47b572f220f8d0ee302692f30cae2afcbd4a7e",
+    "durationMs": 13202,
+    "voice": "en_US-john-medium"
+  },
+  {
+    "id": "market-berry-prices",
+    "sha256": "e0511f986acf84a633c0ef5b10089047bd2da45c1dfae87065fcf36a11e45236",
+    "textSha256": "d6e0726269e496c4ed46c7d25bcddcf07370cf092155b021e9e42545f27c3234",
+    "durationMs": 13876,
+    "voice": "en_US-norman-medium"
+  },
+  {
+    "id": "market-pie-filling",
+    "sha256": "cebc5e2dcb773d0c8e45f03dfff85c05de9adf83e6046107bbebd2073de0129a",
+    "textSha256": "abf8760ef4ff3392e083b0a0c0f5cc560c1b46bf3e2d0e6711f8d9397e462361",
+    "durationMs": 13144,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "market-side-swap",
+    "sha256": "3ae8935cbebd3d14c7a5edb3c12940604c35b0e7196af485c135962dc81657af",
+    "textSha256": "27dff55bc99a67ea40ce71bf0b0da2d3784ea4e0e7ed3a044994bdc433e0ed5a",
+    "durationMs": 16650,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "market-order-mixup",
+    "sha256": "ec237bc6517888d9f6935098a387957f6419c179ec6901a2a13493453c411591",
+    "textSha256": "11294bb169372bdd0ef995f268e50f826fcb1124da474f37ab116c3a485462f4",
+    "durationMs": 17161,
+    "voice": "en_US-kristin-medium"
+  },
+  {
+    "id": "streets-lantern-stall",
+    "sha256": "e1e7949a1445ebe29b2dadf01b1dc1bf4ce52ec7f238f10bba102278e78fd038",
+    "textSha256": "ce91465ef2d22b96b2f22fd0a8aa168229e443728140f6cf7f7db18d0fec95d2",
+    "durationMs": 12075,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "streets-paper-workshop",
+    "sha256": "52e5e1872f94f5dab8aa759551fa58eb6db9ee2c2ebb3807a99e022af8e5625a",
+    "textSha256": "d13f7cb6a31df59bd3d135262e46affa956f719ee11133f4e68b90f2ee50b513",
+    "durationMs": 14142,
+    "voice": "en_US-john-medium"
+  },
+  {
+    "id": "streets-meeting-gate",
+    "sha256": "7f529e87092267059135243e336b8d96c01f023faac8d66c8eeea5dfbccef743",
+    "textSha256": "ce3200bcb55abd2b7ecced3460ed34ea550374c133b5f9c302a77a38a42ffcf1",
+    "durationMs": 13829,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "streets-river-bus",
+    "sha256": "9f0df4f695e7f0860badb9bfddce8e1ef26eb6595f95b2f19e43c1eb0c25fd1a",
+    "textSha256": "24f5d914e2840af8a22160f59ead09c98e4e80b3b3e0dbb10b86ee8c7808d91a",
+    "durationMs": 15744,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "streets-missing-bag",
+    "sha256": "a8a4363f59c608ead7f32e2a00eede225a2756f4dd30e388c3d1d0dfd21caf94",
+    "textSha256": "ef244bae66573870fc3e3853b7faa3ad0829ff90ce6f5015fa29c781058d35f5",
+    "durationMs": 18066,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "streets-last-ferry",
+    "sha256": "aa0e6e6b214155dce6e93d6cc2f01c6da9b823bb3c27686c17c853d27b937c6f",
+    "textSha256": "f2810e0bfa8aa46eec6f127f6bd5a6b0a7faa72492cd5b2b9a78edfba29520aa",
+    "durationMs": 18078,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "studio-map-link",
+    "sha256": "80584b8a1c14312c6aadc47e99557ca89f402865fddadf0d495a4113167a14f3",
+    "textSha256": "32adb461a290d611a3480001dbbe13d36b9c300c3c2085ab9c8d8dbea0712fc7",
+    "durationMs": 13527,
+    "voice": "en_US-john-medium"
+  },
+  {
+    "id": "studio-print-day",
+    "sha256": "9b0085d535cad5155eb729c8219213f5590d48532c0756051556e6339ffca18e",
+    "textSha256": "d0728c5eee4a5bcfdbcaf461d9e80e589d549a0fbc0a751620b6c501f6641a04",
+    "durationMs": 13365,
+    "voice": "en_US-kristin-medium"
+  },
+  {
+    "id": "studio-shop-update",
+    "sha256": "3ccd2ab8bde9b0b241f880983fdab58a80f4288ab03d14ba8c3c2dfff61a06a9",
+    "textSha256": "6b169f926cd7301b0081190cce0af8a885f389bafe49f183926093b91936f45b",
+    "durationMs": 13934,
+    "voice": "en_US-john-medium"
+  },
+  {
+    "id": "studio-courier",
+    "sha256": "348fc1cf4f890af6fdf66e69adb41b1f567d3f2144578125f29cf5e64ffa1c78",
+    "textSha256": "0daab49aff23d26abf783e716b92122d2bffcda4445137a7804d3ba21b2cb5ef",
+    "durationMs": 13551,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "studio-priorities",
+    "sha256": "70505885b157b7c1e5419102ffff633f0b31aced4b385f438a8e25b2664e1cc9",
+    "textSha256": "ed92e838a223ce8f30adc1644a209fbe099b78a09957b6a8d04277df314973db",
+    "durationMs": 17323,
+    "voice": "en_US-john-medium"
+  },
+  {
+    "id": "studio-poster-review",
+    "sha256": "c213b794316f90f0d60a4880cd5db8e839d42241e4371b1e550ccd7f964d39e3",
+    "textSha256": "0cbab6683f3ebad134a5e407aed1fb978e9fe8d33e70abd94ba11b0dea140a66",
+    "durationMs": 15826,
+    "voice": "en_GB-cori-high"
+  },
+  {
+    "id": "radio-first-song",
+    "sha256": "fc2f38058b4ff95ebb019583096c4961a707fb0bfb8c2da6a1755a704707a436",
+    "textSha256": "780e12bb33052cf0a7948f7d48552ade47f0bdb133a2721bfcf8f830531d1c13",
+    "durationMs": 12193,
+    "voice": "en_US-norman-medium"
+  },
+  {
+    "id": "radio-ticket-window",
+    "sha256": "2c701c52444e9f70ca1388f9512fa2f3fffe2db61daabf121b8a1eb11712597d",
+    "textSha256": "cce2282fd92b0d1873e6786f21674594f256374a0c5e5e8ad7c31c00d61c8de8",
+    "durationMs": 16070,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "radio-ferry-horn",
+    "sha256": "39f6aa492c96c836cdac7ad3c402a50212a11444b70f465521f1c67439346df8",
+    "textSha256": "a780ac7a17ee5a1a329410d5ec82a62e00cef8138f6e6583c05c97638d1d18c8",
+    "durationMs": 13283,
+    "voice": "en_GB-cori-high"
+  },
+  {
+    "id": "radio-unlikely-duet",
+    "sha256": "4b8233bf3d3bd93303095cb7f829541fdfc582642fca3967f2ab3bfbc69696a1",
+    "textSha256": "9b8a19bf153af08d3ee0e3fa45ba393d40074e6b9c5655d0d23f275c783632da",
+    "durationMs": 16174,
+    "voice": "en_US-john-medium"
+  },
+  {
+    "id": "radio-folded-score",
+    "sha256": "418b1df32cc4ee1d23577924cf86bd068528919b74199a7e9d3b3e0d150e5ec9",
+    "textSha256": "42e0cc3818ce7207524b435414dc12cd23d3bacaed1b2f5850ad5bb16eb366c8",
+    "durationMs": 15478,
+    "voice": "en_US-kristin-medium"
+  },
+  {
+    "id": "radio-for-nell",
+    "sha256": "8cf80f89f56127d00b93ad61b7726b129c76ae0559cdd6524804d51a7e03ee12",
+    "textSha256": "9a4111354fcaad1f8d4910c34969a443e3f9e969de0e7e0b5d17c164861a5826",
+    "durationMs": 14074,
+    "voice": "en_US-ljspeech-high"
+  },
+  {
+    "id": "square-bench-map",
+    "sha256": "aa7e31acaa63e5b829cd1d5eb263862ba94cd10f464f3faeb09bb50d225bb0b4",
+    "textSha256": "fb2386556749708c3c56cfb394621b1de5c19583c8b7194958e4736c8f7902ac",
+    "durationMs": 13829,
+    "voice": "en_US-john-medium"
+  },
+  {
+    "id": "square-market-poll",
+    "sha256": "e3257825892e9296807ce98549a75928b1dc916e1b49fbfbfb455f367d404624",
+    "textSha256": "0d5bc3fd285d43318213d25a9a4abdf7bf30e372156d7ec3f6da213438b1554e",
+    "durationMs": 13863,
+    "voice": "en_GB-cori-high"
+  },
+  {
+    "id": "square-bread-sales",
+    "sha256": "212452fe19f9fbcb7a4241643b013138168d4b1f12e39324c01f687d8c5aa3ef",
+    "textSha256": "6666e477c5c6e0af73930820d725d79bedd63120947776aff68d5fb0f5d7c68b",
+    "durationMs": 13133,
+    "voice": "en_US-kristin-medium"
+  },
+  {
+    "id": "square-evening-music",
+    "sha256": "c50cb492fd9da8006e258a81314d811baf4d991eeea4b8104c252c0c708356a1",
+    "textSha256": "70e905b2890170f708a83b986fd52d2805cae6151f97f01c21c9805af2c66932",
+    "durationMs": 14572,
+    "voice": "en_GB-cori-high"
+  },
+  {
+    "id": "square-stage-plan",
+    "sha256": "90c3f20755797b7cb7a60904294d8201eaa681faf41284d48bb309b5d058a0bc",
+    "textSha256": "891a7eacaa516ff710fbfbe6562e9cc4e84bbca0e3f8b79c2be0867ba21b66cd",
+    "durationMs": 13087,
+    "voice": "en_GB-cori-high"
+  },
+  {
+    "id": "square-trial-deal",
+    "sha256": "89a509f05a79e6ce13570bebff6eef713ae905f79c2b9d442933a5707cb9ff42",
+    "textSha256": "50945821049b3a8f0ba8196fdb2f98b936612f3b2229b6a89062985f0b8de7c4",
+    "durationMs": 13505,
+    "voice": "en_GB-cori-high"
+  }
+]
