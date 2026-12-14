@@ -38,7 +38,7 @@ class ContentBankTest {
 
     @Test fun everyRecordingNamesItsSpeakersAndConversationsAlternateVoices() {
         val pack = content()
-        assertEquals(7, pack.version)
+        assertEquals(8, pack.version)
         val recordings = Sections.of(pack, Exam.IELTS, skillId = "ielts_listening")
         assertEquals(24, recordings.size)
         recordings.forEach { section ->

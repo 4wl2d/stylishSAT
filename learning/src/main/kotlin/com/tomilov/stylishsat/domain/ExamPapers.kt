@@ -89,7 +89,7 @@ object ExamPapers {
         }
         val number = stage.last()
         return PaperPart(
-            id = stage, title = (if (section == SatSection.RW) "Reading and Writing" else "Math") + " · Module $number", exercises = ordered,
+            id = stage, title = (if (section == SatSection.RW) "Reading and Writing" else "Math") + ", Module $number", exercises = ordered,
             timeLimitSeconds = section.seconds, oneAtATime = true, stage = stage, route = route,
             shortfall = (section.questions - ordered.size).coerceAtLeast(0),
             breakAfterSeconds = if (stage == "RW2") SAT_BREAK_SECONDS else 0,

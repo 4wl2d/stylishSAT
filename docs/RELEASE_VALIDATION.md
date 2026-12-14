@@ -1,6 +1,6 @@
 # Release validation
 
-## 0.6.0 local verification · 2026-12-13
+## 0.6.0 local verification: 2026-12-13
 
 This is a local source build with Android version code 13. The [published 0.5.0 release](https://github.com/4wl2d/stylishSAT/releases/tag/v0.5.0) remains unchanged. The local QA copies used a disposable test certificate. They cannot be used to update an official installation.
 

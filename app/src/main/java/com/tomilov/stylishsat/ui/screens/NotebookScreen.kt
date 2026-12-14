@@ -82,15 +82,15 @@ fun NotebookScreen(s: StudyUiState, vm: StudyViewModel, openAttempt: (String) ->
                     Meta(listOfNotNull(skill, shortDate(StudyRhythm.day(attempt, java.time.ZoneId.systemDefault()), l),
                         if (attempt.errorType == "SKIPPED") l.label("skipped", "пропуск") else null,
                         if (attempt.workId in marked) l.label("marked", "отмечено") else null,
-                        entry?.cause?.let { causeLabel(it, l) }).joinToString(" · "))
+                        entry?.cause?.let { causeLabel(it, l) }).joinToString(", "))
                     prompt?.let { Text(it, style = StudyType.Small, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                    Text(l.label("You: ", "Вы: ") + attempt.answer.ifBlank { "—" }, style = StudyType.Small.copy(fontSize = 13.sp),
+                    Text(l.label("You: ", "Вы: ") + attempt.answer.studyText().ifBlank { "—" }, style = StudyType.Small.copy(fontSize = 13.sp),
                         color = if (attempt.correct == true) c.ink else c.bad, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val status = listOfNotNull(
                         if (entry?.note?.isNotBlank() == true) l.label("note written", "заметка") else null,
                         if (entry?.queuedExerciseId != null) l.label("follow-up queued", "в очереди") else null,
                         if (entry?.resolved == true) l.label("resolved", "разобрано") else null)
-                    if (status.isNotEmpty()) Meta(status.joinToString(" · "), color = c.ink)
+                    if (status.isNotEmpty()) Meta(status.joinToString(", "), color = c.ink)
                 }
             }
         }
@@ -123,7 +123,7 @@ fun AttemptReviewScreen(s: StudyUiState, vm: StudyViewModel, attemptId: String, 
             GlyphButton(Glyph.ArrowLeft, l.label("Back", "Назад"), close)
             Column(Modifier.weight(1f).padding(horizontal = 6.dp)) {
                 Text(s.pack?.skills?.firstOrNull { it.id == attempt.skillId }?.title?.text(l) ?: attempt.skillId, style = StudyType.Strong, color = c.ink, maxLines = 1)
-                Meta(l.label("Saved answer · question v${attempt.exerciseVersion}", "Сохранённый ответ · задание v${attempt.exerciseVersion}"), maxLines = 1)
+                Meta(l.label("Saved answer: question v${attempt.exerciseVersion}", "Сохранённый ответ: задание v${attempt.exerciseVersion}"), maxLines = 1)
             }
         }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 28.dp),
@@ -135,7 +135,7 @@ fun AttemptReviewScreen(s: StudyUiState, vm: StudyViewModel, attemptId: String, 
             }
             Meta(listOfNotNull(when (attempt.correct) { true -> l.label("Correct", "Верно"); false -> l.label("Not correct", "Неверно"); null -> if (attempt.errorType == "SKIPPED") l.label("Skipped", "Пропущено") else l.label("Saved for review", "Сохранено для разбора") },
                 "${attempt.elapsedSeconds}s", if (attempt.hintsUsed > 0) l.label("with hint", "с подсказкой") else null,
-                if (attempt.isRepeat) l.label("repeat", "повтор") else null).joinToString(" · "), color = if (attempt.correct == false) c.bad else c.ink)
+                if (attempt.isRepeat) l.label("repeat", "повтор") else null).joinToString(", "), color = if (attempt.correct == false) c.bad else c.ink)
             exercise.passage?.let { passage ->
                 Disclosure(l.label("Passage", "Текст"), "${AnswerChecker.wordCount(passage)}") {
                     SelectionContainer { Text(passage, style = StudyType.Reading.copy(fontSize = 16.sp, lineHeight = 26.sp), color = c.ink) }
@@ -146,7 +146,7 @@ fun AttemptReviewScreen(s: StudyUiState, vm: StudyViewModel, attemptId: String, 
             exercise.chart?.let { Chart(it, l) }
             exercise.figure?.let { FigureView(it) }
             exercise.group?.let { GroupContext(it, mapOf(exercise.id to 1)) }
-            Text(exercise.prompt, style = StudyType.Question.copy(fontSize = 19.sp, lineHeight = 28.sp), color = c.ink)
+            Text(exercise.prompt.studyText(), style = StudyType.Question.copy(fontSize = 19.sp, lineHeight = 28.sp), color = c.ink)
             if (exercise.type == ExerciseType.MULTIPLE_CHOICE) ReviewOptions(exercise, attempt.answer)
             AnswerPair(l.label("You", "Вы"), if (attempt.answer.isBlank()) l.label("(blank)", "(пусто)") else optionLabel(exercise, attempt.answer), wrong = attempt.correct?.not())
             if (exercise.acceptedAnswers.isNotEmpty()) AnswerPair(l.label("Key", "Ключ"), exercise.acceptedAnswers.joinToString(" / ") { optionLabel(exercise, it) }, wrong = false)
@@ -159,7 +159,7 @@ fun AttemptReviewScreen(s: StudyUiState, vm: StudyViewModel, attemptId: String, 
             }
             if (exercise.type == ExerciseType.WRITING && attempt.answer.isNotBlank())
                 StudyButton(l.label("Check and revise", "Проверить и доработать"), { openRevision(attempt.id) }, Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true, arrow = true)
-            if (marked) StudyButton(l.label("Marked for review · unmark", "Отмечено для повторения · снять отметку"), { attempt.workId?.let(vm::toggleMark) },
+            if (marked) StudyButton(l.label("Remove review flag", "Снять отметку о повторении"), { attempt.workId?.let(vm::toggleMark) },
                 Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true, glyph = Glyph.Bookmark)
             if (mistake) NotebookTools(s, vm, attempt, exercise, entry)
         }
@@ -212,13 +212,13 @@ private fun NotebookTools(s: StudyUiState, vm: StudyViewModel, attempt: Attempt,
         else s.pack?.exercises?.firstOrNull { it.id == id && it.exam == entry.exam }
     }
     if (queued != null) MarginNote {
-        Meta(if (entry.queuedFromFamily) l.label("Queued · same family", "В очереди · та же семья") else l.label("Queued · similar question in this skill", "В очереди · похожее задание навыка"))
-        Text(queued.prompt, style = StudyType.Small, color = c.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Meta(if (entry.queuedFromFamily) l.label("Queued: same question family", "В очереди: задание из той же группы") else l.label("Queued: similar question in this skill", "В очереди: похожее задание на тот же навык"))
+        Text(queued.prompt.studyText(), style = StudyType.Small, color = c.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
         val answered = s.examAttempts.any { it.exerciseId == queued.id && it.exerciseVersion == queued.version && it.timestampEpochMillis >= (entry.queuedAt ?: 0) }
         if (answered) Meta(l.label("Answered", "Решено"), color = c.good)
     } else StudyButton(l.label("Queue a fresh question from this family", "Поставить в очередь новое задание этой семьи"), { vm.review.queueFollowUp(attempt.id, exercise) },
         Modifier.fillMaxWidth(), tone = Tone.Ink, compact = true, glyph = Glyph.Plus)
-    StudyButton(if (entry?.resolved == true) l.label("Resolved · reopen", "Разобрано · вернуть") else l.label("Mark as resolved", "Отметить как разобранное"),
+    StudyButton(if (entry?.resolved == true) l.label("Reopen resolved question", "Вернуть задание в разбор") else l.label("Mark as resolved", "Отметить как разобранное"),
         { vm.review.resolveMistake(attempt.id, entry?.resolved != true) }, Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true, glyph = if (entry?.resolved == true) Glyph.Check else null)
     Text(l.label("Notes and follow-ups never change the saved result, the key or your skill level.", "Заметки и повторения не меняют сохранённый результат, ключ или уровень навыка."),
         style = StudyType.Small, color = c.inkSoft)

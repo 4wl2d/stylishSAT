@@ -10,6 +10,12 @@ Read README.md and docs/DEVELOPMENT.md first. Inspect current source, keep chang
 - Never invent expert review, student results, benchmark measurements or device support. A build pass is not educational acceptance.
 - Keep optional models out of Git/APKs. Preserve immutable model revisions, sizes, checksums and upstream terms.
 
+## Text and screenshots
+
+- Never use the middle dot (U+00B7) anywhere in the project, including UI, translations, prompts, content, examples, fixtures, filenames, docs, artwork and screenshots. Encoded spellings are prohibited too. Refer to it by code point only. Use punctuation that fits the sentence, commas for lists and × for multiplication. Check generated output and review images visually.
+- Keep both READMEs free of version numbers and release notes. Link the download button to GitHub's latest release. Put release details in CHANGELOG.md and on GitHub Releases.
+- Preserve historical data and frozen test hashes. Format archived text for display only; never rewrite learner input or saved keys.
+
 ## Version and release rules
 
 - Follow docs/VERSIONING.md. `version.properties` is the only app-version source; never hardcode a second version in Gradle.

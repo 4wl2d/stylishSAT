@@ -54,7 +54,7 @@ fun SettingsScreen(s: StudyUiState, vm: StudyViewModel, back: () -> Unit) {
         Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()
             .padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(34.dp)) {
             if (s.exam.isExam) ProfileSection(s, vm, Modifier.rise(0))
-            else Section(l.label("Free Roam · minutes a day", "Free Roam · минут в день"), Modifier.rise(0)) {
+            else Section(l.label("Free Roam: minutes a day", "Free Roam: минут в день"), Modifier.rise(0)) {
                 Segmented(listOf(5, 10, 15, 20).map { it to "$it" }, s.profile.dailyMinutes, { value ->
                     vm.saveProfile(s.profile.copy(dailyMinutes = value))
                 }, Modifier.fillMaxWidth(), fill = true)
@@ -176,7 +176,7 @@ private fun ModelsSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifie
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(spec.name, style = StudyType.Strong, color = c.ink)
-                        Meta("${sizeLabel(spec.sizeBytes)} · SHA-256")
+                        Meta("${sizeLabel(spec.sizeBytes)}, SHA-256")
                     }
                     when {
                         downloading?.modelId == spec.id -> StudyButton(l.label("Pause", "Пауза"), vm.runtime.downloads::cancel, tone = Tone.Quiet, compact = true, glyph = Glyph.Pause)
@@ -252,8 +252,8 @@ private fun ContentSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifi
     Section(l.label("Content", "Материалы"), modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("${pack.title.text(l)} · v${pack.version}", style = StudyType.Strong, color = c.ink)
-                Hint(l.label("${pack.exercises.size} tasks · ${pack.lessons.size} lessons", "${pack.exercises.size} заданий · ${pack.lessons.size} уроков"))
+                Text("${pack.title.text(l)}, v${pack.version}", style = StudyType.Strong, color = c.ink)
+                Hint(l.label("${pack.exercises.size} tasks, ${pack.lessons.size} lessons", "${pack.exercises.size} заданий, ${pack.lessons.size} уроков"))
             }
             if (s.exam.isExam) StudyButton(l.label("Import", "Импорт"), { importLauncher.launch(arrayOf("application/json", "text/plain")) }, tone = Tone.Quiet, compact = true)
         }
@@ -397,7 +397,7 @@ private fun AboutSection(s: StudyUiState, modifier: Modifier = Modifier) {
                 l.label("Licenses & content provenance", "Лицензии и происхождение материалов") to {
                     licensesValue = listOf("licenses/whisper-LICENSE.txt", "licenses/content-notices.txt").joinToString("\n\n") { path -> runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }.getOrDefault(path) }
                 },
-                "SAT · College Board ↗" to { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure".toUri())) }.getOrNull() },
+                "SAT: College Board ↗" to { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure".toUri())) }.getOrNull() },
                 "IELTS Academic ↗" to { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://ielts.org/take-a-test/test-types/ielts-academic-test".toUri())) }.getOrNull() },
             )
             rows.take(if (s.exam.isExam) rows.size else 1).forEach { (title, action) ->

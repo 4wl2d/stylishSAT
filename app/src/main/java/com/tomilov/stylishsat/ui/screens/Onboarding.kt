@@ -104,7 +104,7 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, start: (shortDiagnosti
                     0 -> {
                         Wordmark(Modifier.rise(0))
                         WelcomeArt()
-                        Question("Language · Язык", 1)
+                        Question("Language / Язык", 1)
                         Choice("English", null, l == Language.EN, 2) { vm.selectLanguage(Language.EN); advance(0) }
                         Choice("Русский", null, l == Language.RU, 3) { vm.selectLanguage(Language.RU); advance(0) }
                     }
@@ -114,8 +114,8 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, start: (shortDiagnosti
                             style = StudyType.Body, color = c.inkSoft)
                         Choice("Free Roam", l.label("Everyday English in Port Linden. Explore at your own pace.",
                             "Английский для жизни. Исследуйте Порт-Линден в своём темпе."), pickedModeValue == Exam.FREE_ROAM, 1) { choose(Exam.FREE_ROAM) }
-                        Choice("SAT", l.label("Reading & Writing · Math", "Чтение и письмо · Математика"), pickedModeValue == Exam.SAT, 2) { choose(Exam.SAT) }
-                        Choice("IELTS Academic", l.label("Reading · Listening · Writing · Speaking", "Чтение · Аудирование · Письмо · Устная речь"), pickedModeValue == Exam.IELTS, 3) { choose(Exam.IELTS) }
+                        Choice("SAT", l.label("Reading & Writing, Math", "Чтение и письмо, математика"), pickedModeValue == Exam.SAT, 2) { choose(Exam.SAT) }
+                        Choice("IELTS Academic", l.label("Reading, Listening, Writing, Speaking", "Чтение, аудирование, письмо, устная речь"), pickedModeValue == Exam.IELTS, 3) { choose(Exam.IELTS) }
                     }
                     2 -> {
                         Question(l.label("Minutes a day?", "Сколько минут в день?"), 0)

@@ -111,7 +111,7 @@ internal fun SceneSource.toScene(district: District, number: Int, clip: VoiceNot
             prompt = task.prompt, passage = task.text?.takeIf { !audio }, options = task.options,
             acceptedAnswers = listOfNotNull(task.key) + task.also, hints = listOf(task.hint),
             explanation = task.why, expectedSeconds = kind.seconds,
-            author = "StylishSAT · Port Linden · v1", sampleAnswer = task.sample, criteria = task.checks,
+            author = "StylishSAT: Port Linden (v1)", sampleAnswer = task.sample, criteria = task.checks,
             taskChecklist = if (kind == RoamKind.WRITE) task.checks.mapIndexed { index, text ->
                 TaskCheck("$identity.$index", CheckKind.TASK_PART, text)
             } else emptyList(),

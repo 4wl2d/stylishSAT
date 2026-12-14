@@ -170,7 +170,7 @@ class StudyJourneyDeviceTest {
         val original = state.session!!.exercises
         assertEquals(4, original.size)
         repeat(original.size) { index ->
-            tap("Skip · don't know yet")
+            tap("Skip this question")
             tap(if (index == original.lastIndex) "Finish" else "Continue")
         }
         assertFalse(state.profile.diagnosticCompleted)
@@ -185,7 +185,7 @@ class StudyJourneyDeviceTest {
     @Test fun focusedWritingKeepsItsPlanAndInlineCheckInTheRevisionThread() {
         open(Settings(Exam.IELTS, Language.EN, onboarded = true))
         tap("Practice", scroll = true)
-        tap("Writing · Task 1", scroll = true)
+        tap("Writing: Task 1", scroll = true)
         assertEquals(ExamFocus.VISUAL, state.session!!.focus)
         tap("Plan your answer", scroll = true)
         compose.onNode(hasSetTextAction() and hasText("Working, not an answer")).performTextInput("Compare the two trends.")

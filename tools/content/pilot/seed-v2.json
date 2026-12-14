@@ -3,8 +3,8 @@
   "id": "stylishsat-original-pilot",
   "version": 2,
   "title": {
-    "en": "Original study pilot · expert review pending",
-    "ru": "Авторский учебный пилот · ожидает проверки специалистом"
+    "en": "Original study pilot | expert review pending",
+    "ru": "Авторский учебный пилот | ожидает проверки специалистом"
   },
   "reviewStatus": "AI_DRAFT_MACHINE_VALIDATED",
   "skills": [

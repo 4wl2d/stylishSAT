@@ -47,7 +47,7 @@ internal fun Drafts(s: StudyUiState, vm: StudyViewModel, resume: () -> Unit, mod
                 val title = exercise?.let { ex -> s.pack?.skills?.firstOrNull { it.id == ex.skillId }?.title?.text(l) } ?: l.label("Saved response", "Сохранённый ответ")
                 Column(Modifier.animateItem().width(250.dp).clip(RoundedCornerShape(20.dp)).background(c.raised).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Meta(title)
-                    Text(exercise?.prompt ?: "", style = StudyType.Small, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, minLines = 2)
+                    Text(exercise?.prompt?.studyText() ?: "", style = StudyType.Small, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, minLines = 2)
                     Text(draft.text.ifBlank {
                         if (draft.recordingPath != null || draft.recordingPaths.isNotEmpty()) l.label("Recording saved", "Запись сохранена") else l.label("Time and hints saved", "Время и подсказки сохранены")
                     }, style = StudyType.Small.copy(fontSize = 13.sp), color = c.inkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -92,8 +92,8 @@ internal fun RevisionDrafts(s: StudyUiState, open: (String) -> Unit) {
             val prompt = s.pack?.exercises?.firstOrNull { it.id == draft.exerciseId }?.prompt.orEmpty()
             Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(20.dp), c.raised) { open(draft.workId) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Meta(l.label("Version ${draft.number} · ${AnswerChecker.wordCount(draft.text)} words", "Версия ${draft.number} · ${AnswerChecker.wordCount(draft.text)} слов"))
-                    Text(prompt, style = StudyType.Small, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Meta(l.label("Version ${draft.number}, ${AnswerChecker.wordCount(draft.text)} words", "Версия ${draft.number}, ${AnswerChecker.wordCount(draft.text)} слов"))
+                    Text(prompt.studyText(), style = StudyType.Small, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 GlyphIcon(Glyph.ChevronRight, tint = c.inkSoft, size = 18.dp)
             }

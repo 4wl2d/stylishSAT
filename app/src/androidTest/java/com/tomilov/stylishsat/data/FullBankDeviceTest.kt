@@ -36,25 +36,32 @@ class FullBankDeviceTest {
         } finally { db.close() }
     }
 
+    // Recreate the published bytes in the migration test, including the old title and math separators.
+    private fun originalPack(name: String): String {
+        val separator = " ${0xB7.toChar()} "
+        return instrumentation.context.assets.open(name).bufferedReader().use { it.readText() }
+            .replace(" | ", separator).replace(" * ", separator)
+    }
+
     @Test fun actualPilotUpdateRetainsEveryVersionAndPrivateDraft(): Unit = runBlocking {
-        val oldRaw = instrumentation.context.assets.open("seed-v2.json").bufferedReader().use { it.readText() }
+        val oldRaw = originalPack("seed-v2.json")
         val old = ContentPackCodec.decode(oldRaw)
         val db = Room.inMemoryDatabaseBuilder(context, StudyDatabase::class.java).build()
         try {
             val repository = ContentRepository(context, db)
             repository.importPack(oldRaw)
-            val previousFullRaw = instrumentation.context.assets.open("full-bank-v3.json").bufferedReader().use { it.readText() }
+            val previousFullRaw = originalPack("full-bank-v3.json")
             val previousFull = repository.importPack(previousFullRaw)
             val exercise = old.exercises.first { it.type == ExerciseType.WRITING }
             val draft = StudyDraft(exercise.exam, exercise.id, exercise.version,
                 "Preserved essay with English and русский текст.\nSecond paragraph.", workId = "pilot-test-work", elapsedSeconds = 321)
             db.dao().put(StoredRecord("draft:${draft.key}", "draft", exercise.exam.name, storageJson.encodeToString(draft)))
             val current = repository.initialize()
-            assertEquals(7, current.version)
+            assertEquals(8, current.version)
             assertEquals(3, current.schemaVersion)
             assertEquals(884, current.exercises.size)
             assertEquals(48, current.lessons.size)
-            assertEquals(listOf(2, 3, 7), db.dao().packs().map { it.version }.sorted())
+            assertEquals(listOf(2, 3, 8), db.dao().packs().map { it.version }.sorted())
             assertTrue(repository.allExercises().containsAll(old.exercises))
             assertTrue(repository.allExercises().containsAll(previousFull.exercises))
             assertEquals(draft, storageJson.decodeFromString<StudyDraft>(db.dao().records().single().payload))

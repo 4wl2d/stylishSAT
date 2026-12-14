@@ -17,7 +17,7 @@ object ChatGptHandoff {
 
     fun copy(context: Context, text: String) {
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(
-            ClipData.newPlainText("StylishSAT · ChatGPT prompt", text),
+            ClipData.newPlainText("StylishSAT: ChatGPT prompt", text),
         )
     }
 

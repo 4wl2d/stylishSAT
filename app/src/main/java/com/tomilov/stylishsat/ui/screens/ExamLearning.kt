@@ -40,7 +40,7 @@ internal fun QuickExamRound(s: StudyUiState, today: Long, start: () -> Unit) {
         PracticeReason.REPAIR -> l.label("Start with a different question in $skill.", "Сначала другой вопрос по теме «$skill».")
         PracticeReason.DUE -> l.label("Start with $skill and try without hints.", "Начните с темы «$skill» без подсказок.")
         else -> round.exercises.mapNotNull { item -> s.pack?.skills?.firstOrNull { it.id == item.skillId }?.section }
-            .distinct().joinToString(" · ")
+            .distinct().joinToString(", ")
     }
     Row(Modifier.fillMaxWidth().rise(2).tapSurface(RoundedCornerShape(20.dp), c.raised, role = Role.Button, onClick = start)
         .padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -51,7 +51,7 @@ internal fun QuickExamRound(s: StudyUiState, today: Long, start: () -> Unit) {
             Text(name, style = StudyType.Strong, color = c.ink)
             Text(explanation, style = StudyType.Small, color = c.inkSoft)
             val count = round.exercises.size
-            Meta(l.label("$count questions", "Заданий: $count") + " · ≈ " + minutes((round.expectedSeconds + 59) / 60, l))
+            Meta(l.label("$count questions", "Заданий: $count") + ", ≈ " + minutes((round.expectedSeconds + 59) / 60, l))
         }
         GlyphIcon(Glyph.ArrowRight, size = 18.dp)
     }
@@ -116,7 +116,7 @@ internal fun ExamPracticeSheet(
                 .padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(focus.title.text(l), style = StudyType.Strong, color = c.ink)
-                    Meta("$kind  ·  ≈ " + minutes((round.expectedSeconds + 59) / 60, l))
+                    Meta("$kind, ≈ " + minutes((round.expectedSeconds + 59) / 60, l))
                 }
                 GlyphIcon(Glyph.ArrowRight, size = 18.dp)
             }

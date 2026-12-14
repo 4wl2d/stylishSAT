@@ -70,7 +70,7 @@ fun RevisionScreen(s: StudyUiState, vm: StudyViewModel, workId: String, close: (
             GlyphButton(Glyph.Close, l.label("Close", "Закрыть"), close)
             Column(Modifier.weight(1f).padding(horizontal = 6.dp)) {
                 Text(l.label("Check and revise", "Проверка и доработка"), style = StudyType.Strong, color = c.ink)
-                Meta(l.label("${saved.size} saved version(s)", "сохранённых версий: ${saved.size}") + if (draft != null) l.label(" · draft open", " · есть черновик") else "", maxLines = 1)
+                Meta(l.label("${saved.size} saved version(s)", "сохранённых версий: ${saved.size}") + if (draft != null) l.label(", draft open", ", есть черновик") else "", maxLines = 1)
             }
         }
         Segmented(listOf(RevisionTab.Check to l.label("Check", "Проверка"), RevisionTab.Revise to l.label("Revise", "Правка"), RevisionTab.Compare to l.label("Compare", "Сравнение")),
@@ -91,7 +91,7 @@ private fun TaskSummary(exercise: Exercise?, l: Language) {
         return
     }
     Disclosure(l.label("Task", "Задание"), "v${exercise.version}") {
-        SelectionContainer { Text(exercise.prompt, style = StudyType.Reading.copy(fontSize = 16.sp, lineHeight = 25.sp), color = c.ink) }
+        SelectionContainer { Text(exercise.prompt.studyText(), style = StudyType.Reading.copy(fontSize = 16.sp, lineHeight = 25.sp), color = c.ink) }
         exercise.chart?.let { Chart(it, l) }
         exercise.figure?.let { FigureView(it) }
     }
@@ -101,7 +101,7 @@ private fun TaskSummary(exercise: Exercise?, l: Language) {
 private fun LengthLine(exercise: Exercise?, text: String, l: Language) {
     val words = AnswerChecker.wordCount(text)
     val target = exercise?.minWords
-    Meta(if (target == null) l.label("$words words", "$words слов") else l.label("$words words · the task asks for at least $target", "$words слов · задание просит не меньше $target"),
+    Meta(if (target == null) l.label("$words words", "$words слов") else l.label("$words words, the task asks for at least $target", "$words слов, по заданию нужно не меньше $target"),
         color = if (target != null && words < target) Study.colors.warn else Study.colors.inkSoft)
 }
 
@@ -130,7 +130,7 @@ private fun ColumnScope.CheckTab(
         checklist.forEach { check ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Meta(checkKindLabel(check.kind, l))
-                Text(check.text.text(l), style = StudyType.Body, color = c.ink)
+                Text(check.text.text(l).studyText(), style = StudyType.Body, color = c.ink)
                 MarkChips(selected.checks[check.id], l) { vm.review.markCheck(selected.workId, selected.number, check.id, it) }
             }
             Hairline()
@@ -157,7 +157,7 @@ private fun VersionChips(saved: List<WritingRevision>, selected: Int, l: Languag
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         saved.forEach { version ->
             val on = version.number == selected
-            Text(if (version.number == 1) l.label("V1 · submitted", "V1 · отправлено") else "V${version.number}",
+            Text(if (version.number == 1) l.label("V1 (submitted)", "V1 (отправлено)") else "V${version.number}",
                 Modifier.tapSurface(RoundedCornerShape(50), if (on) c.ink else c.sunken, role = Role.Tab) { select(version.number) }
                     .semantics { this.selected = on }.padding(horizontal = 14.dp, vertical = 9.dp),
                 style = StudyType.Button.copy(fontSize = 14.sp), color = if (on) c.paper else c.ink)
@@ -216,7 +216,7 @@ private fun ColumnScope.ReviseTab(
         TaskSummary(exercise, l)
         val focus = latest?.let { Revisions.focus(checklist, it.checks) }.orEmpty()
         if (latest != null && (focus.isNotEmpty() || latest.plan.isNotBlank())) MarginNote {
-            Meta(l.label("Fix first · from version ${latest.number}", "Исправить сначала · по версии ${latest.number}"))
+            Meta(l.label("What to fix first in V${latest.number}", "Что исправить в первую очередь в V${latest.number}"))
             focus.forEach { Text("• " + it.text.text(l), style = StudyType.Small, color = c.ink) }
             if (latest.plan.isNotBlank()) Text(latest.plan, style = StudyType.Small, color = c.inkSoft)
         } else if (latest != null && checklist.isNotEmpty()) Text(l.label("Mark the checks for version ${latest.number} first to see what to fix.",
@@ -271,7 +271,7 @@ private fun ColumnScope.CompareTab(s: StudyUiState, checklist: List<TaskCheck>, 
             SectionLabel(l.label("Your checks", "Ваши отметки"))
             checklist.forEach { check ->
                 Row(verticalAlignment = Alignment.Top) {
-                    Text(check.text.text(l), Modifier.weight(1f), style = StudyType.Small, color = c.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(check.text.text(l).studyText(), Modifier.weight(1f), style = StudyType.Small, color = c.ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.width(10.dp))
                     Text("${markLabel(before.checks[check.id], l)} → ${markLabel(after.checks[check.id], l)}", style = StudyType.Mono.copy(fontSize = 12.sp), color = c.inkSoft)
                 }

@@ -1,14 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
-<title id="title">StylishSAT</title><desc id="desc">A little practice. A clearer path. Offline SAT and IELTS practice for Android.</desc>
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#F5F7EF"/><stop offset="1" stop-color="#E7EFD8"/></linearGradient></defs>
-<rect width="1200" height="400" rx="28" fill="url(#bg)"/>
-<circle cx="1050" cy="50" r="220" fill="#E3EAA2"/>
-<path d="M825 295C830 226 929 286 943 207S1060 197 1080 114" fill="none" stroke="#285B48" stroke-width="5" stroke-linecap="round"/>
-<g fill="#285B48"><circle cx="825" cy="295" r="10"/><circle cx="943" cy="207" r="10"/><circle cx="1080" cy="114" r="10"/></g>
-<rect x="800" y="112" width="107" height="44" rx="22" fill="#FFF"/><text x="853" y="140" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#486050">one step</text>
-<rect x="974" y="284" width="132" height="44" rx="22" fill="#FFF"/><text x="1040" y="312" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#486050">every day</text>
-<text x="72" y="90" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#285B48">STYLISHSAT</text>
-<text x="68" y="172" font-family="Arial,sans-serif" font-size="56" font-weight="700" fill="#233D31">A little practice.</text>
-<text x="68" y="240" font-family="Arial,sans-serif" font-size="56" font-weight="700" fill="#233D31">A clearer path.</text>
-<text x="72" y="310" font-family="Arial,sans-serif" font-size="22" fill="#5F6C5E">SAT &amp; IELTS Academic · Offline · Android</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 296" width="1200" height="296" role="img" aria-labelledby="title">
+  <title id="title">StylishSAT: Free Roam, SAT and IELTS Academic</title>
+  <defs>
+    <clipPath id="frame"><rect width="1200" height="296" rx="32"/></clipPath>
+    <g id="house">
+      <path fill="#fff7de" d="M0 0h46v32H0z"/>
+      <path fill="#f36844" d="M-4 0 8-15h31L50 0z"/>
+      <path fill="#102827" d="M6 7h8v10H6zm13 0h8v25h-8zm13 0h8v10h-8z"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="296" fill="#111c1d"/>
+    <path fill="#98ddd4" d="M614 0h586v296H533z"/>
+    <circle cx="1030" cy="122" r="90" fill="#ff6843"/>
+    <path fill="#fff7de" d="M634 91h70v6h-70zm13-7h35v7h-35zm231-13h68v7h-68zm21-7h30v7h-30zm224 37h77v6h-77zm16-7h41v7h-41z"/>
+    <path d="M859 39q9-2 15 5 5-9 15-10m-49 28q6-2 10 3 3-6 11-7m270-9q10-2 15 5 5-9 15-10" stroke="#182829" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path fill="#26787c" d="M555 181 703 116l105 47 68-34 75 43 81-29 45 9 88-42 55 15v83H555z"/>
+    <path fill="#124346" d="m612 150 105-12 101 41 81-27 66 25 137-14 99-39v75H612z"/>
+    <path fill="#108889" d="M545 187h655v109H525z"/>
+    <path fill="#0f2122" d="M553 144h95l47 14 80-8 65 21 13 23H535zm534 34 51-27 62-12v54h-142z"/>
+    <use href="#house" x="642" y="133"/><use href="#house" x="797" y="145"/><use href="#house" x="1136" y="146"/>
+    <path fill="#ffe692" d="M701 59 617 39l-11 42 95-16z"/>
+    <path fill="#f9f2db" d="M712 71h41l13 101h-67z"/>
+    <path fill="#ff643e" d="M709 96h47l3 22h-53zm-6 45h59l3 21h-65z"/>
+    <path fill="#111c1d" d="M699 68h67v11h-67zm8-21h51v21h-51zm-8 0 33-22 34 22zm31-34h4v17h-4zm-1 72h7v9h-7zm0 40h7v10h-7zm-38 39h83v12h-83z"/>
+    <path fill="#faff84" d="M714 52h10v12h-10zm14 0h10v12h-10zm14 0h10v12h-10z"/>
+    <path fill="#a9ecdc" d="M782 208h102v3H782zm243-8h91v3h-91zm91 23h61v4h-61zm-246 43h91v4h-91zm180 10h118v3h-118zm-403-50h99v4h-99zm105 19h84v3h-84z"/>
+    <path fill="#111c1d" d="M969 87h5v145h-5zM877 228h198l-22 24H908z"/>
+    <path fill="#fff8df" d="m961 102-75 117h75z"/>
+    <path fill="#e0ff39" d="m982 134 68 85h-68z"/>
+    <path fill="#ff6943" d="m974 87 32 10-32 10z"/>
+    <path stroke="#fdf4dd" stroke-width="4" d="M927 236h95"/>
+    <path fill="#111c1d" d="M585 0h40l-77 296H510zm-30 248 61-32 32 13 61-20 44 30 47 1 94 56H526z"/>
+    <path fill="#365052" d="m605 270 51-23 46 9 25-8 76 48H574z"/>
+    <g font-family="Arial, Helvetica, sans-serif">
+      <text x="60" y="74" font-size="21" font-weight="bold" letter-spacing="4" fill="#ddff3e">OFFLINE / ANDROID</text>
+      <text x="55" y="177" font-size="95" font-weight="bold" letter-spacing="-5" fill="#fffdf3">Stylish<tspan fill="#ddff3e">SAT</tspan></text>
+      <text x="61" y="233" font-size="25" fill="#d8e5df">Free Roam   /   SAT   /   IELTS Academic</text>
+    </g>
+  </g>
 </svg>

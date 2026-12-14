@@ -146,11 +146,11 @@ internal fun ResultBar(result: AnswerResult, exercise: Exercise, session: StudyS
 @Composable
 internal fun Explanation(exercise: Exercise, l: Language) {
     val c = Study.colors
-    SelectionContainer { Text(exercise.explanation.text(l), style = StudyType.Body, color = c.ink) }
+    SelectionContainer { Text(exercise.explanation.text(l).studyText(), style = StudyType.Body, color = c.ink) }
     exercise.evidence?.let { MarginNote(rule = c.inkSoft) { Meta(l.label("Evidence", "Подтверждение")); Text(it, style = StudyType.Reading.copy(fontSize = 16.sp, lineHeight = 25.sp), color = c.ink) } }
     if (exercise.typicalErrors.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Meta(l.label("Common slips", "Типичные ошибки"))
-        exercise.typicalErrors.forEach { Text("• ${it.text(l)}", style = StudyType.Small, color = c.ink) }
+        exercise.typicalErrors.forEach { Text("• ${it.text(l).studyText()}", style = StudyType.Small, color = c.ink) }
     }
 }
 

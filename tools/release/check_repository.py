@@ -9,6 +9,14 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Include source escapes, HTML entities and percent-encoded UTF-8, even in new text formats.
+MIDDLE_DOT = re.compile(
+    chr(0xB7) + r'|\\(?:u0{2,6}b7|xb7|[ux]\{0*b7\}|N\{MIDDLE DOT\})'
+    r'|&(?:middot|centerdot|#0*183|#x0*b7);|%c2%[b]7',
+    re.IGNORECASE,
+)
+
+
 def git(*args):
     return subprocess.check_output(['git', '-C', str(ROOT), *args], text=True).strip()
 
@@ -45,8 +53,19 @@ def main():
         total += p.stat().st_size
         if p.stat().st_size > 10 * 1024 * 1024:
             errors.append('File exceeds 10 MiB public-source budget: ' + relative)
+        if MIDDLE_DOT.search(relative):
+            errors.append('Prohibited U+00B7 in path: ' + relative)
+        data = p.read_bytes()
+        if b'\0' in data:  # Binary assets, including screenshots, need visual review.
+            continue
+        text = data.decode('utf-8')
+        match = MIDDLE_DOT.search(text)
+        if match:
+            line = text.count('\n', 0, match.start()) + 1
+            errors.append(f'Prohibited U+00B7: {relative}:{line}')
+        if relative in {'README.md', 'docs/README.ru.md'} and re.search(r'\b[vV]?\d+\.\d+\.\d+\b', text):
+            errors.append('Keep release numbers out of ' + relative)
         if p.suffix in {'.md', '.kt', '.kts', '.py', '.json', '.yml', '.yaml', '.xml', '.properties'}:
-            text = p.read_text()
             if re.search(r'/(?:Users|home)/[A-Za-z0-9_.-]+/', text):
                 errors.append('Machine-specific home path: ' + relative)
             if p.suffix == '.md':

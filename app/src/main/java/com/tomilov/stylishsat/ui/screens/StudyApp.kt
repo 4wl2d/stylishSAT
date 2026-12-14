@@ -55,6 +55,13 @@ import kotlinx.coroutines.launch
 
 fun Language.label(en: String, ru: String) = if (this == Language.RU) ru else en
 
+// Old papers and exercises are immutable. Format only the displayed copy; keep stored keys intact.
+internal fun String.studyText(): String {
+    val legacy = 0xB7.toChar()
+    if (legacy !in this) return this
+    return replace(" $legacy Module ", ", Module ").replace("Вт${legacy}ч", "Вт ч").replace(legacy, '×')
+}
+
 enum class Tab { Today, Library, Exam, Progress }
 
 private enum class Screen { Splash, Failed, Onboarding, Session, Paper, Revision, Review, Notebook, Settings, Tabs }

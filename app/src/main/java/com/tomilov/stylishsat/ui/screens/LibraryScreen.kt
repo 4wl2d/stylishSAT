@@ -112,7 +112,7 @@ private fun SkillList(s: StudyUiState, states: Map<String, SkillState>, open: (S
                     .tapSurface(RoundedCornerShape(20.dp), c.raised) { open(skill.id) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(skill.title.text(l), style = StudyType.Title.copy(fontSize = 18.sp), color = c.ink)
-                        Text(listOf(l.label("$lessons lessons", "уроков: $lessons"), l.label("level ${state?.difficulty ?: 1}", "уровень ${state?.difficulty ?: 1}")).joinToString(" · "),
+                        Text(listOf(l.label("$lessons lessons", "уроков: $lessons"), l.label("level ${state?.difficulty ?: 1}", "уровень ${state?.difficulty ?: 1}")).joinToString(", "),
                             style = StudyType.Small.copy(fontSize = 13.sp), color = c.inkSoft)
                         Bar(state?.let { if (it.independentCount == 0) 0f else it.independentCorrectCount.toFloat() / it.independentCount } ?: 0f, Modifier.padding(top = 2.dp),
                             color = if (state?.mastered == true) c.good else c.ink, height = 4.dp)
@@ -183,8 +183,8 @@ private fun SectionList(s: StudyUiState, sections: List<SourceSection>, startSec
                 l.label("${section.exercises.size} questions", "вопросов: ${section.exercises.size}"),
                 if (section.listening) l.label("recording", "запись") else l.label("${section.words} words", "${section.words} слов"),
                 if (done > 0) l.label("$done answered before", "ранее отвечено: $done") else l.label("new", "новая"),
-            ).joinToString(" · "))
-            if (formats.isNotEmpty()) Text(formats.joinToString(" · ") { formatLabel(it, l) }, style = StudyType.Small.copy(fontSize = 13.sp), color = c.inkSoft)
+            ).joinToString(", "))
+            if (formats.isNotEmpty()) Text(formats.joinToString(", ") { formatLabel(it, l) }, style = StudyType.Small.copy(fontSize = 13.sp), color = c.inkSoft)
             if (open != null) StudyButton(l.label("Continue", "Продолжить"), { openPaper(open.id) }, Modifier.fillMaxWidth(), compact = true, arrow = true)
             else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StudyButton(l.label("Practise", "Практика"), { startSection(section.skillId, section.sourceId, false) }, Modifier.weight(1f), compact = true, enabled = active == null)
@@ -203,7 +203,7 @@ private fun LessonReader(s: StudyUiState, skill: Skill, lesson: Lesson, back: ()
     Column(Modifier.fillMaxSize()) {
         GlyphButton(Glyph.ArrowLeft, l.label("Back", "Назад"), back, Modifier.padding(start = 8.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Meta("${skill.title.text(l)} · ${minutes(lesson.estimatedMinutes, l)}", Modifier.rise(0))
+            Meta("${skill.title.text(l)}, ${minutes(lesson.estimatedMinutes, l)}", Modifier.rise(0))
             MarkedText(lesson.title.text(l), StudyType.Headline, Modifier.rise(1), delayMillis = 240)
             SelectionContainer(Modifier.rise(2)) { Text(lesson.body.text(l), style = StudyType.Reading, color = c.ink) }
             MarginNote(Modifier.rise(3)) {

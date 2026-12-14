@@ -104,8 +104,8 @@ private fun RouteSummary(s: StudyUiState, plan: StudyPlan, route: CourseRoute, n
         if (gap != null && target != null && known != null) add(if (route.targetMet)
             l.label("Your result (${number(known)}) meets your goal (${number(target)}). Expect more timed practice.",
                 "Ваш результат (${number(known)}) уже достигает цели (${number(target)}). Будет больше практики на время.")
-            else l.label("Goal ${number(target)} · known ${number(known)} · gap ${number(gap)} $unit. The gap sets the pace of the route.",
-                "Цель ${number(target)} · результат ${number(known)} · разница ${number(gap)} $unit. Разница задаёт темп маршрута."))
+            else l.label("Goal ${number(target)}, known ${number(known)}, gap ${number(gap)} $unit. The gap sets the pace of the route.",
+                "Цель ${number(target)}, результат ${number(known)}, разница ${number(gap)} $unit. Разница задаёт темп маршрута."))
         else if (route.pace != RoutePace.OPEN && (s.profile.target.isNotBlank() || s.profile.knownResult.isNotBlank()) && (route.target == null || route.known == null))
             add(l.label("Add both a goal and a known result as ${if (s.exam == Exam.SAT) "SAT totals such as 1350" else "IELTS bands such as 6.5"} to size the gap.",
                 "Укажите цель и известный результат как ${if (s.exam == Exam.SAT) "итог SAT, например 1350" else "балл IELTS, например 6.5"}, чтобы учесть разницу."))
@@ -121,7 +121,7 @@ private fun RouteSummary(s: StudyUiState, plan: StudyPlan, route: CourseRoute, n
                     null -> null
                 }
             }
-            phase?.let { Text(l.label("Day $day · ", "День $day · ") + it, style = StudyType.Strong, color = c.ink) }
+            phase?.let { Text(l.label("Day $day: ", "День $day: ") + it, style = StudyType.Strong, color = c.ink) }
         }
         lines.forEach { Text(it, style = StudyType.Small, color = c.inkSoft) }
         route.sittingDays.firstOrNull { next == null || it >= next }?.let { day ->
@@ -146,16 +146,16 @@ internal fun DaySheet(s: StudyUiState, plan: StudyPlan, dayNumber: Int, plannedD
     val next = plan.days.firstOrNull { it.dayNumber !in done }?.dayNumber
     val skillName = { id: String -> pack.skills.find { it.id == id }?.title?.text(l) ?: id }
     StudySheet(dismiss) {
-        Meta(shortDate(day.epochDay, l) + " · " + minutes(day.minutes, l))
+        Meta(shortDate(day.epochDay, l) + ", " + minutes(day.minutes, l))
         Text(l.label("Day ${day.dayNumber}", "День ${day.dayNumber}"), style = StudyType.Headline, color = c.ink)
-        if (day.skillIds.isNotEmpty()) Text(day.skillIds.map(skillName).distinct().joinToString(" · "), style = StudyType.Body, color = c.inkSoft)
+        if (day.skillIds.isNotEmpty()) Text(day.skillIds.map(skillName).distinct().joinToString(", "), style = StudyType.Body, color = c.inkSoft)
         if (day.activities.isNotEmpty()) Column {
             day.activities.forEach { activity ->
                 Hairline()
                 Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(kindLabel(activity.kind, l), style = StudyType.Strong, color = c.ink)
-                        Text(skillName(activity.skillId) + if (activity.continuation) l.label(" · continued", " · продолжение") else "", style = StudyType.Small, color = c.inkSoft)
+                        Text(skillName(activity.skillId) + if (activity.continuation) l.label(" (continued)", " (продолжение)") else "", style = StudyType.Small, color = c.inkSoft)
                     }
                     Text(minutes(activity.minutes, l), style = StudyType.Mono, color = c.inkSoft)
                 }

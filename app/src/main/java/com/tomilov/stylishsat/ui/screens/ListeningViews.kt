@@ -240,7 +240,7 @@ fun PracticePlayer(player: ClipPlayer, l: Language, detail: String? = null) {
                 { if (player.playing) player.pause() else player.play() }, tint = c.paper, background = c.ink, size = 52.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Meta(l.label("Listening · synthetic voices · expert review pending", "Listening · синтетические голоса · экспертная проверка ожидается"))
+                Meta(l.label("Listening: synthetic voices, expert review pending", "Аудирование: синтез речи, ждём проверки эксперта"))
                 Text(detail ?: l.label("Transcript opens after you answer.", "Транскрипт откроется после ответа."), style = StudyType.Small, color = c.inkSoft)
                 if (player.error.isNotEmpty()) Text(l.label("Audio could not play. Try again.", "Не удалось воспроизвести аудио."), style = StudyType.Small, color = c.bad)
             }

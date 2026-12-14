@@ -182,7 +182,7 @@ private fun LessonStep(s: StudyUiState, vm: StudyViewModel, session: StudySessio
             Text((lesson ?: scene.lesson).body.text(l), style = StudyType.Body, color = c.inkSoft)
             return@StepFrame
         }
-        Meta(listOfNotNull(skill?.title?.text(l), l.label("Lesson", "Урок"), (session.activity?.minutes ?: lesson?.estimatedMinutes)?.let { minutes(it, l) }).joinToString(" · "), Modifier.rise(0))
+        Meta(listOfNotNull(skill?.title?.text(l), l.label("Lesson", "Урок"), (session.activity?.minutes ?: lesson?.estimatedMinutes)?.let { minutes(it, l) }).joinToString(", "), Modifier.rise(0))
         MarkedText(lesson?.title?.text(l) ?: l.label("Before you start", "Перед практикой"), StudyType.Headline, Modifier.rise(1), delayMillis = 260)
         if (session.activity?.continuation == true) Meta(l.label("Continued from last time", "Продолжение с прошлого раза"), Modifier.rise(1), color = c.ink)
         lesson?.let {
@@ -205,10 +205,10 @@ private fun ReviewStep(s: StudyUiState, vm: StudyViewModel, session: StudySessio
     StepFrame(actions = {
         StudyButton(l.label("Review done", "Разбор завершён"), { vm.lessonSeen(session.stepKey) }, Modifier.fillMaxWidth(), arrow = true)
     }) {
-        Meta(listOfNotNull(s.pack?.skills?.find { it.id == exercise.skillId }?.title?.text(l), l.label("Review", "Разбор")).joinToString(" · "), Modifier.rise(0))
+        Meta(listOfNotNull(s.pack?.skills?.find { it.id == exercise.skillId }?.title?.text(l), l.label("Review", "Разбор")).joinToString(", "), Modifier.rise(0))
         MarkedText(l.label("Look back at your answer.", "Вернитесь к своему ответу."), StudyType.Headline, Modifier.rise(1), delayMillis = 260)
         if (attempt != null) {
-            Text(exercise.prompt, Modifier.rise(2), style = StudyType.Question.copy(fontSize = 18.sp, lineHeight = 27.sp), color = c.ink)
+            Text(exercise.prompt.studyText(), Modifier.rise(2), style = StudyType.Question.copy(fontSize = 18.sp, lineHeight = 27.sp), color = c.ink)
             SelectionContainer { AnswerPair(l.label("You", "Вы"), optionLabel(exercise, attempt.answer), wrong = attempt.correct?.not()) }
             if (exercise.acceptedAnswers.isNotEmpty()) AnswerPair(l.label("Key", "Ключ"), exercise.acceptedAnswers.joinToString(" / ") { optionLabel(exercise, it) }, wrong = false)
             Explanation(exercise, l)

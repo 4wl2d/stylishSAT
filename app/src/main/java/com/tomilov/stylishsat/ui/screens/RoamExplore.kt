@@ -136,7 +136,7 @@ internal fun PhrasebookPage(s: StudyUiState, visit: (RoamTarget) -> Unit, explor
             Meta(l.label("${collected.size} of ${book.scenes.size} collected", "Собрано ${collected.size} из ${book.scenes.size}"), Modifier.padding(top = 8.dp))
         }
         if (journal.explored.isNotEmpty()) item {
-            StudyButton(if (due.isNotEmpty()) l.label("Review · ${due.size} due", "Пора повторить · ${due.size}") else l.label("Mix my scenes", "Смешать сцены"),
+            StudyButton(if (due.isNotEmpty()) l.label("Review: ${due.size} due", "Пора повторить: ${due.size}") else l.label("Mix my scenes", "Смешать сцены"),
                 { visit(RoamTarget(mix = true)) }, Modifier.fillMaxWidth(), Tone.Ink, glyph = Glyph.Loop)
         }
         if (collected.isEmpty()) item {
@@ -155,7 +155,7 @@ internal fun PhrasebookPage(s: StudyUiState, visit: (RoamTarget) -> Unit, explor
                     scene.skillId in due -> l.label("Ready to revisit", "Пора повторить")
                     date != null -> l.label("Review ", "Повторить ") + shortDate(date, l)
                     else -> null
-                }).joinToString(" · "))
+                }).joinToString(", "))
                 Text(scene.goal.text(l), style = StudyType.Question, color = c.ink)
                 Disclosure(l.label("Say it, then reveal", "Скажите и проверьте"), null) {
                     MarkedText(scene.phrase, StudyType.Title)

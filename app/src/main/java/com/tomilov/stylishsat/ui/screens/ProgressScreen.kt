@@ -104,7 +104,7 @@ fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt:
                     l.label("${state.attemptsCount} checked", "проверено ${state.attemptsCount}"),
                     if (state.attemptsCount > 0) l.label("${state.totalElapsedSeconds / state.attemptsCount}s avg", "${state.totalElapsedSeconds / state.attemptsCount} с в ср.") else null,
                     state.nextReviewEpochDay?.let { l.label("review ", "повтор ") + shortDate(it, l) },
-                ).joinToString(" · "))
+                ).joinToString(", "))
             }
             Hairline()
         }
@@ -194,20 +194,20 @@ private fun HistoryRow(s: StudyUiState, attempt: Attempt, openRevision: (String)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(s.pack?.skills?.find { it.id == attempt.skillId }?.title?.text(l) ?: attempt.skillId, style = StudyType.Strong.copy(fontSize = 15.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(attempt.answer.ifBlank { if (recordings.isNotEmpty()) l.label("Recorded reply", "Аудиоответ") else l.label("Skipped", "Пропущено") }, style = StudyType.Small.copy(fontSize = 13.sp), color = c.inkSoft,
+                Text(attempt.answer.studyText().ifBlank { if (recordings.isNotEmpty()) l.label("Recorded reply", "Аудиоответ") else l.label("Skipped", "Пропущено") }, style = StudyType.Small.copy(fontSize = 13.sp), color = c.inkSoft,
                     maxLines = if (openValue) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
             Column(horizontalAlignment = Alignment.End) {
                 Text("${attempt.elapsedSeconds}s", style = StudyType.Mono.copy(fontSize = 12.sp), color = c.inkSoft)
                 val flags = listOfNotNull(if (attempt.hintsUsed > 0) l.label("hint", "подск.") else null, if (attempt.isRepeat) l.label("repeat", "повтор") else null)
-                if (flags.isNotEmpty()) Meta(flags.joinToString(" · "), color = c.inkSoft)
+                if (flags.isNotEmpty()) Meta(flags.joinToString(", "), color = c.inkSoft)
             }
         }
         AnimatedVisibility(openValue, enter = expandVertically(StudyMotion.size) + fadeIn(StudyMotion.fade(180, 40)),
             exit = shrinkVertically(StudyMotion.size) + fadeOut(StudyMotion.fade(100))) { Column(Modifier.padding(start = 34.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StudyButton(l.label("Open question, key and explanation", "Открыть задание, ключ и объяснение"), { openAttempt(attempt.id) }, tone = Tone.Quiet, compact = true, arrow = true)
-            if (writing) StudyButton(if (versions > 1) l.label("Revisions · $versions versions", "Доработка · версий: $versions") else l.label("Check and revise", "Проверить и доработать"),
+            if (writing) StudyButton(if (versions > 1) l.label("Revisions: $versions", "Версий: $versions") else l.label("Check and revise", "Проверить и доработать"),
                 { openRevision(attempt.id) }, tone = Tone.Quiet, compact = true, arrow = true)
             if (recordings.isNotEmpty()) {
                 val player = remember { RecordingPlayback() }
@@ -218,7 +218,7 @@ private fun HistoryRow(s: StudyUiState, attempt: Attempt, openRevision: (String)
             }
             feedback.forEach { item ->
                 MarginNote(rule = c.inkSoft) {
-                    Meta(if (item.source == "LOCAL_AI") l.label("Local AI feedback · training only", "Отзыв локального ИИ · только тренировка") else l.label("External feedback", "Внешний отзыв"))
+                    Meta(if (item.source == "LOCAL_AI") l.label("Local AI feedback for practice only", "Отзыв локального ИИ только для тренировки") else l.label("External feedback", "Внешний отзыв"))
                     SelectionContainer { Text(item.text, style = StudyType.Small, color = c.ink) }
                 }
             }

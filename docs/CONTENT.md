@@ -12,7 +12,11 @@ The same [supplement manifest](../app/src/main/assets/curriculum-v1.json) binds 
 
 Run `python3 tools/content/validate_bank.py --report build/content-validation.json` to check both collections. The separate `python3 tools/content/render_roam_audio.py --check` decodes every new clip with FFmpeg. The renderer is an authoring tool. Its voice models stay outside Git and the APK. Before changing published material, introduce a new version and retain the old assets and exact exercise versions for earlier attempts.
 
-## Exam bank, package 7
+## Exam bank, package 8
+
+Four SAT exercises use × for multiplication. Two IELTS tasks use a narrow nonbreaking space between units of power and time. These six exercises have new revisions. Their IDs, answer choices in order, correct choices and assessment splits are preserved. The validator reverses the notation changes in memory and checks the exact package 7 digest. Archived attempts keep their original text and keys.
+
+Historical fixtures use ASCII separators in titles and formulas. The migration and prompt tests reconstruct the original input in memory to exercise real upgrade behavior and preserve frozen comparisons.
 
 884 exercises and 48 bilingual mini-lessons: 288 SAT questions; 24 short IELTS Reading passages × 10 questions plus five full-length Academic passages (864–891 words, 13–14 questions each); 24 Listening recordings × 10 questions; 31 Writing tasks; and 18 Speaking sets. Also included: 12 written samples and six spoken samples.
 

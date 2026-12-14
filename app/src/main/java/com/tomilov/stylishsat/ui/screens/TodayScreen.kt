@@ -131,14 +131,14 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
     val skillName = { id: String -> pack.skills.find { it.id == id }?.title?.text(l) ?: id }
     return when {
         session != null -> HeroModel("session:${session.id}",
-            l.label("In progress", "В процессе") + " · " + modeLabel(session.mode, l),
+            l.label("In progress", "В процессе") + ": " + modeLabel(session.mode, l),
             session.courseDay?.let { l.label("Day $it", "День $it") } ?: session.exercise?.let { skillName(it.skillId) } ?: modeLabel(session.mode, l),
             l.label("Continue", "Продолжить"), resume,
             detail = l.label("Step ${session.index + 1} of ${session.stepCount}", "Шаг ${session.index + 1} из ${session.stepCount}"),
             marks = sessionMarks(s, session))
         section != null -> HeroModel("section:${section.id}",
-            l.label("In progress", "В процессе") + " · " + if (section.strict) l.label("Exam conditions", "Экзаменационный режим") else l.label("Section", "Секция"),
-            section.part?.title ?: l.label("Section", "Секция"),
+            l.label("In progress", "В процессе") + ": " + if (section.strict) l.label("Exam conditions", "Экзаменационный режим") else l.label("Section", "Секция"),
+            section.part?.title?.studyText() ?: l.label("Section", "Секция"),
             l.label("Continue", "Продолжить"), { openPaper(section.id) },
             detail = section.part?.let { l.label("${section.answered(it)} of ${it.exercises.size} answered", "Отвечено ${section.answered(it)} из ${it.exercises.size}") })
         plan?.mode == PlanMode.INTENSIVE -> {
@@ -146,7 +146,7 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
             if (block == null) HeroModel("intensive:${plan.id}:done", l.label("Intensive", "Интенсив"), l.label("Every block done.", "Все блоки пройдены."),
                 l.label("Back to the daily course", "Вернуться к курсу"), { vm.makePlan() })
             else {
-                val label = l.label("Intensive · next block", "Интенсив · следующий блок") + " · " + minutes(block.minutes, l)
+                val label = l.label("Intensive: next block", "Интенсив: следующий блок") + ", " + minutes(block.minutes, l)
                 val priorities = plan.prioritySkillIds.take(3).map(skillName)
                 val mode = when (block.type) {
                     PlanBlockType.DIAGNOSTIC -> ContentSplit.DIAGNOSTIC
@@ -155,7 +155,7 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
                     else -> null
                 }
                 if (mode != null) HeroModel("intensive:${block.id}", label, blockTitle(block.type, l), l.label("Start", "Начать"), { begin(mode, null) },
-                    detail = priorities.takeIf { it.isNotEmpty() }?.joinToString(" · "),
+                    detail = priorities.takeIf { it.isNotEmpty() }?.joinToString(", "),
                     secondary = l.label("Mark block done", "Отметить блок") to { vm.completeBlock(block.id) })
                 else if (block.type == PlanBlockType.REVIEW && s.shortPractice(s.today) != null)
                     HeroModel("review:${block.id}", label, blockTitle(block.type, l), l.label("Revisit a priority", "Повторить главное"),
@@ -183,7 +183,7 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
                 { begin(ContentSplit.DIAGNOSTIC, null) },
                 detail = if (s.exam == Exam.SAT) l.label("$left questions left across ${remaining.distinctBy { it.skillId }.size} domains. Skip anything unfamiliar.",
                     "Осталось заданий: $left. Тем: ${remaining.distinctBy { it.skillId }.size}. Незнакомые можно пропустить.")
-                    else remaining.joinToString(" · ") { skillName(it.skillId) },
+                    else remaining.joinToString(", ") { skillName(it.skillId) },
                 secondary = if (left <= slice) null else
                     (if (s.exam == Exam.SAT) l.label("Just 4 questions", "Только 4 вопроса") else l.label("One skill for now", "Пока один навык")) to shortDiagnostic)
         }
@@ -192,7 +192,7 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
             HeroModel("route", l.label("Next", "Дальше"),
                 if (left != null) l.label("Your route to exam day", "Маршрут до дня экзамена") else l.label("Your 28-day route", "Маршрут на 28 дней"),
                 l.label("Build route", "Составить маршрут"), { vm.makePlan() },
-                detail = if (left != null) l.label("$left days · ${s.profile.dailyMinutes} min a day, shaped by your date, goal and known result.", "$left дн. · ${s.profile.dailyMinutes} мин в день с учётом даты, цели и известного результата.")
+                detail = if (left != null) l.label("$left days, ${s.profile.dailyMinutes} min a day, shaped by your date, goal and known result.", "$left дн., ${s.profile.dailyMinutes} мин в день с учётом даты, цели и известного результата.")
                     else l.label("${s.profile.dailyMinutes} min a day. Set an exam date in Settings to fit the route to it.", "${s.profile.dailyMinutes} мин в день. Укажите дату экзамена в настройках, чтобы подстроить маршрут."))
         }
         else -> {
@@ -202,10 +202,10 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
                 val names = day.skillIds.map(skillName).distinct()
                 val kinds = day.activities.groupingBy { it.kind }.eachCount()
                 HeroModel("day:${plan.id}:${day.dayNumber}",
-                    l.label("Day ${day.dayNumber} of ${plan.days.size}", "День ${day.dayNumber} из ${plan.days.size}") + " · " + minutes(day.minutes, l),
-                    (names.take(2).joinToString(" · ") + if (names.size > 2) " +${names.size - 2}" else "").ifBlank { l.label("Day ${day.dayNumber}", "День ${day.dayNumber}") },
+                    l.label("Day ${day.dayNumber} of ${plan.days.size}", "День ${day.dayNumber} из ${plan.days.size}") + ", " + minutes(day.minutes, l),
+                    (names.take(2).joinToString(", ") + if (names.size > 2) " +${names.size - 2}" else "").ifBlank { l.label("Day ${day.dayNumber}", "День ${day.dayNumber}") },
                     l.label("Start day ${day.dayNumber}", "Начать день ${day.dayNumber}"), { plannedDay(day.dayNumber) },
-                    detail = kinds.takeIf { it.isNotEmpty() }?.let { ActivityKind.entries.filter { kind -> kind in it }.joinToString(" · ") { kind -> "${kindLabel(kind, l)} ×${it.getValue(kind)}" } })
+                    detail = kinds.takeIf { it.isNotEmpty() }?.let { ActivityKind.entries.filter { kind -> kind in it }.joinToString(", ") { kind -> "${kindLabel(kind, l)} ×${it.getValue(kind)}" } })
             } else HeroModel("practice", if (day == null) l.label("Route complete", "Маршрут пройден") else l.label("Practice", "Практика"),
                 l.label("Adaptive practice", "Адаптивная практика"), l.label("Practise", "Практиковаться"), { begin(ContentSplit.PRACTICE, null) },
                 detail = l.label("Picked from your weakest skills and due reviews.", "Подобрано по слабым навыкам и повторениям."))
@@ -276,7 +276,7 @@ private fun QuickRow(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, 
         QuickTile(Glyph.Today, l.label("Practice", "Практика"), l.label("Choose focus", "Выбор темы"), Modifier.weight(1f), choose)
         QuickTile(Glyph.Clock, l.label("Timed", "На время"), l.label("Fresh items", "Новые задания"), Modifier.weight(1f)) { begin(ContentSplit.ASSESSMENT, null) }
         if (s.plan?.mode == PlanMode.INTENSIVE) QuickTile(Glyph.Calendar, l.label("Course", "Курс"), l.label("Daily route", "Каждый день"), Modifier.weight(1f)) { vm.makePlan() }
-        else QuickTile(Glyph.Bolt, l.label("Intensive", "Интенсив"), l.label("2 · 4 · 6 h", "2 · 4 · 6 ч"), Modifier.weight(1f), onClick = openIntensive)
+        else QuickTile(Glyph.Bolt, l.label("Intensive", "Интенсив"), l.label("2, 4 or 6 h", "2, 4 или 6 ч"), Modifier.weight(1f), onClick = openIntensive)
     }
 }
 

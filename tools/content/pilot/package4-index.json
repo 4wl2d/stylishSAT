@@ -1374,7 +1374,7 @@
    "familyId": "original-math-exponential-ratio-pattern",
    "sourceId": "original-math-exponential-ratio-pattern",
    "acceptedAnswers": [
-    "f(x) = 5 · 3^x"
+    "f(x) = 5 * 3^x"
    ]
   },
   {
@@ -1440,7 +1440,7 @@
    "familyId": "original-math-exponential-period-reexpression",
    "sourceId": "original-math-exponential-period-reexpression",
    "acceptedAnswers": [
-    "200 · 4^u"
+    "200 * 4^u"
    ]
   },
   {
