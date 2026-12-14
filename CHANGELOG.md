@@ -4,8 +4,6 @@ Versions follow the [version policy](docs/VERSIONING.md).
 
 ## Unreleased
 
-The changes below are available locally. No 0.6.0 APK or tag has been published.
-
 ## 0.6.0 — 2026-12-13
 
 - Start **Free Roam** without picking an exam or date. Explore six neighbourhoods in Port Linden, follow a suggested scene, or practise a skill of your choice. The offline book includes 36 bilingual mini-lessons, 360 activities and 36 new synthetic voice notes.
