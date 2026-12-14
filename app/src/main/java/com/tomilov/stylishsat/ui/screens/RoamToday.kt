@@ -89,7 +89,7 @@ private fun VisitCard(s: StudyUiState, scene: Scene, round: PracticeRound, modif
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.hero)) {
         PortPostcard(scene.district, Modifier.fillMaxWidth().aspectRatio(2.57f))
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Meta("${scene.district.title.text(l)}  /  ${scene.number.toString().padStart(2, '0')}    ·    $label", color = c.onHeroSoft)
+            Meta("${scene.district.title.text(l)}  /  ${scene.number.toString().padStart(2, '0')}  /  $label", color = c.onHeroSoft)
             Text(scene.title.text(l), style = StudyType.Headline.copy(fontSize = 28.sp, lineHeight = 32.sp), color = c.onHero)
             Text(when (reason) {
                 PracticeReason.DUE -> l.label("Time to try a familiar phrase in a different situation.",

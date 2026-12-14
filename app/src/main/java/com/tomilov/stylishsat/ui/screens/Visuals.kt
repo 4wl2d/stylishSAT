@@ -55,7 +55,7 @@ fun Chart(chart: ChartData, l: Language) {
     val c = Study.colors
     Block {
         Text(chart.title, style = StudyType.Strong, color = c.ink)
-        Meta(if (chart.kind == ChartKind.PIE) "${chart.yLabel} (${chart.unit})" else "${chart.xLabel} · ${chart.yLabel} (${chart.unit})")
+        Meta(if (chart.kind == ChartKind.PIE) "${chart.yLabel} (${chart.unit})" else "${chart.xLabel}, ${chart.yLabel} (${chart.unit})")
         when (chart.kind) {
             ChartKind.BAR -> BarChart(chart)
             ChartKind.LINE -> { LineChart(chart); Legend(chart.series.map { it.name }, lines = true) }
@@ -208,7 +208,7 @@ private fun PieCharts(chart: ChartData) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(shades[index % shades.size]))
                             Spacer(Modifier.width(6.dp))
-                            Text("${index + 1}. $label · ${number(series.values[index])}", style = StudyType.Small.copy(fontSize = 13.sp), color = c.ink)
+                            Text("${index + 1}. $label: ${number(series.values[index])}", style = StudyType.Small.copy(fontSize = 13.sp), color = c.ink)
                         }
                     }
                 }

@@ -27,7 +27,7 @@ import com.tomilov.stylishsat.ui.theme.StudyType
 
 /** A matching list shows "iv  Heading"; ordinary options show their own text. */
 fun optionLabel(exercise: Exercise, option: String): String =
-    exercise.group?.options?.firstOrNull { it.key == option }?.let { "${it.key}  ${it.text}" } ?: option
+    exercise.group?.options?.firstOrNull { it.key == option }?.let { "${it.key}  ${it.text}" } ?: option.studyText()
 
 /** Questions answered by picking a key from a shared list: headings, features, paragraphs, map letters. */
 fun Exercise.usesGroupList(): Boolean = type == ExerciseType.MULTIPLE_CHOICE && group?.options?.isNotEmpty() == true
@@ -120,7 +120,7 @@ fun ChoiceList(exercise: Exercise, selected: String, enabled: Boolean, eliminate
                 .semantics { this.selected = on }
                 .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${'A' + index}", Modifier.width(26.dp), style = StudyType.Mono, color = c.inkSoft)
-                Text(option, Modifier.weight(1f), style = if (struck) StudyType.Body.copy(textDecoration = TextDecoration.LineThrough) else StudyType.Body,
+                Text(option.studyText(), Modifier.weight(1f), style = if (struck) StudyType.Body.copy(textDecoration = TextDecoration.LineThrough) else StudyType.Body,
                     color = if (struck) c.inkFaint else c.ink)
                 if (eliminating && enabled) GlyphButton(Glyph.Strike, "${'A' + index}", { eliminate(option) }, tint = if (struck) c.ink else c.inkSoft, size = 40.dp)
             }

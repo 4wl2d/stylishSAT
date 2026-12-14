@@ -54,9 +54,9 @@ fun PaperScreen(s: StudyUiState, vm: StudyViewModel, runId: String, openRevision
 fun paperTitle(run: PaperRun, l: Language): String = when (run.kind) {
     PaperKind.SECTION -> run.parts.firstOrNull()?.title.orEmpty()
     PaperKind.SAT -> when {
-        run.parts.all { it.stage?.startsWith("RW") == true } && run.plannedStages.none { it.startsWith("MATH") } -> l.label("SAT · Reading and Writing", "SAT · Reading and Writing")
-        run.parts.all { it.stage?.startsWith("MATH") == true } -> l.label("SAT · Math", "SAT · Math")
-        else -> l.label("Digital SAT · full paper", "Digital SAT · полный вариант")
+        run.parts.all { it.stage?.startsWith("RW") == true } && run.plannedStages.none { it.startsWith("MATH") } -> l.label("SAT: Reading and Writing", "SAT: Reading and Writing")
+        run.parts.all { it.stage?.startsWith("MATH") == true } -> l.label("SAT: Math", "SAT: Math")
+        else -> l.label("Digital SAT: full paper", "Digital SAT: полный вариант")
     }
     PaperKind.IELTS_READING -> "IELTS Academic Reading"
     PaperKind.IELTS_LISTENING -> "IELTS Listening"
@@ -97,12 +97,12 @@ private fun ColumnScope.PaperWorking(s: StudyUiState, vm: StudyViewModel, run: P
     Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         GlyphButton(Glyph.Close, l.label("Close and keep answers", "Закрыть с сохранением"), close)
         Column(Modifier.weight(1f).padding(horizontal = 6.dp)) {
-            Text(if (run.kind == PaperKind.SECTION) part.title else paperTitle(run, l), style = StudyType.Strong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (run.kind == PaperKind.SECTION) part.title.studyText() else paperTitle(run, l), style = StudyType.Strong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Meta(when {
                 run.phase == PaperPhase.BREAK -> l.label("Break", "Перерыв")
                 run.kind == PaperKind.SECTION -> listOf(if (run.strict) l.label("Exam conditions", "Экзаменационный режим") else l.label("Section practice", "Практика секции"),
-                    l.label("$answered/${part.exercises.size} answered", "отвечено $answered/${part.exercises.size}")).joinToString(" · ")
-                else -> listOf(part.title, l.label("$answered/${part.exercises.size} answered", "отвечено $answered/${part.exercises.size}")).joinToString(" · ")
+                    l.label("$answered/${part.exercises.size} answered", "отвечено $answered/${part.exercises.size}")).joinToString(", ")
+                else -> listOf(part.title.studyText(), l.label("$answered/${part.exercises.size} answered", "отвечено $answered/${part.exercises.size}")).joinToString(", ")
             }, maxLines = 1)
         }
         PaperClock(run, part)
@@ -146,7 +146,7 @@ private fun ColumnScope.SubmitBar(run: PaperRun, part: PaperPart, vm: StudyViewM
         StudyButton(label ?: when {
             run.kind == PaperKind.SECTION && !run.strict -> l.label("Check answers", "Проверить ответы")
             run.kind == PaperKind.SECTION -> l.label("Submit section", "Сдать секцию")
-            else -> l.label("Submit ${part.title}", "Сдать: ${part.title}")
+            else -> l.label("Submit ${part.title.studyText()}", "Сдать: ${part.title.studyText()}")
         }, { if (blank > 0) confirmValue = true else vm.sittings.submitPaperPart(run.id) }, Modifier.fillMaxWidth(), arrow = true)
     }
     if (confirmValue) AlertDialog(onDismissRequest = { confirmValue = false }, containerColor = c.paper,
@@ -195,7 +195,7 @@ private fun ColumnScope.SheetView(run: PaperRun, part: PaperPart, vm: StudyViewM
             val on = index == sourceValue
             val group = part.exercises.filter { it.sourceId == id }
             val range = "${numbers.getValue(group.first().id)}–${numbers.getValue(group.last().id)}"
-            val label = if (audio.isNotEmpty()) l.label("Part ${index + 1} · $range", "Часть ${index + 1} · $range") else l.label("Passage ${index + 1} · $range", "Текст ${index + 1} · $range")
+            val label = if (audio.isNotEmpty()) l.label("Part ${index + 1}: $range", "Часть ${index + 1}: $range") else l.label("Passage ${index + 1}: $range", "Текст ${index + 1}: $range")
             Text(label, Modifier.tapSurface(RoundedCornerShape(50), if (on) c.ink else c.sunken, role = Role.Tab) { sourceValue = index }
                 .semantics { selected = on }.padding(horizontal = 14.dp, vertical = 8.dp), style = StudyType.Button.copy(fontSize = 13.sp), color = if (on) c.paper else c.ink)
         }
@@ -277,7 +277,7 @@ private fun PaperQuestion(run: PaperRun, exercise: Exercise, number: Int, enable
         Row(verticalAlignment = Alignment.Top) {
             QuestionNumber(number, if (saved.isNotBlank()) Mark.Done else Mark.Todo)
             Spacer(Modifier.width(10.dp))
-            Text(exercise.prompt, Modifier.weight(1f).padding(top = 3.dp), style = StudyType.Body.copy(fontSize = 17.sp, lineHeight = 25.sp), color = c.ink)
+            Text(exercise.prompt.studyText(), Modifier.weight(1f).padding(top = 3.dp), style = StudyType.Body.copy(fontSize = 17.sp, lineHeight = 25.sp), color = c.ink)
         }
         exercise.chart?.let { Chart(it, l) }
         exercise.figure?.let { FigureView(it, mapOf(exercise.id to number)) }
@@ -301,7 +301,7 @@ private fun AnswerInput(exercise: Exercise, saved: String, enabled: Boolean, num
                 textStyle = if (open) StudyType.Reading.copy(fontSize = 17.sp, lineHeight = 27.sp) else StudyType.Body.copy(fontSize = 17.sp),
                 supportingText = {
                     val text = when {
-                        open -> "${AnswerChecker.wordCount(state.text.toString())} ${l.label("words", "слов")}" + (exercise.minWords?.let { l.label(" · at least $it", " · не меньше $it") } ?: "")
+                        open -> "${AnswerChecker.wordCount(state.text.toString())} ${l.label("words", "слов")}" + (exercise.minWords?.let { l.label(", at least $it", ", не меньше $it") } ?: "")
                         exercise.wordLimit != null -> l.label("No more than ${exercise.wordLimit} word(s).", "Не более ${exercise.wordLimit} слов.")
                         exercise.type == ExerciseType.NUMERIC -> l.label("A number, decimal or fraction such as 0.5 or 1/2.", "Число, десятичная или обычная дробь: 0.5 или 1/2.")
                         else -> null
@@ -368,7 +368,7 @@ private fun ColumnScope.ModuleView(run: PaperRun, part: PaperPart, vm: StudyView
         }
         exercise.chart?.let { Chart(it, l) }
         exercise.figure?.let { FigureView(it) }
-        Text(exercise.prompt, style = StudyType.Question.copy(fontSize = 19.sp, lineHeight = 28.sp), color = c.ink)
+        Text(exercise.prompt.studyText(), style = StudyType.Question.copy(fontSize = 19.sp, lineHeight = 28.sp), color = c.ink)
         key(run.id, exercise.versionKey) {
             AnswerInput(exercise, run.answers[exercise.versionKey].orEmpty(), !timeUp, index + 1, l, false,
                 run.eliminated[exercise.versionKey].orEmpty(), eliminatingValue, { vm.sittings.paperEliminate(run.id, exercise.versionKey, it) }) { vm.sittings.paperAnswer(run.id, exercise.versionKey, it) }
@@ -390,8 +390,8 @@ private fun ColumnScope.ModuleReview(run: PaperRun, part: PaperPart, vm: StudyVi
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (timeUp) TimeUpBanner(run, vm, l)
         Text(l.label("Check your work", "Проверьте работу"), style = StudyType.Headline.copy(fontSize = 26.sp, lineHeight = 30.sp), color = c.ink)
-        Text(l.label("$blank unanswered · $marked marked for review. Tap a number to go back to that question.",
-            "Без ответа: $blank · отмечено: $marked. Нажмите номер, чтобы вернуться к вопросу."), style = StudyType.Small, color = c.inkSoft)
+        Text(l.label("$blank unanswered, $marked marked for review. Tap a number to go back to that question.",
+            "Без ответа: $blank, отмечено: $marked. Нажмите номер, чтобы вернуться к вопросу."), style = StudyType.Small, color = c.inkSoft)
         if (part.shortfall > 0) Text(l.label("This module has ${part.shortfall} fewer question(s) than the standard length because fewer unseen items remain.",
             "В модуле на ${part.shortfall} вопр. меньше стандарта: новых заданий осталось меньше."), style = StudyType.Small, color = c.warn)
         part.exercises.chunked(6).forEachIndexed { row, chunk ->
@@ -434,8 +434,8 @@ private fun ColumnScope.PaperResults(s: StudyUiState, run: PaperRun, openRevisio
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Meta(when {
             run.abandoned -> l.label("Left without marking", "Завершено без проверки")
-            run.kind == PaperKind.SECTION -> (if (run.strict) l.label("Exam conditions", "Экзаменационный режим") else l.label("Section practice", "Практика секции")) + " · " + l.label("marked", "проверено")
-            else -> l.label("Exam mode · uncalibrated", "Экзаменационный режим · без калибровки")
+            run.kind == PaperKind.SECTION -> (if (run.strict) l.label("Exam conditions", "Экзаменационный режим") else l.label("Section practice", "Практика секции")) + ": " + l.label("marked", "проверено")
+            else -> l.label("Exam mode (uncalibrated)", "Экзаменационный режим (без калибровки)")
         }, color = c.ink)
         if (raw.closed > 0) {
             Row(verticalAlignment = Alignment.Bottom) {
@@ -473,7 +473,7 @@ private fun PartResult(s: StudyUiState, run: PaperRun, part: PaperPart, items: L
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Hairline()
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(part.title, Modifier.weight(1f), style = StudyType.Title.copy(fontSize = 18.sp), color = c.ink)
+            Text(part.title.studyText(), Modifier.weight(1f), style = StudyType.Title.copy(fontSize = 18.sp), color = c.ink)
             if (raw.closed > 0) Text("${raw.correct}/${raw.closed}", style = StudyType.Numeral.copy(fontSize = 24.sp, lineHeight = 26.sp), color = c.ink)
         }
         Meta(listOfNotNull(
@@ -486,13 +486,13 @@ private fun PartResult(s: StudyUiState, run: PaperRun, part: PaperPart, items: L
                 null -> null
             },
             if (part.shortfall > 0) l.label("${part.shortfall} short of standard length", "короче стандарта на ${part.shortfall}") else null,
-        ).joinToString(" · "))
+        ).joinToString(", "))
         if (part.route != null) Text(l.label("Routed by a practice rule (${(ExamPapers.HIGHER_ROUTE_SHARE * 100).toInt()}% correct in module 1), not the official adaptive design.",
             "Маршрут выбран учебным правилом (${(ExamPapers.HIGHER_ROUTE_SHARE * 100).toInt()}% верных в модуле 1), а не официальной адаптивной схемой."), style = StudyType.Small, color = c.inkSoft)
         items.filter { StudyPlanner.openResponse(it.exercise) }.forEach { outcome ->
             val attempt = s.attempts.lastOrNull { it.runId == run.id && it.exerciseId == outcome.exercise.id }
             Text(l.label("${AnswerChecker.wordCount(outcome.answer)} words", "${AnswerChecker.wordCount(outcome.answer)} слов") +
-                (outcome.exercise.minWords?.let { l.label(" · task asks for at least $it", " · задание: не меньше $it") } ?: ""), style = StudyType.Body, color = c.ink)
+                (outcome.exercise.minWords?.let { l.label(", task asks for at least $it", ", задание: не меньше $it") } ?: ""), style = StudyType.Body, color = c.ink)
             if (attempt != null && outcome.answer.isNotBlank()) StudyButton(l.label("Check against the task and revise", "Сверить с заданием и доработать"),
                 { openRevision(attempt.id) }, Modifier.fillMaxWidth(), tone = Tone.Ink, compact = true, arrow = true)
         }
@@ -504,18 +504,18 @@ private fun PartResult(s: StudyUiState, run: PaperRun, part: PaperPart, items: L
                     Row(verticalAlignment = Alignment.Top) {
                         QuestionNumber(numbers.getValue(exercise.id), when (outcome.correct) { true -> Mark.Right; false -> Mark.Wrong; null -> Mark.Todo })
                         Spacer(Modifier.width(10.dp))
-                        Text(exercise.prompt, Modifier.weight(1f).padding(top = 3.dp), style = StudyType.Small.copy(fontSize = 15.sp, lineHeight = 21.sp), color = c.ink, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                        Text(exercise.prompt.studyText(), Modifier.weight(1f).padding(top = 3.dp), style = StudyType.Small.copy(fontSize = 15.sp, lineHeight = 21.sp), color = c.ink, maxLines = 4, overflow = TextOverflow.Ellipsis)
                     }
                     AnswerPair(l.label("You", "Вы"), if (outcome.answer.isBlank()) l.label("(blank)", "(пусто)") else optionLabel(exercise, outcome.answer), wrong = outcome.correct?.not())
                     if (exercise.acceptedAnswers.isNotEmpty()) AnswerPair(l.label("Key", "Ключ"), exercise.acceptedAnswers.joinToString(" / ") { optionLabel(exercise, it) }, wrong = false)
-                    Text(exercise.explanation.text(l), style = StudyType.Small, color = c.inkSoft)
+                    Text(exercise.explanation.text(l).studyText(), style = StudyType.Small, color = c.inkSoft)
                 }
             }
         }
         // After marking, each recording can be replayed with speed, loop and clickable transcript times.
         part.audioPaths.forEachIndexed { index, path ->
             val item = part.exercises.first { it.audioAssetPath == path }
-            Disclosure(if (part.audioPaths.size > 1) l.label("Replay and transcript · part ${index + 1}", "Повтор и транскрипт · часть ${index + 1}") else l.label("Replay and transcript", "Повтор и транскрипт"), null) {
+            Disclosure(if (part.audioPaths.size > 1) l.label("Replay and transcript: part ${index + 1}", "Повтор и транскрипт: часть ${index + 1}") else l.label("Replay and transcript", "Повтор и транскрипт"), null) {
                 val clip = rememberClipPlayer(path)
                 PracticePlayer(clip, l, l.label("Tap a time to replay that part.", "Нажмите на время, чтобы переслушать фрагмент."))
                 if (item.transcriptSegments.isNotEmpty()) TranscriptTimes(clip, item.transcriptSegments, l)
@@ -542,7 +542,7 @@ fun SectionAudio(assetPath: String, progress: AudioProgress, strict: Boolean, l:
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Meta(l.label("Listening · synthetic audio · expert review pending", "Listening · синтетическая запись · экспертная проверка ожидается"))
+                Meta(l.label("Listening: synthetic audio, expert review pending", "Аудирование: синтез речи, ждём проверки эксперта"))
                 Text(when {
                     strict && finished -> l.label("Recording finished. It plays once.", "Запись закончилась. Она звучит один раз.")
                     strict && player.playing -> l.label("Playing once. Answer as you listen.", "Звучит один раз. Отвечайте по ходу.")

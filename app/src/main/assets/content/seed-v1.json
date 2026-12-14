@@ -1,10 +1,10 @@
 {
   "schemaVersion": 3,
   "id": "stylishsat-original-pilot",
-  "version": 7,
+  "version": 8,
   "title": {
-    "en": "StylishSAT · full original draft bank",
-    "ru": "StylishSAT · полный авторский банк, редакционная проверка ожидается"
+    "en": "StylishSAT: full original draft bank",
+    "ru": "StylishSAT: полный авторский банк, редакционная проверка ожидается"
   },
   "reviewStatus": "AI_DRAFT_MACHINE_VALIDATED",
   "skills": [
@@ -4893,7 +4893,7 @@
     },
     {
       "id": "ielts-write-a1",
-      "version": 3,
+      "version": 4,
       "exam": "IELTS",
       "skillId": "ielts_writing",
       "difficulty": 2,
@@ -4997,7 +4997,7 @@
           "kind": "COMPARISON",
           "text": {
             "en": "Do you compare solar with wind: solar was below wind in 2015 (10 vs 20 GWh), level with it in 2020 (25 GWh each) and ahead in 2025 (50 vs 40 GWh)?",
-            "ru": "Сравниваете ли вы солнечную энергию с ветровой: в 2015 году солнечная была ниже (10 против 20 ГВт·ч), в 2020-м они сравнялись (по 25 ГВт·ч), а в 2025-м солнечная вышла вперёд (50 против 40 ГВт·ч)?"
+            "ru": "Сравниваете ли вы солнечную энергию с ветровой: в 2015 году солнечная была ниже (10 против 20 ГВт ч), в 2020-м они сравнялись (по 25 ГВт ч), а в 2025-м солнечная вышла вперёд (50 против 40 ГВт ч)?"
           }
         },
         {
@@ -5005,7 +5005,7 @@
           "kind": "COMPARISON",
           "text": {
             "en": "Do you show how the gap between gas and solar narrowed from 80 GWh in 2015 to only 10 GWh in 2025?",
-            "ru": "Показываете ли вы, как разрыв между газом и солнечной энергией сократился с 80 ГВт·ч в 2015 году до всего 10 ГВт·ч в 2025-м?"
+            "ru": "Показываете ли вы, как разрыв между газом и солнечной энергией сократился с 80 ГВт ч в 2015 году до всего 10 ГВт ч в 2025-м?"
           }
         },
         {
@@ -5013,7 +5013,7 @@
           "kind": "DATA",
           "text": {
             "en": "Do you report gas 90 → 80 → 60 GWh, solar 10 → 25 → 50 GWh (a fivefold rise) and wind 20 → 25 → 40 GWh (a doubling) for 2015, 2020 and 2025?",
-            "ru": "Приводите ли вы данные за 2015, 2020 и 2025 годы: газ 90 → 80 → 60 ГВт·ч, солнце 10 → 25 → 50 ГВт·ч (рост в пять раз) и ветер 20 → 25 → 40 ГВт·ч (вдвое больше)?"
+            "ru": "Приводите ли вы данные за 2015, 2020 и 2025 годы: газ 90 → 80 → 60 ГВт ч, солнце 10 → 25 → 50 ГВт ч (рост в пять раз) и ветер 20 → 25 → 40 ГВт ч (вдвое больше)?"
           }
         },
         {
@@ -5021,7 +5021,7 @@
           "kind": "ACCURACY",
           "text": {
             "en": "Do you keep the unit as GWh of electricity generated, and avoid calling the sum of these three sources Harven's total electricity or giving reasons such as government policy that the chart does not show?",
-            "ru": "Сохраняете ли вы единицу ГВт·ч выработанной электроэнергии и избегаете ли называть сумму этих трёх источников всей электроэнергией Харвена или приводить причины вроде государственной политики, которых на графике нет?"
+            "ru": "Сохраняете ли вы единицу ГВт ч выработанной электроэнергии и избегаете ли называть сумму этих трёх источников всей электроэнергией Харвена или приводить причины вроде государственной политики, которых на графике нет?"
           }
         }
       ]
@@ -6971,7 +6971,7 @@
     },
     {
       "id": "sat-advanced-v3-exponential-ratio-pattern",
-      "version": 1,
+      "version": 2,
       "exam": "SAT",
       "skillId": "sat_advanced",
       "difficulty": 1,
@@ -6981,13 +6981,13 @@
       "type": "MULTIPLE_CHOICE",
       "prompt": "A positive function has values f(0) = 5, f(1) = 15, f(2) = 45, and f(3) = 135. Which model agrees with all four values?",
       "options": [
-        "f(x) = 5 · 3^x",
-        "f(x) = 3 · 5^x",
-        "f(x) = 15 · 3^x",
+        "f(x) = 5 × 3^x",
+        "f(x) = 3 × 5^x",
+        "f(x) = 15 × 3^x",
         "f(x) = 5 + 10x"
       ],
       "acceptedAnswers": [
-        "f(x) = 5 · 3^x"
+        "f(x) = 5 × 3^x"
       ],
       "hints": [
         {
@@ -7000,8 +7000,8 @@
         }
       ],
       "explanation": {
-        "en": "The initial value is 5 and each output is three times the previous one. Thus f(x) = 5 · 3^x matches all four points.",
-        "ru": "Начальное значение 5, каждое следующее втрое больше предыдущего. Поэтому f(x) = 5 · 3^x подходит ко всем четырём точкам."
+        "en": "The initial value is 5 and each output is three times the previous one. Thus f(x) = 5 × 3^x matches all four points.",
+        "ru": "Начальное значение 5, каждое следующее втрое больше предыдущего. Поэтому f(x) = 5 × 3^x подходит ко всем четырём точкам."
       },
       "typicalErrors": [
         {
@@ -7057,7 +7057,7 @@
     },
     {
       "id": "sat-advanced-v3-exponential-multiplier-from-values",
-      "version": 1,
+      "version": 2,
       "exam": "SAT",
       "skillId": "sat_advanced",
       "difficulty": 2,
@@ -7065,7 +7065,7 @@
       "familyId": "original-math-exponential-multiplier-from-values",
       "sourceId": "original-math-exponential-multiplier-from-values",
       "type": "NUMERIC",
-      "prompt": "The function f(t) = a · b^t has a > 0 and b > 0. If f(0) = 12 and f(2) = 108, what is b?",
+      "prompt": "The function f(t) = a × b^t has a > 0 and b > 0. If f(0) = 12 and f(2) = 108, what is b?",
       "options": [],
       "acceptedAnswers": [
         "3"
@@ -7209,7 +7209,7 @@
     },
     {
       "id": "sat-advanced-v3-exponential-period-reexpression",
-      "version": 1,
+      "version": 2,
       "exam": "SAT",
       "skillId": "sat_advanced",
       "difficulty": 2,
@@ -7217,15 +7217,15 @@
       "familyId": "original-math-exponential-period-reexpression",
       "sourceId": "original-math-exponential-period-reexpression",
       "type": "MULTIPLE_CHOICE",
-      "prompt": "A population model is P(t) = 200 · 2^(t/3), where t is measured in years. Which expression is equal to P(6u) for all real u?",
+      "prompt": "A population model is P(t) = 200 × 2^(t/3), where t is measured in years. Which expression is equal to P(6u) for all real u?",
       "options": [
-        "200 · 12^u",
-        "1,200 · 2^u",
-        "200 · 4^u",
-        "200 · 2^(u/2)"
+        "200 × 12^u",
+        "1,200 × 2^u",
+        "200 × 4^u",
+        "200 × 2^(u/2)"
       ],
       "acceptedAnswers": [
-        "200 · 4^u"
+        "200 × 4^u"
       ],
       "hints": [
         {
@@ -7238,8 +7238,8 @@
         }
       ],
       "explanation": {
-        "en": "Substitute 6u for t: 200 · 2^(2u). Since 2^(2u) = (2²)^u = 4^u, the expression is 200 · 4^u.",
-        "ru": "Подставим 6u вместо t: 200 · 2^(2u). Так как 2^(2u) = (2²)^u = 4^u, получаем 200 · 4^u."
+        "en": "Substitute 6u for t: 200 × 2^(2u). Since 2^(2u) = (2²)^u = 4^u, the expression is 200 × 4^u.",
+        "ru": "Подставим 6u вместо t: 200 × 2^(2u). Так как 2^(2u) = (2²)^u = 4^u, получаем 200 × 4^u."
       },
       "typicalErrors": [
         {
@@ -9362,7 +9362,7 @@
     },
     {
       "id": "sat-geometry-v3-arc-length-central-angle",
-      "version": 1,
+      "version": 2,
       "exam": "SAT",
       "skillId": "sat_geometry",
       "difficulty": 2,
@@ -9386,8 +9386,8 @@
         }
       ],
       "explanation": {
-        "en": "The arc is 80/360 of a full circumference. Its length is (80/360)(2π · 9) = 4π centimeters, so k = 4.",
-        "ru": "Дуга составляет 80/360 окружности. Её длина (80/360)(2π · 9) = 4π сантиметра, поэтому k = 4."
+        "en": "The arc is 80/360 of a full circumference. Its length is (80/360)(2π × 9) = 4π centimeters, so k = 4.",
+        "ru": "Дуга составляет 80/360 окружности. Её длина (80/360)(2π × 9) = 4π сантиметра, поэтому k = 4."
       },
       "typicalErrors": [
         {
@@ -56720,7 +56720,7 @@
     },
     {
       "id": "ielts-write-v5-task1-estmark-electricity",
-      "version": 2,
+      "version": 3,
       "exam": "IELTS",
       "skillId": "ielts_writing",
       "difficulty": 2,
@@ -56733,7 +56733,7 @@
       "acceptedAnswers": [],
       "explanation": {
         "en": "Task achievement: The overview should state that Estmark shifted from coal to wind: coal was the largest source until 2010, gas led briefly in 2015 and wind was the largest from 2020. Support this with coal falling from 62 to 8 TWh, wind rising from 0 to 47 TWh, and gas climbing from 10 TWh to a peak of 38 TWh in 2010 before easing to 24 TWh in 2025.\n\nCoherence and cohesion: Organise the body by pattern rather than year by year, for example one paragraph on the fossil fuels (coal's continuous decline and gas's rise and fall) and one on the growth of wind, or one paragraph for 1990–2010 and one for 2010–2025. Use the changes in the lead as links between ideas: gas overtook coal between 2010 and 2015, and wind overtook both between 2015 and 2020.\n\nLexical resource: Vary trend language accurately: \"declined steadily\", \"plummeted\" for coal after 2010, \"peaked at\", \"levelled off\" and \"rose sharply\". Refer to the sources precisely (coal-fired generation, gas, wind power) and keep the unit TWh; these are amounts, not percentages.\n\nGrammatical range and accuracy: Use the past simple for the whole period, because 2025 is already in the past, and add comparatives and time phrases, for example \"By 2020, wind generated more than twice as much electricity as coal (38 vs 15 TWh).\"\n\nThis is formative practice guidance; no official band is assigned.",
-        "ru": "Выполнение задания: в обзоре нужно указать, что в Estmark произошёл переход от угля к ветру: уголь был крупнейшим источником до 2010 года, в 2015 году ненадолго лидировал газ, а с 2020 года первое место занимает ветер. Подкрепите это данными: выработка на угле упала с 62 до 8 ТВт·ч, ветровая выросла с 0 до 47 ТВт·ч, а газовая поднялась с 10 ТВт·ч до пика в 38 ТВт·ч в 2010 году и затем снизилась до 24 ТВт·ч в 2025 году.\n\nСвязность и логичность: стройте основную часть по тенденциям, а не год за годом — например, один абзац об ископаемом топливе (постоянное падение угля, рост и спад газа) и один о росте ветровой энергетики; или один абзац о 1990–2010 годах, другой о 2010–2025. Используйте смену лидера как связку между идеями: газ обогнал уголь между 2010 и 2015 годами, а ветер обошёл оба источника между 2015 и 2020 годами.\n\nЛексический запас: разнообразно и точно используйте лексику динамики: «declined steadily», «plummeted» (об угле после 2010 года), «peaked at», «levelled off», «rose sharply». Называйте источники точно (coal-fired generation, gas, wind power) и сохраняйте единицу TWh: это объёмы выработки, а не проценты.\n\nГрамматическое разнообразие и точность: используйте Past Simple для всего периода, поскольку 2025 год уже прошёл, и добавляйте сравнительные конструкции и обстоятельства времени, например: «By 2020, wind generated more than twice as much electricity as coal (38 vs 15 TWh).»\n\nЭто тренировочные рекомендации; официальный band не выставляется."
+        "ru": "Выполнение задания: в обзоре нужно указать, что в Estmark произошёл переход от угля к ветру: уголь был крупнейшим источником до 2010 года, в 2015 году ненадолго лидировал газ, а с 2020 года первое место занимает ветер. Подкрепите это данными: выработка на угле упала с 62 до 8 ТВт ч, ветровая выросла с 0 до 47 ТВт ч, а газовая поднялась с 10 ТВт ч до пика в 38 ТВт ч в 2010 году и затем снизилась до 24 ТВт ч в 2025 году.\n\nСвязность и логичность: стройте основную часть по тенденциям, а не год за годом — например, один абзац об ископаемом топливе (постоянное падение угля, рост и спад газа) и один о росте ветровой энергетики; или один абзац о 1990–2010 годах, другой о 2010–2025. Используйте смену лидера как связку между идеями: газ обогнал уголь между 2010 и 2015 годами, а ветер обошёл оба источника между 2015 и 2020 годами.\n\nЛексический запас: разнообразно и точно используйте лексику динамики: «declined steadily», «plummeted» (об угле после 2010 года), «peaked at», «levelled off», «rose sharply». Называйте источники точно (coal-fired generation, gas, wind power) и сохраняйте единицу TWh: это объёмы выработки, а не проценты.\n\nГрамматическое разнообразие и точность: используйте Past Simple для всего периода, поскольку 2025 год уже прошёл, и добавляйте сравнительные конструкции и обстоятельства времени, например: «By 2020, wind generated more than twice as much electricity as coal (38 vs 15 TWh).»\n\nЭто тренировочные рекомендации; официальный band не выставляется."
       },
       "hints": [
         {
@@ -56756,7 +56756,7 @@
         },
         {
           "en": "Describing gas as rising throughout, when it peaked at 38 TWh in 2010 and then fell to 24 TWh.",
-          "ru": "Описание газа как постоянно растущего источника, хотя его пик пришёлся на 2010 год (38 ТВт·ч), после чего выработка снизилась до 24 ТВт·ч."
+          "ru": "Описание газа как постоянно растущего источника, хотя его пик пришёлся на 2010 год (38 ТВт ч), после чего выработка снизилась до 24 ТВт ч."
         }
       ],
       "expectedSeconds": 1200,
@@ -56764,7 +56764,7 @@
       "criteria": [
         {
           "en": "Task achievement: Gives a clear overview of the shift from coal to wind and reports the key figures accurately: coal 62 to 8 TWh, gas peaking at 38 TWh in 2010 and ending at 24 TWh, wind 0 to 47 TWh.",
-          "ru": "Выполнение задания: есть чёткий обзор перехода от угля к ветру, ключевые данные переданы точно: уголь — с 62 до 8 ТВт·ч, газ — пик 38 ТВт·ч в 2010 году и 24 ТВт·ч в конце периода, ветер — с 0 до 47 ТВт·ч."
+          "ru": "Выполнение задания: есть чёткий обзор перехода от угля к ветру, ключевые данные переданы точно: уголь — с 62 до 8 ТВт ч, газ — пик 38 ТВт ч в 2010 году и 24 ТВт ч в конце периода, ветер — с 0 до 47 ТВт ч."
         },
         {
           "en": "Coherence and cohesion: Groups the three lines logically (by trend or by period) and links them with clear references to when gas, and then wind, became the leading source.",
@@ -56852,7 +56852,7 @@
           "kind": "COMPARISON",
           "text": {
             "en": "Do you compare which source led: coal from 1990 to 2010, gas in 2015 (36 TWh vs 28 for coal and 25 for wind), and wind in 2020 and 2025 (38 and 47 TWh)?",
-            "ru": "Сравниваете ли вы, какой источник лидировал: уголь с 1990 по 2010 год, газ в 2015-м (36 ТВт·ч против 28 у угля и 25 у ветра), ветер в 2020 и 2025 годах (38 и 47 ТВт·ч)?"
+            "ru": "Сравниваете ли вы, какой источник лидировал: уголь с 1990 по 2010 год, газ в 2015-м (36 ТВт ч против 28 у угля и 25 у ветра), ветер в 2020 и 2025 годах (38 и 47 ТВт ч)?"
           }
         },
         {
@@ -56860,7 +56860,7 @@
           "kind": "DATA",
           "text": {
             "en": "Do you report coal falling from 62 TWh in 1990 to 8 TWh in 2025 and wind rising from 0 TWh in 1990 to 47 TWh in 2025?",
-            "ru": "Указываете ли вы, что уголь сократился с 62 ТВт·ч в 1990 году до 8 ТВт·ч в 2025-м, а ветер вырос с 0 ТВт·ч в 1990 году до 47 ТВт·ч в 2025-м?"
+            "ru": "Указываете ли вы, что уголь сократился с 62 ТВт ч в 1990 году до 8 ТВт ч в 2025-м, а ветер вырос с 0 ТВт ч в 1990 году до 47 ТВт ч в 2025-м?"
           }
         },
         {
@@ -56868,7 +56868,7 @@
           "kind": "DATA",
           "text": {
             "en": "Do you report gas rising from 10 TWh in 1990 to a peak of 38 TWh in 2010 and then falling to 24 TWh in 2025?",
-            "ru": "Указываете ли вы, что газ вырос с 10 ТВт·ч в 1990 году до пика в 38 ТВт·ч в 2010-м, а затем снизился до 24 ТВт·ч в 2025-м?"
+            "ru": "Указываете ли вы, что газ вырос с 10 ТВт ч в 1990 году до пика в 38 ТВт ч в 2010-м, а затем снизился до 24 ТВт ч в 2025-м?"
           }
         },
         {
@@ -56876,7 +56876,7 @@
           "kind": "ACCURACY",
           "text": {
             "en": "Do you use TWh throughout, place crossings between the years shown (e.g., wind overtook coal and gas between 2015 and 2020), and avoid calling the three-source sum Estmark's total electricity or adding reasons such as climate policy?",
-            "ru": "Используете ли вы везде ТВт·ч, относите ли пересечения линий к промежуткам между показанными годами (например, ветер обогнал уголь и газ между 2015 и 2020 годами) и обходитесь ли без утверждений, что сумма трёх источников — вся электроэнергия Эстмарка, и без причин вроде климатической политики?"
+            "ru": "Используете ли вы везде ТВт ч, относите ли пересечения линий к промежуткам между показанными годами (например, ветер обогнал уголь и газ между 2015 и 2020 годами) и обходитесь ли без утверждений, что сумма трёх источников — вся электроэнергия Эстмарка, и без причин вроде климатической политики?"
           }
         }
       ]

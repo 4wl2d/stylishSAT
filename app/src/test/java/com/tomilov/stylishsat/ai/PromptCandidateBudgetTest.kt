@@ -14,6 +14,8 @@ class PromptCandidateBudgetTest {
         Triple("manifest-explicit-comparison-v2.json", "0c28d9f427d85a361f8d65a1a5d3ce8cd487bfd69e7dc71dbd06aa63317682f4", "17c92d93bdbd56887cf58f6b8406aa3a88779666087efcd95ce1cfd41784a612"),
     ).map { (name, expectedManifest, expectedSystem) ->
         val text = checkNotNull(javaClass.getResource("/prompt-candidates/$name")).readText()
+            // Replay the original typography only in this frozen comparison; keep the byte hashes pinned.
+            .replace("a×b^t", "a${0xB7.toChar()}b^t")
         assertEquals(expectedManifest, sha(text))
         Json.parseToJsonElement(text).jsonObject.also {
             assertEquals(expectedSystem, sha(it.getValue("candidateSystem").jsonPrimitive.content))

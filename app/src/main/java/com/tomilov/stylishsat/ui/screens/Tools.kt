@@ -166,7 +166,7 @@ fun CalculatorSheet(vm: StudyViewModel, l: Language, dismiss: () -> Unit) {
             }
         }
         if (calc.history.isNotEmpty()) {
-            Meta(l.label("Recent · tap to reuse the result", "Недавние · нажмите, чтобы вставить результат"))
+            Meta(l.label("Recent: tap to reuse the result", "Недавние: нажмите, чтобы вставить результат"))
             calc.history.forEach { line ->
                 Text(line, Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(10.dp), c.paper) { vm.calculator.insert(line.substringAfterLast("= ")) }
                     .padding(vertical = 6.dp), style = StudyType.Mono.copy(fontSize = 13.sp), color = c.inkSoft, maxLines = 1)

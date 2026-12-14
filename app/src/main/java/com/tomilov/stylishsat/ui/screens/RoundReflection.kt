@@ -45,7 +45,7 @@ internal fun ResponseReflection(item: Exercise, step: String, l: Language, recor
                     contentAlignment = Alignment.Center) {
                     if (tickedValue) GlyphIcon(Glyph.Check, Modifier.popIn(), tint = c.onMarker, size = 16.dp)
                 }
-                Text(criterion.text(l), style = StudyType.Body, color = c.ink)
+                Text(criterion.text(l).studyText(), style = StudyType.Body, color = c.ink)
             }
         }
     }
@@ -79,11 +79,11 @@ internal fun RoundTakeaway(s: StudyUiState, session: StudySession, attempts: Lis
                 Text(best.summary(l), style = StudyType.Strong, color = c.ink)
             }
             pending?.let { skills[it] }?.let { skill ->
-                Text(l.label("Worth another look", "Стоит повторить") + " · " + skill.title.text(l),
+                Text(l.label("Worth another look", "Стоит повторить") + ": " + skill.title.text(l),
                     style = StudyType.Body, color = c.ink)
             }
             nextReview?.let { date ->
-                Text(l.label("Next review", "Следующее повторение") + " · " + shortDate(date, l), style = StudyType.Small, color = c.inkSoft)
+                Text(l.label("Next review", "Следующее повторение") + ": " + shortDate(date, l), style = StudyType.Small, color = c.inkSoft)
             }
         }
     }
@@ -94,7 +94,7 @@ internal fun RoundTakeaway(s: StudyUiState, session: StudySession, attempts: Lis
     } else next?.let {
         val skill = skills[it.exercises.first().skillId] ?: return@let
         Block(spacing = 6.dp) {
-            Meta(l.label("Up next", "Дальше") + " · ≈ " + minutes((it.expectedSeconds + 59) / 60, l))
+            Meta(l.label("Up next", "Дальше") + ": ≈ " + minutes((it.expectedSeconds + 59) / 60, l))
             Text(skill.title.text(l), style = StudyType.Title, color = c.ink)
             Text(when (it.reason) {
                 PracticeReason.REPAIR -> l.label("Work through a different example of a skill you missed.", "Попробуйте новый пример на трудную тему.")
@@ -132,11 +132,11 @@ internal fun WritingReflection(
                     else l.label("Which point still needs a reason or a concrete example?",
                         "Какую мысль ещё нужно подкрепить доводом или примером?"),
                     color = c.ink, style = StudyType.Body)
-            } else Meta(l.label("$wordCount words · minimum $target", "Слов: $wordCount · минимум $target"))
+            } else Meta(l.label("$wordCount words, minimum $target", "Слов: $wordCount, минимум $target"))
         }
         checklist.getOrNull(indexValue)?.let { check ->
-            Meta(l.label("Self-check", "Самопроверка") + "  ·  ${indexValue + 1}/${checklist.size}")
-            Text(check.text.text(l), style = StudyType.Body, color = c.ink)
+            Meta(l.label("Self-check", "Самопроверка") + ": ${indexValue + 1}/${checklist.size}")
+            Text(check.text.text(l).studyText(), style = StudyType.Body, color = c.ink)
             MarkChips(original?.checks?.get(check.id), l) { mark ->
                 vm.review.beginRevision(attempt.id)?.let { work -> vm.review.markCheck(work, 1, check.id, mark) }
             }

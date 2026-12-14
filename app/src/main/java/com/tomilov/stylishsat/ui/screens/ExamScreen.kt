@@ -44,7 +44,7 @@ fun ExamScreen(s: StudyUiState, vm: StudyViewModel, openPaper: (String) -> Unit)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.hero).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Meta(l.label("In progress", "В процессе"), color = c.onHeroSoft)
                 Text(paperTitle(active, l), style = StudyType.Title, color = c.onHero)
-                active.part?.let { Text(it.title + " · " + l.label("${active.answered(it)}/${it.exercises.size} answered", "отвечено ${active.answered(it)}/${it.exercises.size}"), style = StudyType.Small, color = c.onHeroSoft) }
+                active.part?.let { Text(it.title.studyText() + ", " + l.label("${active.answered(it)}/${it.exercises.size} answered", "отвечено ${active.answered(it)}/${it.exercises.size}"), style = StudyType.Small, color = c.onHeroSoft) }
                 StudyButton(l.label("Continue", "Продолжить"), { openPaper(active.id) }, Modifier.fillMaxWidth(), tone = Tone.Marker, arrow = true)
             }
         }
@@ -64,14 +64,14 @@ fun ExamScreen(s: StudyUiState, vm: StudyViewModel, openPaper: (String) -> Unit)
         if (past.isEmpty()) item { Text(l.label("None yet.", "Пока нет."), style = StudyType.Body, color = c.inkSoft) }
         items(past, key = { it.id }) { run ->
             val day = Instant.ofEpochMilli(run.finishedAt ?: run.startedAt).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
-            val summary = run.parts.filter { it.id in run.submittedParts }.joinToString(" · ") { part ->
+            val summary = run.parts.filter { it.id in run.submittedParts }.joinToString(", ") { part ->
                 val raw = PaperScoring.raw(PaperScoring.score(part, run.answers))
-                if (raw.closed > 0) "${part.stage ?: part.title} ${raw.correct}/${raw.closed}" else "${part.stage ?: part.title} ${AnswerChecker.wordCount(run.answers[part.exercises.first().versionKey].orEmpty())}w"
+                if (raw.closed > 0) "${part.stage ?: part.title.studyText()} ${raw.correct}/${raw.closed}" else "${part.stage ?: part.title.studyText()} ${AnswerChecker.wordCount(run.answers[part.exercises.first().versionKey].orEmpty())}w"
             }
             Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(16.dp), c.paper) { openPaper(run.id) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(paperTitle(run, l), style = StudyType.Strong, color = c.ink)
-                    Meta(shortDate(day, l) + if (run.abandoned) l.label(" · left unmarked", " · без проверки") else "")
+                    Meta(shortDate(day, l) + if (run.abandoned) l.label(", left unmarked", ", без проверки") else "")
                     if (summary.isNotBlank()) Text(summary, style = StudyType.Mono.copy(fontSize = 12.sp), color = c.inkSoft)
                 }
                 GlyphIcon(Glyph.ChevronRight, tint = c.inkSoft, size = 18.dp)
@@ -89,14 +89,14 @@ private fun examOptions(pack: ContentPack, attempts: List<Attempt>, exam: Exam, 
         val math = unseen(ExamPapers.SatSection.MATH.blueprint.map { it.first })
         val rwNeed = ExamPapers.SatSection.RW.questions * 2; val mathNeed = ExamPapers.SatSection.MATH.questions * 2
         listOf(
-            ExamOption(PaperKind.SAT, ExamPapers.SatSection.entries, l.label("Digital SAT · full paper", "Digital SAT · полный вариант"),
+            ExamOption(PaperKind.SAT, ExamPapers.SatSection.entries, l.label("Digital SAT: full paper", "Digital SAT: полный вариант"),
                 l.label("Reading and Writing: 2 modules × 27 questions × 32 min. 10-minute break. Math: 2 modules × 22 questions × 35 min, calculator allowed throughout. The second module of each section is harder or easier depending on your first module.",
                     "Reading and Writing: 2 модуля × 27 вопросов × 32 мин. Перерыв 10 мин. Math: 2 модуля × 22 вопроса × 35 мин, калькулятор разрешён всё время. Второй модуль каждого раздела сложнее или легче в зависимости от первого."),
-                l.label("Unseen questions: R&W $rw of $rwNeed needed · Math $math of $mathNeed", "Новых вопросов: R&W $rw из $rwNeed · Math $math из $mathNeed"), rw > 0 && math > 0),
-            ExamOption(PaperKind.SAT, listOf(ExamPapers.SatSection.RW), l.label("SAT · Reading and Writing", "SAT · Reading and Writing"),
+                l.label("Unseen questions: R&W $rw of $rwNeed needed, Math $math of $mathNeed", "Новых вопросов: R&W $rw из $rwNeed, Math $math из $mathNeed"), rw > 0 && math > 0),
+            ExamOption(PaperKind.SAT, listOf(ExamPapers.SatSection.RW), l.label("SAT: Reading and Writing", "SAT: Reading and Writing"),
                 l.label("2 modules × 27 questions × 32 min, second module chosen from the first.", "2 модуля × 27 вопросов × 32 мин, второй модуль выбирается по первому."),
                 l.label("Unseen questions: $rw of $rwNeed", "Новых вопросов: $rw из $rwNeed"), rw > 0),
-            ExamOption(PaperKind.SAT, listOf(ExamPapers.SatSection.MATH), l.label("SAT · Math", "SAT · Math"),
+            ExamOption(PaperKind.SAT, listOf(ExamPapers.SatSection.MATH), l.label("SAT: Math", "SAT: Math"),
                 l.label("2 modules × 22 questions × 35 min, calculator allowed, second module chosen from the first.", "2 модуля × 22 вопроса × 35 мин, калькулятор разрешён, второй модуль выбирается по первому."),
                 l.label("Unseen questions: $math of $mathNeed", "Новых вопросов: $math из $mathNeed"), math > 0),
         )
@@ -115,7 +115,7 @@ private fun examOptions(pack: ContentPack, attempts: List<Attempt>, exam: Exam, 
                     ?: l.label("No unseen recordings remain", "Новых записей не осталось"), listening != null),
             ExamOption(PaperKind.IELTS_WRITING, emptyList(), "IELTS Academic Writing",
                 l.label("Task 1 in 20 minutes, then Task 2 in 40 minutes. Saved for your own checklist review; no band is given.", "Task 1 за 20 минут, затем Task 2 за 40 минут. Сохраняется для проверки по вашему списку; band не выставляется."),
-                writing.joinToString(" · ") { part -> part.stage.orEmpty() }.ifBlank { l.label("No tasks available", "Нет заданий") }, writing.size == 2),
+                writing.joinToString(", ") { part -> part.stage.orEmpty() }.ifBlank { l.label("No tasks available", "Нет заданий") }, writing.size == 2),
         )
     }
 }

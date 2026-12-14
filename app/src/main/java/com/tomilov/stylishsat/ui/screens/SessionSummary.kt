@@ -52,7 +52,7 @@ internal fun FinishedStep(s: StudyUiState, session: StudySession, close: () -> U
                 session.mode == ContentSplit.DIAGNOSTIC && !s.profile.diagnosticCompleted -> l.label("Diagnostic checkpoint", "Часть диагностики")
                 !s.exam.isExam -> l.label("Round complete", "Раунд завершён")
                 session.courseDay != null -> l.label("Day ${session.courseDay} complete", "День ${session.courseDay} пройден")
-                else -> modeLabel(session.mode, l) + " · " + l.label("complete", "завершено")
+                else -> modeLabel(session.mode, l) + " " + l.label("complete", "завершено")
             }, Modifier.rise(0), color = c.ink)
             val scored = !session.stoppedEarly && checked > 0
             val openResponses = attempts.count { it.correct == null && it.errorType != "SKIPPED" }
@@ -69,7 +69,7 @@ internal fun FinishedStep(s: StudyUiState, session: StudySession, close: () -> U
                     if (scored) l.label("$independent fresh and unaided", "Новых без подсказок: $independent") else null,
                     if (openResponses > 0) l.label("$openResponses for self-review", "На самопроверку: $openResponses") else null,
                     if (skipped > 0) l.label("$skipped skipped", "Пропущено: $skipped") else null,
-                ).joinToString(" · "), style = StudyType.Small, color = c.inkSoft)
+                ).joinToString(", "), style = StudyType.Small, color = c.inkSoft)
             }
             StepTrack(marks, Modifier.rise(3), reveal = true)
             Row(Modifier.fillMaxWidth().padding(top = 8.dp).rise(4)) {

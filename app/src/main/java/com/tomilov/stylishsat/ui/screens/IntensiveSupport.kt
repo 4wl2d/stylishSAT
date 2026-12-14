@@ -105,12 +105,12 @@ fun IntensiveSupport(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, 
                         Text(l.label("Loading the original version of this question. Its key is never replaced by a newer version.",
                             "Загружается исходная версия задания. Её ключ не заменяется ответом из новой версии."), style = StudyType.Small, color = c.inkSoft)
                     } else {
-                        Text(exercise.prompt, style = StudyType.Reading.copy(fontSize = StudyType.Body.fontSize), color = c.ink)
+                        Text(exercise.prompt.studyText(), style = StudyType.Reading.copy(fontSize = StudyType.Body.fontSize), color = c.ink)
                         AnswerPair(l.label("You", "Вы"), optionLabel(exercise, attempt.answer), wrong = true)
                         AnswerPair(l.label("Key", "Ключ"), exercise.acceptedAnswers.joinToString(" / ") { optionLabel(exercise, it) }, wrong = false)
-                        Text(exercise.explanation.text(l), style = StudyType.Small, color = c.ink)
+                        Text(exercise.explanation.text(l).studyText(), style = StudyType.Small, color = c.ink)
                         exercise.evidence?.let { Text("${l.label("Evidence", "Подтверждение")}: $it", style = StudyType.Small, color = c.inkSoft) }
-                        exercise.typicalErrors.firstOrNull()?.let { Text(it.text(l), style = StudyType.Small, color = c.inkSoft) }
+                        exercise.typicalErrors.firstOrNull()?.let { Text(it.text(l).studyText(), style = StudyType.Small, color = c.inkSoft) }
                     }
                     StudyButton(if (activeSession) l.label("Resume current session", "Продолжить текущую сессию") else l.label("Practise this skill again", "Снова отработать навык"),
                         { begin(ContentSplit.PRACTICE, attempt.skillId) }, Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true)
@@ -122,7 +122,7 @@ fun IntensiveSupport(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, 
             StudyButton(l.label("Retry", "Повторить"), { retryValue++ }, tone = Tone.Line, compact = true)
         }
         reviewBlock?.takeIf { errors.isNotEmpty() }?.let { block ->
-            StudyButton(if (block.completed) l.label("Review done · reopen", "Разбор завершён · открыть снова") else l.label("Mark review done", "Отметить разбор"),
+            StudyButton(if (block.completed) l.label("Reopen completed review", "Открыть разбор снова") else l.label("Mark review done", "Отметить разбор"),
                 { vm.completeBlock(block.id) }, Modifier.fillMaxWidth(), tone = if (block.completed) Tone.Quiet else Tone.Ink, glyph = if (block.completed) Glyph.Check else null)
         }
     }
@@ -149,10 +149,10 @@ fun IntensiveSupport(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, 
             }
         }
         val links = if (s.exam == Exam.SAT) listOf(
-            "College Board · SAT test-day preparation" to "https://satsuite.collegeboard.org/sat/what-to-bring-do/what-to-bring",
-            "College Board · SAT School Day" to "https://bluebook.collegeboard.org/students/sat-school-day",
+            "College Board: SAT test-day preparation" to "https://satsuite.collegeboard.org/sat/what-to-bring-do/what-to-bring",
+            "College Board: SAT School Day" to "https://bluebook.collegeboard.org/students/sat-school-day",
         ) else listOf(
-            "IELTS · test-day guidance" to "https://ielts.org/take-a-test/preparation-resources/on-test-day",
+            "IELTS: test-day guidance" to "https://ielts.org/take-a-test/preparation-resources/on-test-day",
         )
         Text(l.label("Check the current official guidance for your test:", "Сверьтесь с актуальной официальной инструкцией:"), style = StudyType.Small, color = c.inkSoft)
         links.forEach { (title, url) ->
@@ -162,7 +162,7 @@ fun IntensiveSupport(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, 
         }
         if (linkErrorValue) Text(l.label("The link could not be opened. Check your browser and connection.", "Ссылка не открылась. Проверьте браузер и подключение."), style = StudyType.Small, color = c.bad)
         checklistBlock?.let { block ->
-            StudyButton(if (block.completed) l.label("Checklist done · reopen", "Чек-лист пройден · открыть снова") else l.label("I've checked every item", "Я проверил все пункты"),
+            StudyButton(if (block.completed) l.label("Reopen completed checklist", "Открыть чек-лист снова") else l.label("I've checked every item", "Я проверил все пункты"),
                 { vm.completeBlock(block.id) }, Modifier.fillMaxWidth(), tone = if (block.completed) Tone.Quiet else Tone.Ink, glyph = if (block.completed) Glyph.Check else null)
         }
     }

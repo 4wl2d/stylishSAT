@@ -95,7 +95,7 @@ internal fun GrowthCard(s: StudyUiState, modifier: Modifier = Modifier) {
             Text(last.summary(l), style = StudyType.Body, color = c.onHero)
         }
         if (due.isNotEmpty()) {
-            Text(l.label("Due for review", "Пора повторить") + " · " + due.take(3).mapNotNull { skills[it]?.title?.text(l) }.joinToString(", "),
+            Text(l.label("Due for review", "Пора повторить") + ": " + due.take(3).mapNotNull { skills[it]?.title?.text(l) }.joinToString(", "),
                 style = StudyType.Small, color = c.onHero)
         }
         Disclosure(l.label("How progress works", "Как считается прогресс"), null) {
@@ -142,7 +142,7 @@ internal fun EvidenceLine(s: StudyUiState, workId: String) {
             tint = if (event.independentWin) c.good else c.inkSoft)
         Column(Modifier.weight(1f)) {
             Text(event.summary(l), style = StudyType.Small, color = c.ink)
-            if (scene != null) Text(l.label("Phrase collected", "Фраза в коллекции") + " · " + scene.phrase,
+            if (scene != null) Text(l.label("Phrase collected", "Фраза в коллекции") + ": " + scene.phrase,
                 style = StudyType.Strong, color = c.good)
         }
     }

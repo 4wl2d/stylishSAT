@@ -3,8 +3,8 @@
   "id": "stylishsat-original-pilot",
   "version": 3,
   "title": {
-    "en": "StylishSAT · full original draft bank",
-    "ru": "StylishSAT · полный авторский банк, редакционная проверка ожидается"
+    "en": "StylishSAT | full original draft bank",
+    "ru": "StylishSAT | полный авторский банк, редакционная проверка ожидается"
   },
   "reviewStatus": "AI_DRAFT_MACHINE_VALIDATED",
   "skills": [
@@ -6685,13 +6685,13 @@
       "type": "MULTIPLE_CHOICE",
       "prompt": "A positive function has values f(0) = 5, f(1) = 15, f(2) = 45, and f(3) = 135. Which model agrees with all four values?",
       "options": [
-        "f(x) = 5 · 3^x",
-        "f(x) = 3 · 5^x",
-        "f(x) = 15 · 3^x",
+        "f(x) = 5 * 3^x",
+        "f(x) = 3 * 5^x",
+        "f(x) = 15 * 3^x",
         "f(x) = 5 + 10x"
       ],
       "acceptedAnswers": [
-        "f(x) = 5 · 3^x"
+        "f(x) = 5 * 3^x"
       ],
       "hints": [
         {
@@ -6704,8 +6704,8 @@
         }
       ],
       "explanation": {
-        "en": "The initial value is 5 and each output is three times the previous one. Thus f(x) = 5 · 3^x matches all four points.",
-        "ru": "Начальное значение 5, каждое следующее втрое больше предыдущего. Поэтому f(x) = 5 · 3^x подходит ко всем четырём точкам."
+        "en": "The initial value is 5 and each output is three times the previous one. Thus f(x) = 5 * 3^x matches all four points.",
+        "ru": "Начальное значение 5, каждое следующее втрое больше предыдущего. Поэтому f(x) = 5 * 3^x подходит ко всем четырём точкам."
       },
       "typicalErrors": [
         {
@@ -6769,7 +6769,7 @@
       "familyId": "original-math-exponential-multiplier-from-values",
       "sourceId": "original-math-exponential-multiplier-from-values",
       "type": "NUMERIC",
-      "prompt": "The function f(t) = a · b^t has a > 0 and b > 0. If f(0) = 12 and f(2) = 108, what is b?",
+      "prompt": "The function f(t) = a * b^t has a > 0 and b > 0. If f(0) = 12 and f(2) = 108, what is b?",
       "options": [],
       "acceptedAnswers": [
         "3"
@@ -6921,15 +6921,15 @@
       "familyId": "original-math-exponential-period-reexpression",
       "sourceId": "original-math-exponential-period-reexpression",
       "type": "MULTIPLE_CHOICE",
-      "prompt": "A population model is P(t) = 200 · 2^(t/3), where t is measured in years. Which expression is equal to P(6u) for all real u?",
+      "prompt": "A population model is P(t) = 200 * 2^(t/3), where t is measured in years. Which expression is equal to P(6u) for all real u?",
       "options": [
-        "200 · 12^u",
-        "1,200 · 2^u",
-        "200 · 4^u",
-        "200 · 2^(u/2)"
+        "200 * 12^u",
+        "1,200 * 2^u",
+        "200 * 4^u",
+        "200 * 2^(u/2)"
       ],
       "acceptedAnswers": [
-        "200 · 4^u"
+        "200 * 4^u"
       ],
       "hints": [
         {
@@ -6942,8 +6942,8 @@
         }
       ],
       "explanation": {
-        "en": "Substitute 6u for t: 200 · 2^(2u). Since 2^(2u) = (2²)^u = 4^u, the expression is 200 · 4^u.",
-        "ru": "Подставим 6u вместо t: 200 · 2^(2u). Так как 2^(2u) = (2²)^u = 4^u, получаем 200 · 4^u."
+        "en": "Substitute 6u for t: 200 * 2^(2u). Since 2^(2u) = (2²)^u = 4^u, the expression is 200 * 4^u.",
+        "ru": "Подставим 6u вместо t: 200 * 2^(2u). Так как 2^(2u) = (2²)^u = 4^u, получаем 200 * 4^u."
       },
       "typicalErrors": [
         {
@@ -9090,8 +9090,8 @@
         }
       ],
       "explanation": {
-        "en": "The arc is 80/360 of a full circumference. Its length is (80/360)(2π · 9) = 4π centimeters, so k = 4.",
-        "ru": "Дуга составляет 80/360 окружности. Её длина (80/360)(2π · 9) = 4π сантиметра, поэтому k = 4."
+        "en": "The arc is 80/360 of a full circumference. Its length is (80/360)(2π * 9) = 4π centimeters, so k = 4.",
+        "ru": "Дуга составляет 80/360 окружности. Её длина (80/360)(2π * 9) = 4π сантиметра, поэтому k = 4."
       },
       "typicalErrors": [
         {

@@ -87,7 +87,7 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
             if (session.activity?.remainingMinutes?.let { it > 0 } == true)
                 secondary += Triple(l.label("Save draft for next day", "Черновик на завтра"), !recording) { saveTyped(); vm.checkpoint(session.stepKey) }
             if (session.mode == ContentSplit.DIAGNOSTIC || !session.exam.isExam && open && !ready && WindowInsets.ime.getBottom(density) == 0)
-                secondary += Triple(if (session.exam.isExam) l.label("Skip · don't know yet", "Пропустить · пока не знаю")
+                secondary += Triple(if (session.exam.isExam) l.label("Skip this question", "Пропустить вопрос")
                     else l.label("Skip for now", "Пропустить"), !recording) {
                     saveTyped(); keyboard?.hide(); vm.submit(skip = true, expectedStep = session.stepKey)
                 }
@@ -114,10 +114,10 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
         if (!session.exam.isExam) {
             val kind = s.history.curriculum?.book?.kinds?.get(exercise.id)
             Meta(listOfNotNull(kind?.label?.text(l), skill?.title?.text(l)).joinToString("  /  "), Modifier.rise(0))
-        } else Meta(listOfNotNull(skill?.title?.text(l), modeLabel(session.mode, l), if (session.mode == ContentSplit.PRACTICE) l.label("level ${exercise.difficulty}", "уровень ${exercise.difficulty}") else null).joinToString(" · "), Modifier.rise(0))
+        } else Meta(listOfNotNull(skill?.title?.text(l), modeLabel(session.mode, l), if (session.mode == ContentSplit.PRACTICE) l.label("level ${exercise.difficulty}", "уровень ${exercise.difficulty}") else null).joinToString(", "), Modifier.rise(0))
         val chips = buildList {
             if (session.activity?.continuation == true || session.resumingDraft) add(l.label("Draft restored", "Черновик восстановлен"))
-            if (session.timeLimitSeconds != null && result == null) add(if (session.continuedWithoutTimeLimit) l.label("No limit now", "Без лимита") else l.label("Timed · pauses when you leave", "На время · пауза при выходе"))
+            if (session.timeLimitSeconds != null && result == null) add(if (session.continuedWithoutTimeLimit) l.label("No limit now", "Без лимита") else l.label("Timer pauses when you leave", "При выходе таймер остановится"))
             if (session.activity?.let { !it.isLesson && it.remainingMinutes > 0 } == true) add(l.label("Spans several days", "На несколько дней"))
         }
         if (chips.isNotEmpty()) Row(Modifier.rise(0), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -139,8 +139,8 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
             val checks = remember(s.pack, s.attempts, exercise) { StudyPlanner.practiceChecks(pack, exercise, s.attempts) }
             if (checks.isNotEmpty()) {
                 if (session.reviewGuidanceViewed) MarginNote(Modifier.rise(), rule = c.inkSoft) {
-                    Meta(l.label("Check before answering · counted as a hint", "Проверьте перед ответом · считается подсказкой"))
-                    checks.forEach { Text("• ${it.text(l)}", style = StudyType.Small, color = c.ink) }
+                    Meta(l.label("Checking before you answer counts as a hint", "Проверка до ответа считается подсказкой"))
+                    checks.forEach { Text("• ${it.text(l).studyText()}", style = StudyType.Small, color = c.ink) }
                 } else Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(16.dp), c.sunken, enabled = !session.answerLockedByTimeLimit) { vm.reviewGuidance(session.stepKey) }
                     .padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     GlyphIcon(Glyph.Bulb, size = 18.dp)
@@ -195,7 +195,7 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
             exercise.format?.let { Meta(formatLabel(it, l)) }
             GroupContext(group, mapOf(exercise.id to 1))
         }
-        Text(exercise.prompt, style = StudyType.Question, color = c.ink)
+        Text(exercise.prompt.studyText(), style = StudyType.Question, color = c.ink)
         if (open && session.exam == Exam.IELTS && session.mode == ContentSplit.PRACTICE && result == null) {
             StudyButton(if (session.note.isBlank()) l.label("Plan your answer", "Набросать план") else l.label("Edit plan", "Изменить план"),
                 { toolValue = WorkTool.Note }, tone = Tone.Quiet, glyph = Glyph.Note, compact = true)
@@ -234,7 +234,7 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
             }
         } else if (answerState != null) {
             OutlinedTextField(state = answerState, enabled = answerEnabled,
-                label = { Text(if (exercise.type == ExerciseType.SPEAKING) l.label("Transcript · review or type", "Транскрипт · проверьте или введите") else l.label("Your answer", "Ваш ответ")) },
+                label = { Text(if (exercise.type == ExerciseType.SPEAKING) l.label("Review or type your transcript", "Проверьте или введите текст записи") else l.label("Your answer", "Ваш ответ")) },
                 modifier = Modifier.fillMaxWidth().shake(wrongNow),
                 // A short answer can be checked straight from the keyboard.
                 keyboardOptions = if (open) KeyboardOptions.Default else KeyboardOptions(imeAction = ImeAction.Done),
@@ -248,13 +248,13 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
                     !session.exam.isExam && exercise.type == ExerciseType.WRITING -> l.label("Write in your own words. A short answer is enough.",
                         "Напишите своими словами. Короткого ответа достаточно.")
                     exercise.type == ExerciseType.SPEAKING -> l.label("A recording or typed transcript is enough.", "Достаточно записи или текста.")
-                    exercise.type == ExerciseType.WRITING -> "${Regex("\\S+").findAll(answerState.text.toString().trim()).count()} ${l.label("words", "слов")} · ${l.label("target", "ориентир")} ${exercise.minWords ?: 150}+"
+                    exercise.type == ExerciseType.WRITING -> "${Regex("\\S+").findAll(answerState.text.toString().trim()).count()} ${l.label("words", "слов")}, ${l.label("target", "ориентир")} ${exercise.minWords ?: 150}+"
                     exercise.type == ExerciseType.NUMERIC -> if (exercise.prompt.contains("exact fraction", ignoreCase = true)) l.label("Enter the exact fraction requested, without decimal rounding.", "Введите точную дробь, без десятичного округления.") else l.label("Decimals and fractions accepted, e.g. 0.5 or 1/2.", "Можно вводить дроби: 0.5 или 1/2.")
                     else -> l.label("Saved on this device as you type.", "Сохраняется на устройстве при вводе.")
                 }, style = StudyType.Small.copy(fontSize = 13.sp)) }, shape = RoundedCornerShape(16.dp), colors = studyFieldColors())
         } else Block { Text(session.draft.ifBlank { "—" }, style = StudyType.Body, color = c.ink) }
         if (exercise.criteria.isNotEmpty() && result == null) Disclosure(l.label("Review criteria", "Критерии разбора"), "${exercise.criteria.size}") {
-            exercise.criteria.forEach { Text("• ${it.text(l)}", style = StudyType.Small, color = c.ink) }
+            exercise.criteria.forEach { Text("• ${it.text(l).studyText()}", style = StudyType.Small, color = c.ink) }
         }
         if (session.mode == ContentSplit.PRACTICE && result == null) exercise.hints.take(session.hintsUsed).forEachIndexed { index, hint ->
             MarginNote(Modifier.rise()) {
@@ -304,6 +304,6 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
             exercise.sampleAudioAssetPath?.let { ListeningPlayer(it, l, sample = true) }
             if (result.errorType != "SKIPPED" && (!spoken || session.draft.isNotBlank())) FeedbackPanel(s, vm)
         }
-        if (session.exam.isExam) Text("v${exercise.version} · ${exercise.author}", style = StudyType.Small.copy(fontSize = 11.sp, lineHeight = 15.sp), color = c.inkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (session.exam.isExam) Text("v${exercise.version}, ${exercise.author}", style = StudyType.Small.copy(fontSize = 11.sp, lineHeight = 15.sp), color = c.inkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

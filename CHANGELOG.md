@@ -4,6 +4,9 @@ Versions follow the [version policy](docs/VERSIONING.md).
 
 ## Unreleased
 
+- Refresh the English and Russian READMEs with a download button and a visual guide to the three study modes.
+- Replace middle dots throughout the app. Content package 8 updates math notation and Russian units in six exercises. Older attempts retain their original keys and results.
+
 The changes below are available locally. No 0.6.0 APK or tag has been published.
 
 ## 0.6.0 — 2026-12-13

@@ -163,7 +163,7 @@ fun StatusLine(name: String, status: String, ok: Boolean) {
 
 private fun intensiveModelStatus(l: Language, modelId: String, installed: Boolean?, supported: Boolean?, failed: Boolean, state: DownloadState): String = when {
     failed -> l.label("status unavailable", "статус недоступен")
-    supported == false -> if (installed == true) l.label("installed · can't run here", "установлено · не запустится") else l.label("not supported here", "не поддерживается")
+    supported == false -> if (installed == true) l.label("installed but unavailable here", "установлено, но запуск недоступен") else l.label("not supported here", "не поддерживается")
     state is DownloadState.Downloading && state.modelId == modelId -> l.label("downloading", "загружается")
     state is DownloadState.Verifying && state.modelId == modelId -> l.label("verifying", "проверяется")
     installed == null -> l.label("checking…", "проверка…")

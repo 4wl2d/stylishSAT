@@ -38,7 +38,16 @@ def canonical_sha(item):
     return hashlib.sha256(json.dumps(item, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-PACKAGE_VERSION = 7
+PACKAGE_VERSION = 8
+# These six items were unchanged between packages 6 and 7. Only typography changes in 8.
+RETYPED = {
+    'sat-advanced-v3-exponential-ratio-pattern', 'sat-advanced-v3-exponential-multiplier-from-values',
+    'sat-advanced-v3-exponential-period-reexpression', 'sat-geometry-v3-arc-length-central-angle',
+    'ielts-write-a1', 'ielts-write-v5-task1-estmark-electricity',
+}
+PACKAGE7_SHA256 = 'f06061cc3f76abb460c98abc6ffefbafa23d3c0af14a3228aeec1d38d777bbda'
+
+
 SCHEMA_VERSION = 3
 ORIGINAL_EXERCISES = 810
 LONG_READING = {'PRACTICE': 2, 'ASSESSMENT': 3}
@@ -50,6 +59,42 @@ CHECK_KINDS = {'TASK_PART', 'VIEW', 'POSITION', 'SUPPORT', 'OVERVIEW', 'COMPARIS
 LIST_FORMATS = {'MATCHING_HEADINGS', 'MATCHING_INFORMATION', 'MATCHING_FEATURES', 'SUMMARY_COMPLETION', 'MAP_LABEL'}
 GAP = re.compile(r'\[\[([^\]]+)\]\]')
 MAX_ASR_WER = 0.12
+
+
+def check_typography_update(pack):
+    # Reverse just the notation and revision changes. The entire prior bank must match byte for byte.
+    legacy = chr(0xB7)
+    previous = dict(pack, version=7, title={lang: title.replace('StylishSAT: ', f'StylishSAT {legacy} ')
+                                           for lang, title in pack['title'].items()}, exercises=[])
+    for item in pack['exercises']:
+        if item['id'] in RETYPED:
+            raw = json.dumps(item, ensure_ascii=False).replace(' × ', f' {legacy} ').replace('Вт ч', f'Вт{legacy}ч')
+            item = dict(json.loads(raw), version=item['version'] - 1)
+        previous['exercises'].append(item)
+    data = json.dumps(previous, ensure_ascii=False, indent=2) + '\n'
+    require(hashlib.sha256(data.encode()).hexdigest() == PACKAGE7_SHA256, 'Package8 must preserve package7 except for notation')
+
+
+def historical_keys(item):
+    # Archived JSON uses ASCII multiplication. Only compare the old formula spelling on changed items.
+    if item['id'] not in RETYPED:
+        return set(item['acceptedAnswers'])
+    return {key.replace(' * ', ' × ') for key in item['acceptedAnswers']}
+
+
+def check_archives():
+    # Both test suites must still cover the exact frozen inputs, with no silent edits.
+    separator = f' {chr(0xB7)} '
+    for name, digest in {
+        'seed-v2.json': '3998b5148e850efec101938deabe8be665a3c9435fe81f3312ed00139bbd0593',
+        'full-bank-v3.json': '1feb213d02efb5294117ecced249814c84a77735e86d0b08ecf5e5fe9b34f488',
+        'package4-index.json': 'c810b56befd925f02f88710732c0d91cfba8db9a3ca94ba987e008a07a36b806',
+    }.items():
+        archived = (ROOT / 'tools/content/pilot' / name).read_text()
+        original = archived.replace(' | ', separator).replace(' * ', separator)
+        require(hashlib.sha256(original.encode()).hexdigest() == digest, f'Historical fixture changed: {name}')
+        if name != 'package4-index.json':
+            require(archived == (ROOT / 'app/src/androidTest/assets' / name).read_text(), f'Device fixture differs: {name}')
 
 
 def figure_refs(figure, where):
@@ -73,6 +118,7 @@ def figure_refs(figure, where):
 
 
 def validate(path):
+    check_archives()
     pilot = validate_pilot(ROOT / 'tools/content/pilot/seed-v2.json')
     pack = read(path)
     if path.resolve() == (ASSETS / 'content/seed-v1.json').resolve():
@@ -266,20 +312,20 @@ def validate(path):
         after = by_id[before['id']]
         require(before['sourceId'] == after['sourceId'] and before['familyId'] == after['familyId'] and before['split'] == after['split'], 'Published split changed')
         require(before == after or after['version'] > before['version'], 'Changed published item needs version increment')
-        require(set(before['acceptedAnswers']) <= set(after['acceptedAnswers']), 'Previously published accepted answer removed')
+        require(historical_keys(before) <= set(after['acceptedAnswers']), 'Previously published accepted answer removed')
     previous = read(ROOT / 'tools/content/pilot/full-bank-v3.json')
     for before in previous['exercises']:
         after = by_id[before['id']]
         if before != after:
             require(after['version'] > before['version'], 'Changed package3 item must increment its version')
-            require(set(before['acceptedAnswers']) <= set(after['acceptedAnswers']), 'Previously published accepted answer removed')
+            require(historical_keys(before) <= set(after['acceptedAnswers']), 'Previously published accepted answer removed')
     # Package4 is frozen as a per-exercise hash index: every change needs a newer exercise version.
     require(frozen['contentVersion'] == 4, 'Package4 index')
     changed = []
     for before in frozen['exercises']:
         after = by_id[before['id']]
         require((after['split'], after['familyId'], after['sourceId']) == (before['split'], before['familyId'], before['sourceId']), 'Published split changed')
-        require(set(before['acceptedAnswers']) <= set(after['acceptedAnswers']), 'Previously published accepted answer removed')
+        require(historical_keys(before) <= set(after['acceptedAnswers']), 'Previously published accepted answer removed')
         if canonical_sha(after) != before['sha256']:
             changed.append(before['id'])
             require(after['version'] > before['version'], 'Changed package4 item must increment its version: ' + before['id'])
@@ -301,12 +347,14 @@ def validate(path):
             changed6.append(before['id'])
             require(after['version'] > before['version'], 'Changed package6 item must increment its version: ' + before['id'])
     revoiced = {e['id'] for e in items if e['skillId'] == 'ielts_listening' or e.get('sampleAudioAssetPath')}
-    require(set(changed6) == revoiced, 'Package7 changes only the re-voiced Listening items and spoken samples')
+    require(set(changed6) == revoiced | RETYPED, 'Unexpected changes to audio or notation since package6')
+    check_typography_update(pack)
     return {'schemaVersion': 1, 'contentVersion': pack['version'], 'sha256': sha(path), 'reviewStatus': pack['reviewStatus'],
         'counts': {'exercises': len(items), 'lessons': len(pack['lessons']), 'sat': 288, 'readingSources': 24 + len(long_sources),
             'readingQuestions': 240 + len(long_reading), 'longReadingPassages': len(long_sources), 'listeningSources': 24, 'listeningQuestions': 240,
             'writingTask1': 12 + len(new_task1), 'writingTask2': 12, 'speakingSets': 18, 'writtenSamples': 12, 'spokenAudioSamples': 6,
             'bundledAudioFiles': len(paths), 'changedSincePackage4': len(changed), 'changedSincePackage5': len(changed5), 'changedSincePackage6': len(changed6),
+            'changedSincePackage7': len(RETYPED),
             'multiSpeakerRecordings': sum(len(c['speakers']) > 1 for c in voices['clips'].values()),
             'recordingAccents': sorted({s['accent'] for c in voices['clips'].values() for s in c['speakers']}),
             'assessmentRecordingAccents': sorted(exam_accents),
