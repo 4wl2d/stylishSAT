@@ -8,7 +8,7 @@ import android.content.Intent
 /** Preview is returned before any outbound action. Copy/share are explicit user actions only. */
 object ChatGptHandoff {
     fun preview(request: TutorRequest): String = buildString {
-        append(TutorPromptBuilder.system(request.language).removeSuffix("Stay concise (at most 512 tokens).").trimEnd())
+        append(TutorPromptBuilder.system(request).removeSuffix("Stay concise (at most 512 tokens).").trimEnd())
         append(" Provide a detailed explanation, specific examples and a short next-practice checklist.")
         append("\n\nThis is practice feedback requested by the learner.\n\n")
         append(TutorPromptBuilder.core(request))

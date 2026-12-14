@@ -42,7 +42,7 @@ jobs:
           packages: ''
           log-accepted-android-sdk-licenses: false
       - name: Install pinned Android components
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+        run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
       - name: Validate public repository and version
         run: python3 tools/release/check_repository.py
       - name: Validate content and media
@@ -50,7 +50,9 @@ jobs:
           mkdir -p build
           python3 tools/content/validate_bank.py --report build/content-validation.json
       - name: Build release, run unit tests and lint
-        run: ./gradlew :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease :app:assembleReleaseAndroidTest -PtestBuildType=release --no-daemon --max-workers=2 --console=plain
+        run: ./gradlew :app:testReleaseUnitTest :app:lintRelease :storage:lintRelease :app:assembleRelease :app:assembleReleaseAndroidTest -PtestBuildType=release --no-daemon --max-workers=2 --console=plain
+      - name: Check packaged assets and native libraries
+        run: python3 tools/release/check_apk.py app/build/outputs/apk/release/app-release-unsigned.apk
       - name: Upload validation reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -59,6 +61,9 @@ jobs:
           path: |
             app/build/reports/
             app/build/test-results/
+            learning/build/test-results/
+            storage/build/test-results/
+            storage/build/reports/
             build/content-validation.json
           retention-days: 14
           if-no-files-found: error

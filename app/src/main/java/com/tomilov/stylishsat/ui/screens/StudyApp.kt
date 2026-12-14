@@ -5,10 +5,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,8 +19,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -35,22 +29,16 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
 import com.tomilov.stylishsat.domain.*
@@ -59,12 +47,11 @@ import com.tomilov.stylishsat.ui.theme.LocalReducedMotion
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyMotion
 import com.tomilov.stylishsat.ui.theme.StudyType
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 fun Language.label(en: String, ru: String) = if (this == Language.RU) ru else en
 
@@ -74,6 +61,7 @@ private enum class Screen { Splash, Failed, Onboarding, Session, Paper, Revision
 
 @Composable
 fun StudyApp(vm: StudyViewModel) {
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshDay() }
     val s by vm.state.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalReducedMotion provides (LocalReducedMotion.current || s.settings.reduceMotion)) { StudyShell(s, vm) }
 }
@@ -92,26 +80,53 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
     val reduced = LocalReducedMotion.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val haptic = LocalHapticFeedback.current
-    val activeSession = { vm.state.value.session?.let { !it.finished } == true }
-    val begin: (ContentSplit, String?) -> Unit = { mode, skill ->
-        vm.startSession(mode, skill)
-        if (activeSession()) { practice = true; settingsOpen = false }
+    var pendingSwitchValue by remember(s.exam) { mutableStateOf<(() -> Unit)?>(null) }
+    val activeSession = { vm.state.value.session?.finished == false }
+    fun launchRound(action: () -> Unit) {
+        if (activeSession()) pendingSwitchValue = action
+        else {
+            action()
+            practice = activeSession()
+            if (practice) settingsOpen = false
+        }
+    }
+    val begin: (ContentSplit, String?) -> Unit = { mode, skill -> launchRound { vm.startSession(mode, skill) } }
+    val visit: (RoamTarget) -> Unit = { target -> launchRound { target.open(vm) } }
+    val focused: (ExamFocus) -> Unit = { focus -> launchRound { vm.startFocus(focus) } }
+    val shortPractice = {
+        vm.startShortPractice()
+        practice = activeSession()
+    }
+    val shortDiagnostic = {
+        vm.startSession(ContentSplit.DIAGNOSTIC, shortDiagnostic = true)
+        practice = activeSession()
     }
     val plannedDay: (Int) -> Unit = { day -> vm.startPlannedDay(day); if (activeSession()) practice = true }
     val openPaper: (String) -> Unit = { id -> paperIdValue = id; settingsOpen = false }
-    val openRevision: (String) -> Unit = { attemptId -> vm.beginRevision(attemptId)?.let { revisionWorkValue = it; settingsOpen = false } }
+    val openRevision: (String) -> Unit = { attemptId -> vm.review.beginRevision(attemptId)?.let { revisionWorkValue = it; settingsOpen = false } }
     val continueRevision: (String) -> Unit = { workId -> revisionWorkValue = workId }
     val openAttempt: (String) -> Unit = { id -> reviewAttemptValue = id }
-    val followUps: () -> Unit = { if (vm.startFollowUps() && activeSession()) { practice = true; notebookOpen = false; reviewAttemptValue = null } }
-    val startSection: (String, String, Boolean) -> Unit = { skill, source, strict -> vm.startSection(skill, source, strict)?.let(openPaper) }
+    val scope = rememberCoroutineScope()
+    val followUps: () -> Unit = {
+        launchRound {
+            scope.launch {
+                if (vm.startFollowUps()) {
+                    practice = true
+                    notebookOpen = false
+                    reviewAttemptValue = null
+                }
+            }
+        }
+    }
+    val startSection: (String, String, Boolean) -> Unit = { skill, source, strict -> vm.sittings.startSection(skill, source, strict)?.let(openPaper) }
     val onboarding = !s.loading && s.pack != null && !s.settings.onboarded && s.attempts.isEmpty() &&
         s.sessions.isEmpty() && s.plans.isEmpty() && s.dailyPlans.isEmpty()
     val screen = when {
         s.pack == null -> if (s.loading) Screen.Splash else Screen.Failed
         // A draft being restored keeps loading visible; the old finished session must not flash first.
-        revisionWorkValue?.let { work -> s.revisions.values.any { it.workId == work } } == true && !s.loading -> Screen.Revision
-        paperIdValue?.let { it in s.papers } == true && !s.loading -> Screen.Paper
-        reviewAttemptValue?.let { id -> s.attempts.any { it.id == id } } == true && !practice -> Screen.Review
+        revisionWorkValue?.let { work -> s.revisions.values.any { it.exam == s.exam && it.workId == work } } == true && !s.loading -> Screen.Revision
+        paperIdValue?.let { s.papers[it]?.exam == s.exam } == true && !s.loading -> Screen.Paper
+        reviewAttemptValue?.let { id -> s.attempts.any { it.exam == s.exam && it.id == id } } == true && !practice -> Screen.Review
         notebookOpen && !practice -> Screen.Notebook
         practice && s.session != null && !s.loading -> Screen.Session
         onboarding -> Screen.Onboarding
@@ -135,12 +150,30 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                 when (target) {
                     Screen.Splash -> Splash()
                     Screen.Failed -> Box(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {
-                        Text(s.error ?: l.label("Content unavailable", "Материалы недоступны"), style = StudyType.Body, color = c.ink)
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Text(s.error ?: l.label("Content unavailable", "Материалы недоступны"), style = StudyType.Body, color = c.ink)
+                            StudyButton(l.label("Try again", "Попробовать снова"), vm::retryLoad)
+                        }
                     }
-                    Screen.Onboarding -> OnboardingScreen(s, vm) { begin(ContentSplit.DIAGNOSTIC, null) }
+                    Screen.Onboarding -> OnboardingScreen(s, vm) { short ->
+                        when {
+                            !s.exam.isExam -> visit(RoamTarget())
+                            short -> shortDiagnostic()
+                            else -> begin(ContentSplit.DIAGNOSTIC, null)
+                        }
+                    }
                     Screen.Session -> SessionScreen(s, vm, Modifier.fillMaxSize(), openRevision,
                         close = { practice = false; tab = Tab.Today },
-                        again = { practice = false; begin(ContentSplit.PRACTICE, null) })
+                        again = {
+                            val current = vm.state.value
+                            when {
+                                !current.exam.isExam -> vm.startRoam()
+                                current.session?.mode == ContentSplit.DIAGNOSTIC && !current.profile.diagnosticCompleted ->
+                                    vm.startSession(ContentSplit.DIAGNOSTIC, shortDiagnostic = true)
+                                else -> vm.startShortPractice()
+                            }
+                            practice = activeSession()
+                        })
                     Screen.Revision -> RevisionScreen(s, vm, revisionWorkValue.orEmpty()) { revisionWorkValue = null }
                     Screen.Review -> AttemptReviewScreen(s, vm, reviewAttemptValue.orEmpty(), openRevision) { reviewAttemptValue = null }
                     Screen.Notebook -> NotebookScreen(s, vm, openAttempt, followUps) { notebookOpen = false }
@@ -151,21 +184,28 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                     }
                     Screen.Settings -> SettingsScreen(s, vm) { settingsOpen = false }
                     Screen.Tabs -> Column(Modifier.fillMaxSize()) {
-                        TopBar(s, vm, onStreak = { tab = Tab.Progress }, onSettings = { settingsOpen = true })
+                        TopBar(s, onStreak = { tab = Tab.Progress }, onSettings = { settingsOpen = true }) { mode ->
+                            if (mode != s.exam) { tab = Tab.Today; vm.selectExam(mode) }
+                        }
                         AnimatedContent(tab, Modifier.weight(1f), transitionSpec = { tabTransition(reduced, rtl) }, label = "tab") { shown ->
-                            tabs.SaveableStateProvider(shown) {
+                            tabs.SaveableStateProvider("${s.exam.name}.${shown.name}") {
                                 // Switching exam rebuilds the tab, so its content arrives fresh instead of swapping in place.
                                 key(s.exam) {
                                     when (shown) {
-                                        Tab.Today -> TodayScreen(s, vm, begin, plannedDay, openPaper, continueRevision, followUps) { practice = true }
-                                        Tab.Library -> LibraryScreen(s, begin, startSection, openPaper)
-                                        Tab.Exam -> ExamScreen(s, vm, openPaper)
+                                        Tab.Today -> if (s.exam.isExam) {
+                                            TodayScreen(s, vm, begin, plannedDay, openPaper, continueRevision, followUps,
+                                                shortPractice, shortDiagnostic, focused) { practice = true }
+                                        } else RoamToday(s, vm, visit, { practice = true }, { tab = Tab.Library }, continueRevision, followUps)
+                                        Tab.Library -> if (s.exam.isExam) LibraryScreen(s, begin, startSection, openPaper)
+                                            else ExplorePage(s, visit)
+                                        Tab.Exam -> if (s.exam.isExam) ExamScreen(s, vm, openPaper)
+                                            else PhrasebookPage(s, visit, { tab = Tab.Library })
                                         Tab.Progress -> ProgressScreen(s, openRevision, openAttempt) { notebookOpen = true }
                                     }
                                 }
                             }
                         }
-                        BottomBar(tab, l) {
+                        BottomBar(tab, l, s.exam.isExam) {
                             if (it != tab) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
                             tab = it
                         }
@@ -174,6 +214,19 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
             }
         }
         LoadingVeil(s.loading && s.pack != null)
+    }
+    pendingSwitchValue?.let { next ->
+        AlertDialog(onDismissRequest = { pendingSwitchValue = null }, containerColor = c.paper,
+            title = { Text(l.label("Switch activities?", "Сменить занятие?"), style = StudyType.Title, color = c.ink) },
+            text = { Text(l.label("Your current round will end. You can return to any unfinished answer from Today.",
+                "Текущий раунд завершится. К черновику можно вернуться на вкладке «Сегодня»."), color = c.ink) },
+            confirmButton = { TextButton(onClick = {
+                pendingSwitchValue = null
+                if (vm.finishForNow()) launchRound(next)
+            }) { Text(l.label("Save and switch", "Сохранить и перейти"), color = c.ink) } },
+            dismissButton = { TextButton(onClick = { pendingSwitchValue = null; practice = true }) {
+                Text(l.label("Continue current session", "Продолжить занятие"), color = c.ink)
+            } })
     }
     s.error?.takeIf { s.pack != null }?.let { message ->
         AlertDialog(onDismissRequest = vm::clearError, containerColor = c.paper, textContentColor = c.ink,
@@ -239,87 +292,6 @@ private fun LoadingVeil(visible: Boolean) {
     }
 }
 
-@Composable
-private fun TopBar(s: StudyUiState, vm: StudyViewModel, onStreak: () -> Unit, onSettings: () -> Unit) {
-    val l = s.language
-    val c = Study.colors
-    val rhythm = rememberRhythm(s)
-    val haptic = LocalHapticFeedback.current
-    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 10.dp, top = 8.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Segmented(Exam.entries.map { it to if (it == Exam.IELTS) "IELTS" else "SAT" }, s.exam, {
-            if (it != s.exam) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-            vm.selectExam(it)
-        })
-        Spacer(Modifier.weight(1f))
-        Row(Modifier.pop(rhythm.streak to rhythm.studiedToday).tapSurface(RoundedCornerShape(50), if (rhythm.studiedToday) c.marker else c.sunken, onClick = onStreak)
-            .semantics(mergeDescendants = true) { contentDescription = l.label("${rhythm.streak}-day streak", "Серия: ${rhythm.streak} дн.") }
-            .padding(start = 10.dp, end = 12.dp, top = 7.dp, bottom = 7.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            val ink by animateColorAsState(if (rhythm.studiedToday) c.onMarker else c.ink, StudyMotion.fade(180), label = "streakInk")
-            GlyphIcon(Glyph.Flame, size = 18.dp, filled = rhythm.streak > 0, tint = ink)
-            Text("${rhythm.streak}", style = StudyType.Mono.copy(fontSize = 15.sp), color = ink)
-        }
-        GlyphButton(Glyph.Settings, l.label("Settings", "Настройки"), onSettings)
-    }
-}
-
-/**
- * The highlighter pill runs to the tapped tab: its leading edge springs ahead and the trailing edge catches up,
- * so it stretches in flight and settles as a pill.
- */
-@Composable
-private fun BottomBar(selected: Tab, l: Language, onSelect: (Tab) -> Unit) {
-    val c = Study.colors
-    val reduced = LocalReducedMotion.current
-    val target = selected.ordinal.toFloat()
-    val lead = remember { Animatable(target) }
-    val trail = remember { Animatable(target) }
-    LaunchedEffect(target, reduced) {
-        if (reduced) { lead.snapTo(target); trail.snapTo(target); return@LaunchedEffect }
-        coroutineScope {
-            launch { lead.animateTo(target, spring(dampingRatio = 0.72f, stiffness = 900f)) }
-            launch { trail.animateTo(target, spring(dampingRatio = 0.9f, stiffness = 320f)) }
-        }
-    }
-    val pill = c.marker
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Column(Modifier.fillMaxWidth().background(c.paper)) {
-        Hairline()
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().height(68.dp).drawBehind {
-            val slot = size.width / Tab.entries.size
-            val half = 32.dp.toPx()
-            val from = minOf(lead.value, trail.value)
-            val to = maxOf(lead.value, trail.value)
-            val left = (from + 0.5f) * slot - half
-            val right = (to + 0.5f) * slot + half
-            val top = 8.dp.toPx()
-            val x = if (rtl) size.width - right else left
-            drawRoundRect(pill, Offset(x, top), Size(right - left, 32.dp.toPx()), CornerRadius(16.dp.toPx()))
-        }) {
-            listOf(
-                Triple(Tab.Today, Glyph.Today, l.label("Today", "Сегодня")),
-                Triple(Tab.Library, Glyph.Library, l.label("Library", "Библиотека")),
-                Triple(Tab.Exam, Glyph.Sheet, l.label("Exam", "Экзамен")),
-                Triple(Tab.Progress, Glyph.Progress, l.label("Progress", "Прогресс")),
-            ).forEach { (tab, glyph, title) ->
-                val on = tab == selected
-                val scale by animateFloatAsState(if (on) 1.08f else 1f, StudyMotion.bounce(), label = "tabIcon")
-                val tint by animateColorAsState(if (on) c.onMarker else c.inkSoft, StudyMotion.fade(160), label = "tabTint")
-                val label by animateColorAsState(if (on) c.ink else c.inkSoft, StudyMotion.fade(160), label = "tabLabel")
-                Column(Modifier.weight(1f).fillMaxHeight().selectable(on, role = Role.Tab, interactionSource = null, indication = null) { onSelect(tab) }
-                    .padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(64.dp, 32.dp), contentAlignment = Alignment.Center) {
-                        GlyphIcon(glyph, Modifier.graphicsLayer { scaleX = scale; scaleY = scale }, tint = tint, filled = on)
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Text(title, style = StudyType.Meta.copy(fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium), color = label, maxLines = 1)
-                }
-            }
-        }
-    }
-}
-
 /** Streak and minute totals, recomputed only when saved attempts or the exam change. */
 data class Rhythm(
     val today: Long,
@@ -330,7 +302,7 @@ data class Rhythm(
 
 @Composable
 fun rememberRhythm(s: StudyUiState): Rhythm {
-    val today = LocalDate.now().toEpochDay()
+    val today = s.today
     return remember(s.attempts, s.exam, today) {
         val zone = ZoneId.systemDefault()
         val byDay = StudyRhythm.secondsByDay(s.attempts.filter { it.exam == s.exam }, zone)

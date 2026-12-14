@@ -7,11 +7,16 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.RandomAccessFile
 import java.util.UUID
@@ -37,28 +42,28 @@ class SpeakingRecorder(private val context: Context, private val scope: Coroutin
         synchronized(recordingFileLock) { WaveAudio.recoverRecordings(directory, activeRecordingFiles) }
     }
 
+    @OptIn(DelicateCoroutinesApi::class)
     @Synchronized fun start(): File {
+        scope.coroutineContext.ensureActive()
         check(!capturing && job?.isCompleted != false) { "A recording is already running" }
         check(context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             "Microphone permission is required. You can still type or edit a transcript."
         }
         val minimum = AudioRecord.getMinBufferSize(WaveAudio.SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         check(minimum > 0) { "The microphone does not support the required audio format" }
+        val file = File(directory, "speaking-${System.currentTimeMillis()}-${UUID.randomUUID()}.wav")
         val audio = AudioRecord.Builder()
             .setAudioSource(MediaRecorder.AudioSource.MIC)
             .setAudioFormat(AudioFormat.Builder().setSampleRate(WaveAudio.SAMPLE_RATE)
                 .setChannelMask(AudioFormat.CHANNEL_IN_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
             .setBufferSizeInBytes(maxOf(minimum * 2, 8192)).build()
-        if (audio.state != AudioRecord.STATE_INITIALIZED) {
-            audio.release(); error("The microphone could not be initialized. Type a transcript instead.")
-        }
-        val file = File(directory, "speaking-${System.currentTimeMillis()}-${UUID.randomUUID()}.wav")
-        synchronized(recordingFileLock) { activeRecordingFiles.add(file) }
         try {
+            check(audio.state == AudioRecord.STATE_INITIALIZED) { "The microphone could not be initialized. Type a transcript instead." }
+            synchronized(recordingFileLock) { activeRecordingFiles.add(file) }
             file.writeBytes(WaveAudio.header(0))
             audio.startRecording()
             check(audio.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Microphone recording did not start" }
-        } catch (error: Exception) {
+        } catch (error: Throwable) {
             synchronized(recordingFileLock) { activeRecordingFiles.remove(file) }
             audio.release(); throw error
         }
@@ -66,7 +71,8 @@ class SpeakingRecorder(private val context: Context, private val scope: Coroutin
         currentFile = file
         capturing = true
         mutableState.value = RecorderState.RecordingAudio(file, 0)
-        job = scope.launch(Dispatchers.IO) {
+        // The mic is already open. Even cancellation before dispatch must enter the cleanup block.
+        job = scope.launch(Dispatchers.IO, start = CoroutineStart.ATOMIC) {
             var failure: String? = null
             try {
                 RandomAccessFile(file, "rw").use { output ->
@@ -74,7 +80,7 @@ class SpeakingRecorder(private val context: Context, private val scope: Coroutin
                     val bytes = ByteArray(8192)
                     var totalBytes = 0
                     val limit = WaveAudio.SAMPLE_RATE * WaveAudio.MAX_SECONDS * 2
-                    while (capturing && totalBytes < limit) {
+                    while (capturing && isActive && totalBytes < limit) {
                         val count = audio.read(bytes, 0, minOf(bytes.size, limit - totalBytes), AudioRecord.READ_BLOCKING)
                         if (count < 0) { if (capturing) error("Microphone read failed ($count)"); break }
                         if (count == 0) continue
@@ -87,15 +93,21 @@ class SpeakingRecorder(private val context: Context, private val scope: Coroutin
             } catch (error: Exception) {
                 failure = error.message ?: "Recording stopped unexpectedly"
             } finally {
-                capturing = false
-                runCatching { audio.stop() }
-                audio.release()
-                synchronized(this@SpeakingRecorder) { if (recorder === audio) recorder = null }
+                synchronized(this@SpeakingRecorder) {
+                    requestStop()
+                    recorder = null
+                }
+                try { audio.release() }
+                catch (error: Exception) { failure = error.message ?: "Microphone release failed" }
                 synchronized(recordingFileLock) {
-                    runCatching { WaveAudio.repairHeader(file) }.onFailure {
-                        failure = "Recorded samples are preserved, but the audio header could not be finalized: ${it.message}"
+                    try {
+                        WaveAudio.repairHeader(file)
+                        if (!WaveAudio.isFinalized(file)) failure = "No complete audio samples were recorded."
+                    } catch (error: Exception) {
+                        failure = "Recorded samples are preserved, but the audio header could not be finalized: ${error.message}"
+                    } finally {
+                        activeRecordingFiles.remove(file)
                     }
-                    activeRecordingFiles.remove(file)
                 }
                 mutableState.value = failure?.let { RecorderState.Failed(it, file) } ?: RecorderState.Saved(metadata(file))
             }
@@ -103,17 +115,39 @@ class SpeakingRecorder(private val context: Context, private val scope: Coroutin
         return file
     }
 
-    suspend fun stop(): Recording? {
+    /** Stop the microphone immediately. Finalization stays on the recorder's IO job even if the UI disappears. */
+    @Synchronized fun requestStop() {
+        if (!capturing) return
         capturing = false
-        synchronized(this) { runCatching { recorder?.stop() } }
-        job?.join()
-        return currentFile?.takeIf { it.length() > WaveAudio.HEADER_BYTES }?.let(::metadata)
+        runCatching { recorder?.stop() }
     }
 
-    fun recordings(): List<Recording> = directory.listFiles().orEmpty().filter {
-        it.extension == "wav" && it.length() > WaveAudio.HEADER_BYTES
-    }.onEach { synchronized(recordingFileLock) { if (it !in activeRecordingFiles) WaveAudio.repairHeader(it) } }
-        .map(::metadata).sortedByDescending { it.createdAtMillis }
+    suspend fun stop(): Recording? {
+        val (pending, file) = synchronized(this) {
+            requestStop()
+            job to currentFile
+        }
+        pending?.join()
+        return file?.takeIf { it.length() > WaveAudio.HEADER_BYTES }?.let(::metadata)
+    }
+
+    suspend fun canSubmit(path: String): Boolean = withContext(Dispatchers.IO) {
+        val file = File(path)
+        if (file.parentFile != directory || !file.name.startsWith("speaking-") || file.extension != "wav" ||
+            (state.value as? RecorderState.Failed)?.preservedFile == file) return@withContext false
+        synchronized(recordingFileLock) {
+            file !in activeRecordingFiles && !java.nio.file.Files.isSymbolicLink(file.toPath()) && WaveAudio.isFinalized(file)
+        }
+    }
+
+    fun recordings(): List<Recording> = directory.listFiles().orEmpty().mapNotNull { file ->
+        if (file.extension != "wav" || file.length() <= WaveAudio.HEADER_BYTES) return@mapNotNull null
+        synchronized(recordingFileLock) {
+            if (file in activeRecordingFiles) return@mapNotNull null
+            WaveAudio.repairHeader(file)
+        }
+        metadata(file)
+    }.sortedByDescending { it.createdAtMillis }
 
     private fun metadata(file: File) = Recording(file,
         (file.length() - WaveAudio.HEADER_BYTES).coerceAtLeast(0) * 1000L / (WaveAudio.SAMPLE_RATE * 2),

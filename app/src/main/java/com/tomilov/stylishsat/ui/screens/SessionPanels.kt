@@ -34,7 +34,9 @@ import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
 import com.tomilov.stylishsat.ai.*
 import com.tomilov.stylishsat.domain.*
+import com.tomilov.stylishsat.speech.PlaybackSlot
 import com.tomilov.stylishsat.speech.RecorderState
+import com.tomilov.stylishsat.speech.RecordingPlayback
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyType
@@ -43,44 +45,30 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 @Composable
-fun ListeningPlayer(assetPath: String, l: Language, sample: Boolean = false) {
+fun ListeningPlayer(assetPath: String, l: Language, sample: Boolean = false, createPlayer: () -> MediaPlayer = ::MediaPlayer) {
     val c = Study.colors
-    val context = LocalContext.current
-    var playerValue by remember(assetPath) { mutableStateOf<MediaPlayer?>(null) }
-    var playingValue by remember(assetPath) { mutableStateOf(false) }
-    var errorValue by remember(assetPath) { mutableStateOf("") }
-    val owner = LocalLifecycleOwner.current
-    DisposableEffect(assetPath, owner) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) { playerValue?.pause(); playingValue = false } }
-        owner.lifecycle.addObserver(observer)
-        onDispose { owner.lifecycle.removeObserver(observer); playerValue?.release(); playerValue = null }
-    }
-    val toggle = {
-        try {
-            if (playingValue) { playerValue?.pause(); playingValue = false }
-            else {
-                if (playerValue == null) {
-                    val player = MediaPlayer()
-                    context.assets.openFd(assetPath).use { player.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
-                    player.setOnCompletionListener { playingValue = false }
-                    player.setOnErrorListener { _, _, _ -> errorValue = l.label("Audio could not play. Try again.", "Не удалось воспроизвести аудио."); playingValue = false; true }
-                    player.prepare(); playerValue = player
-                }
-                playerValue?.start(); playingValue = true
-            }
-        } catch (error: Exception) { errorValue = error.message ?: "Audio unavailable" }
-    }
+    val player = rememberAssetPlayer(assetPath, createPlayer = createPlayer)
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.raised).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlyphButton(if (playingValue) Glyph.Pause else Glyph.Play, if (playingValue) l.label("Pause audio", "Пауза") else l.label("Play audio", "Слушать"),
-            toggle, tint = c.paper, background = c.ink, size = 52.dp)
+        GlyphButton(if (player.playing) Glyph.Pause else Glyph.Play, if (player.playing) l.label("Pause audio", "Пауза") else l.label("Play audio", "Слушать"),
+            { if (player.playing) player.pause() else player.play() }, tint = c.paper, background = c.ink, size = 52.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Meta(if (sample) l.label("Speaking · synthetic sample", "Speaking · синтетический образец") else l.label("Listening · synthetic voices · expert review pending", "Listening · синтетические голоса · экспертная проверка ожидается"))
             Text(if (sample) l.label("Unreviewed sample, not a band exemplar.", "Образец без экспертной проверки, не эталон band.")
                 else l.label("Transcript opens after you answer.", "Транскрипт откроется после ответа."), style = StudyType.Small, color = c.inkSoft)
-            if (errorValue.isNotEmpty()) Text(errorValue, style = StudyType.Small, color = c.bad)
+            if (player.error.isNotEmpty()) Text(l.label("Audio could not play. Try again.", "Не удалось воспроизвести аудио."), style = StudyType.Small, color = c.bad)
         }
-        if (playingValue) Waves(true, color = c.ink) else GlyphIcon(Glyph.Headphones, tint = c.inkFaint, size = 20.dp)
+        if (player.playing) Waves(true, color = c.ink) else GlyphIcon(Glyph.Headphones, tint = c.inkFaint, size = 20.dp)
+    }
+}
+
+@Composable
+internal fun StopPlaybackOnLeave(playback: RecordingPlayback) {
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner, playback) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) playback.stop() }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer); playback.stop() }
     }
 }
 
@@ -95,20 +83,36 @@ fun SpeakingPanel(s: StudyUiState, vm: StudyViewModel) {
     var messageValue by remember(stepKey) { mutableStateOf("") }
     var transcribingValue by remember(stepKey) { mutableStateOf(false) }
     var recognizedValue by remember(stepKey) { mutableStateOf<String?>(null) }
+    var permissionStepValue by rememberSaveable(stepKey) { mutableStateOf<String?>(null) }
+    val owner = LocalLifecycleOwner.current
     val beginRecording = {
-        if (vm.state.value.session?.let { it.stepKey == stepKey && it.result == null && !it.finished } == true) {
-            runCatching { vm.runtime.recorder.start() }.onSuccess { vm.attachRecording(it.absolutePath, stepKey); messageValue = "" }.onFailure { messageValue = it.message ?: "Recording failed" }
+        if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) &&
+            vm.state.value.session?.let { it.stepKey == stepKey && it.result == null && !it.finished } == true) {
+            PlaybackSlot.stopActive()
+            val file = try {
+                vm.runtime.recorder.start()
+            } catch (_: Exception) {
+                messageValue = l.label("Recording could not start. Try again or type a transcript.", "Не удалось начать запись. Попробуйте ещё раз или введите ответ вручную.")
+                null
+            }
+            if (file != null) {
+                vm.attachRecording(file.absolutePath, stepKey)
+                messageValue = ""
+            }
         }
         Unit
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val requested = permissionStepValue
+        permissionStepValue = null
+        if (requested == null || requested != stepKey) return@rememberLauncherForActivityResult
         if (granted) beginRecording() else messageValue = l.label("Microphone access was denied. You can type a transcript and keep practising.", "Микрофон недоступен. Можно ввести транскрипт и продолжить практику.")
     }
-    val owner = LocalLifecycleOwner.current
-    DisposableEffect(owner) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) vm.stopRecording() }
+    StopPlaybackOnLeave(vm.runtime.playback)
+    DisposableEffect(owner, vm, stepKey) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) vm.runtime.recorder.requestStop() }
         owner.lifecycle.addObserver(observer)
-        onDispose { owner.lifecycle.removeObserver(observer); vm.stopRecording(); vm.runtime.playback.stop() }
+        onDispose { owner.lifecycle.removeObserver(observer); vm.runtime.recorder.requestStop() }
     }
     val active = recorderValue as? RecorderState.RecordingAudio
     val takes = s.session?.recordingPaths.orEmpty().ifEmpty { listOfNotNull(s.session?.recordingPath) }
@@ -116,9 +120,12 @@ fun SpeakingPanel(s: StudyUiState, vm: StudyViewModel) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (s.session?.result == null) GlyphButton(if (active != null) Glyph.Stop else Glyph.Mic,
                 if (active != null) l.label("Stop recording", "Остановить запись") else l.label("Record", "Записать"), {
-                    if (active != null) scope.launch { vm.runtime.recorder.stop()?.let { vm.attachRecording(it.file.absolutePath, stepKey) } }
+                    if (active != null) vm.runtime.recorder.requestStop()
                     else if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) beginRecording()
-                    else permission.launch(Manifest.permission.RECORD_AUDIO)
+                    else {
+                        permissionStepValue = stepKey
+                        permission.launch(Manifest.permission.RECORD_AUDIO)
+                    }
                 }, Modifier.pulseRing(active != null, c.bad), tint = if (active != null) androidx.compose.ui.graphics.Color.White else c.paper, background = if (active != null) c.bad else c.ink,
                 size = 60.dp, enabled = !transcribingValue, filled = true)
             Spacer(Modifier.width(14.dp))
@@ -133,7 +140,11 @@ fun SpeakingPanel(s: StudyUiState, vm: StudyViewModel) {
             takes.forEachIndexed { index, path ->
                 val chosen = s.session?.recordingPath == path
                 Row(Modifier.tapSurface(RoundedCornerShape(50), if (chosen) c.ink else c.sunken) {
-                    vm.runtime.playback.play(File(path), onError = { messageValue = it })
+                    if (vm.runtime.recorder.state.value is RecorderState.RecordingAudio) return@tapSurface
+                    messageValue = ""
+                    vm.runtime.playback.play(File(path), onError = {
+                        messageValue = l.label("Audio could not play. Try again.", "Не удалось воспроизвести аудио.")
+                    })
                     if (s.session?.result == null && !transcribingValue) vm.attachRecording(path, stepKey)
                 }.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     GlyphIcon(Glyph.Play, tint = if (chosen) c.paper else c.ink, size = 14.dp)
@@ -177,7 +188,9 @@ fun SpeakingPanel(s: StudyUiState, vm: StudyViewModel) {
             }
         }
         if (messageValue.isNotBlank()) Text(messageValue, style = StudyType.Small, color = c.ink)
-        Text(l.label("Replay your take for clarity, stress and rhythm. A transcript can't measure pronunciation.", "Прослушайте запись: понятность, ударения, ритм. По транскрипту нельзя оценить произношение."),
+        Text(if (takes.isEmpty()) l.label("You can also say your answer aloud and type what you said.",
+            "Можно также произнести ответ вслух и записать его текстом.")
+            else l.label("Replay your take for clarity, stress and rhythm. A transcript can't measure pronunciation.", "Прослушайте запись и проверьте ясность речи, ударения и ритм. По тексту нельзя оценить произношение."),
             style = StudyType.Small, color = c.inkSoft)
     }
 }
@@ -206,7 +219,8 @@ fun FeedbackPanel(s: StudyUiState, vm: StudyViewModel) {
             scope.launch {
                 busyValue = true; outputValue = ""
                 try {
-                    val lessons = vm.contentRepository.contextFor(s.session!!.exercise!!.skillId, s.session!!.exercise!!.prompt)
+                    val exercise = requireNotNull(s.session?.exercise)
+                    val lessons = vm.contentRepository.contextFor(exercise.skillId, exercise.prompt, exercise.exam)
                     vm.runtime.tutorEngine.explain(request.copy(excerpts = request.excerpts + lessons.map { TutorExcerpt(it.id, it.body.text(l) + "\n" + it.workedExample.text(l)) })).collect { event ->
                         when (event) {
                             TutorEvent.Loading -> outputValue = l.label("Loading local model…\n", "Загрузка локальной модели…\n")

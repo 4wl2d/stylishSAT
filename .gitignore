@@ -51,6 +51,8 @@ keystore.properties
 !/tools/content/
 /tools/content/*
 !/tools/content/validate_bank.py
+!/tools/content/render_roam_audio.py
+!/tools/content/validate_curriculum.py
 !/tools/content/validate_pilot.py
 !/tools/content/pilot/
 !/tools/content/expansion/

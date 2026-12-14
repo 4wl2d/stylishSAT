@@ -49,7 +49,7 @@ def main():
             tar.extractall(source, filter='data')
         (source / 'build').mkdir()
         run('python3', 'tools/content/validate_bank.py', '--report', 'build/content-validation.json', cwd=source)
-        run('./gradlew', ':app:testReleaseUnitTest', ':app:lintRelease', ':app:assembleRelease',
+        run('./gradlew', ':app:testReleaseUnitTest', ':app:lintRelease', ':storage:lintRelease', ':app:assembleRelease',
             ':app:assembleReleaseAndroidTest', '-PtestBuildType=release', '--max-workers=2', '--console=plain', cwd=source)
         aligned = tmp / 'aligned.apk'
         unsigned = source / 'app/build/outputs/apk/release/app-release-unsigned.apk'
@@ -59,6 +59,7 @@ def main():
                 '--ks-pass', 'file:' + str(password_file), '--v4-signing-enabled', 'false',
                 '--out', output_apk, input_apk)
         sign(aligned, apk)
+        run('python3', 'tools/release/check_apk.py', apk, cwd=source)
         # Test APK is kept locally for release instrumentation; never publish it.
         sign(source / 'app/build/outputs/apk/androidTest/release/app-release-androidTest.apk',
              out / 'instrumentation.apk')
@@ -66,7 +67,10 @@ def main():
         validation.mkdir()
         import shutil
         shutil.copytree(source / 'app/build/test-results/testReleaseUnitTest', validation / 'unit-tests')
+        shutil.copytree(source / 'storage/build/test-results/testReleaseUnitTest', validation / 'storage-tests')
+        shutil.copytree(source / 'learning/build/test-results/test', validation / 'learning-tests')
         shutil.copy(source / 'app/build/reports/lint-results-release.xml', validation / 'lint.xml')
+        shutil.copy(source / 'storage/build/reports/lint-results-release.xml', validation / 'storage-lint.xml')
         shutil.copy(source / 'build/content-validation.json', validation / 'content.json')
     signature = run(build_tools / 'apksigner', 'verify', '--verbose', '--print-certs', apk, capture=True)
     run(build_tools / 'zipalign', '-c', '-P', '16', '4', apk)

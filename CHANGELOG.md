@@ -4,6 +4,18 @@ Versions follow the [version policy](docs/VERSIONING.md).
 
 ## Unreleased
 
+The changes below are available locally. No 0.6.0 APK or tag has been published.
+
+## 0.6.0 — 2026-12-13
+
+- Start **Free Roam** without picking an exam or date. Explore six neighbourhoods in Port Linden, follow a suggested scene, or practise a skill of your choice. The offline book includes 36 bilingual mini-lessons, 360 activities and 36 new synthetic voice notes.
+- Collect phrases through independent answers, practise a missed idea in another situation and come back for spaced recall. See new successes, recoveries and later recall separately for each mode. Hints and repeat questions count as practice. Writing and speaking are saved for self-review.
+- Choose a short SAT or IELTS diagnostic and resume with the remaining skills. Try an ungraded check in each of the 48 exam lessons, with an explanation for each alternative. Warm-ups and focused practice draw only from the practice pool.
+- Choose SAT Math or Reading and Writing. In IELTS, pick Reading, Listening, Speaking, a Task 1 visual or a Task 2 essay. Plan open answers, check the first draft against its task and compare revisions. Completed diagnostics leave more time for the other intensive blocks.
+- Keep an unfinished response when switching activities. Opening a Free Roam transcript early counts as help. A recording can be saved for review without a transcript. Explicit skips no longer earn daily activity credit.
+- Preserve the published exam bank, questions, recordings and schema. Protect each mode's own answers and drafts through imports and encrypted restores, including the first draft before any submission.
+- Separate the learning rules and Android storage from the app. Batch common history reads, combine pending editor updates, improve audio and download cleanup, update the build and extend the content, migration and UI tests.
+
 ## 0.5.0 — 2026-09-29
 
 - Reject unsafe backup recording destinations before writing, including symlinks outside the restore directory and dot-only paths.

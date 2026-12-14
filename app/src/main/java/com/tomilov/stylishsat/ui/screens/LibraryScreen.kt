@@ -210,6 +210,7 @@ private fun LessonReader(s: StudyUiState, skill: Skill, lesson: Lesson, back: ()
                 Meta(l.label("Worked example", "Разобранный пример"))
                 SelectionContainer { Text(lesson.workedExample.text(l), style = StudyType.Reading.copy(fontSize = 17.sp, lineHeight = 27.sp), color = c.ink) }
             }
+            TryTheIdea(s, lesson)
         }
         StudyButton(l.label("Practise this skill", "Отработать навык"), practise, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).rise(2, 24.dp), arrow = true)
     }

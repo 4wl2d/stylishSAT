@@ -43,7 +43,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -345,7 +346,9 @@ fun StepTrack(marks: List<Mark>, modifier: Modifier = Modifier, onHero: Boolean 
         }
     }
     val wipe = if (reveal) rememberGrowth(1f, 200 + 30 * marks.size.coerceAtMost(20)) else null
-    Canvas(modifier.fillMaxWidth().height(6.dp)) {
+    val completed = marks.count { it != Mark.Now && it != Mark.Todo }
+    val total = marks.size.coerceAtLeast(1)
+    Canvas(modifier.fillMaxWidth().height(6.dp).progressSemantics(completed.toFloat(), 0f..total.toFloat(), total - 1)) {
         val count = marks.size.coerceAtLeast(1)
         val gap = (if (count > 24) 1.dp else 3.dp).toPx()
         val width = (size.width - gap * (count - 1)) / count
@@ -398,7 +401,7 @@ fun StudySheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Uni
     val c = Study.colors
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
         containerColor = c.paper,
         contentColor = c.ink,
         dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 8.dp).size(40.dp, 4.dp).clip(RoundedCornerShape(50)).background(c.line)) },

@@ -1,0 +1,544 @@
+[
+  {
+    "id": "square-bench-map",
+    "title": {"en": "Pick a spot for the benches", "ru": "Выберите место для скамеек"},
+    "goal": {"en": "Support an idea while expressing doubt about one detail.", "ru": "Поддержите идею и скажите, в чём вы сомневаетесь."},
+    "phrase": "I like the idea of …, but I'm not sure about …",
+    "notice": {"en": "Start with the part you like. After “the idea of”, use a noun or a verb ending in “-ing”. “I'm not sure about” leaves room for discussion, so save it for a detail you're still weighing up.", "ru": "Начните с того, что вам нравится. После «the idea of» поставьте существительное или глагол с окончанием «-ing». «I'm not sure about» оставляет место для обсуждения. Так можно сказать о детали, которая пока вызывает сомнения."},
+    "example": "A: Shall we put some benches under the clock in Port Linden Square?\nB: I like the idea of adding benches, but I'm not sure about that spot. There's no shade there.",
+    "insight": {"en": "Both speakers want benches. Finding a shady spot could settle the question of where to put them.", "ru": "Оба собеседника хотят поставить скамейки. Возможно, им удастся договориться, если они подыщут место в тени."},
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Nia says, “I like the idea of a long bench, but I'm not sure about stone.” What is she still thinking about?",
+        "options": ["How long the bench should be", "What the bench should be made of", "Whether the square needs a bench at all"],
+        "key": "What the bench should be made of",
+        "hint": {"en": "Which detail comes after the word “but”?", "ru": "Какая деталь упоминается после «but»?"},
+        "why": {"en": "Nia likes the long bench. Stone is the material she has doubts about.", "ru": "Нии нравится длинная скамейка. Она сомневается, стоит ли делать её из камня."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use one form of “keep”. I like the idea of ___ the old wooden seats.",
+        "key": "keeping",
+        "hint": {"en": "The little word before the gap tells you which verb ending to use.", "ru": "Предлог перед пропуском подскажет, какое окончание нужно глаголу."},
+        "why": {"en": "After “of”, the action takes the “-ing” form. “Keeping” means the old seats can stay.", "ru": "После «of» нужна форма на «-ing». Здесь «keeping» значит, что старые сиденья предлагают оставить."}
+      },
+      {
+        "kind": "read",
+        "text": "A note on the town map reads, “I often stop for a rest on my way back from the shops. I like the idea of seats by the trees, but I'm not sure about putting them all there. By the time I reach the trees, I'm nearly home. Could we put one halfway up the hill?”",
+        "prompt": "Which change would best answer the writer's concern?",
+        "options": ["Add another seat at the top by the trees.", "Move every seat to the shop entrance.", "Keep some seats by the trees and add one on the climb."],
+        "key": "Keep some seats by the trees and add one on the climb.",
+        "hint": {"en": "Trace the walk from the shops. When would a rest help most?", "ru": "Представьте путь от магазинов до дома. Когда особенно пригодилось бы место для отдыха?"},
+        "why": {"en": "The writer likes the trees but needs a break earlier. A seat halfway up fills that gap.", "ru": "Место у деревьев автору нравится, но передышка нужна раньше. Скамейка на середине подъёма как раз пригодится."}
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it's Tomas from the bakery. I like the idea of putting a bench outside our window. I'm just not sure about facing the wall. Turn it round and people could watch the boats come in.",
+        "prompt": "What would Tomas change?",
+        "options": ["The direction the bench faces", "The distance from the bakery", "The view from inside the bakery"],
+        "key": "The direction the bench faces",
+        "hint": {"en": "Picture what someone sitting down would see before and after the change.", "ru": "Представьте, что увидит человек на скамейке до и после перемены."},
+        "why": {"en": "“Turn it round” keeps the bench by the window and gives people a view of the boats.", "ru": "«Turn it round» значит «разверните её». Скамейка останется у окна, а сидящие смогут любоваться лодками."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "“I like the idea to sharing a table with the chess club.” Replace “to” with a two-letter preposition beginning with o.",
+        "key": "of",
+        "hint": {"en": "Which preposition links “the idea” to an activity ending in “-ing”?", "ru": "Какой предлог связывает «the idea» с названием занятия на «-ing»?"},
+        "why": {"en": "“The idea of sharing” presents sharing the table as the proposal.", "ru": "В сочетании «the idea of sharing» речь о предложении пользоваться столом вместе."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "“Could we put a bench right by the bus stop?” You like the location but wonder if there's enough space. What do you say?",
+        "options": ["I'd prefer another location. There's plenty of space here, though.", "I like the idea of a seat there, but I'm not sure there's room for one.", "I'm not sure we need a seat, but it would certainly fit."],
+        "key": "I like the idea of a seat there, but I'm not sure there's room for one.",
+        "hint": {"en": "Keep the good location and the doubt about space in the right order.", "ru": "Сначала одобрите место, затем выразите сомнение насчёт свободного пространства."},
+        "why": {"en": "“There's room for one” is the point in doubt. Saying “it would certainly fit” would settle that question.", "ru": "Сомнение касается того, поместится ли скамейка. Фраза «it would certainly fit» означала бы полную уверенность в этом."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Your band wants to record a song in one take on Sunday. You're keen to record on Sunday but might need several tries. Which message fits?",
+        "options": ["Sunday works for me. I'm not sure about doing it in one take, though.", "I like the idea of one take, but I'm not sure about Sunday.", "I'm not sure we're ready to record at all. How about another rehearsal?"],
+        "key": "Sunday works for me. I'm not sure about doing it in one take, though.",
+        "hint": {"en": "Separate the proposed date from the way you'll record.", "ru": "Отделите предложенную дату от способа записи."},
+        "why": {"en": "“Sunday works for me” confirms the day. The doubt concerns how many times the band will need to play.", "ru": "«Sunday works for me» подтверждает, что день подходит. Вопрос в том, сколько дублей понадобится группе."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "You have doubts about the colour of a new sign. Complete the sentence with three words starting with n, s, a. I like the lettering, but I'm ___ the colour.",
+        "key": "not sure about",
+        "hint": {"en": "Use a negative word, an adjective for certainty and a preposition.", "ru": "Нужны отрицание, прилагательное со значением уверенности и предлог."},
+        "why": {"en": "“Not sure about” puts the colour up for discussion while keeping the compliment about the lettering.", "ru": "«Not sure about» приглашает обсудить цвет. При этом вы уже дали понять, что вам нравится начертание букв."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Leave a short note on the square map. Support a place to sit, name one detail you're unsure about and explain why.",
+        "sample": "I like the idea of a bench by the fountain, but I'm not sure about the low seat. My dad finds it hard to get up from one.",
+        "checks": [{"en": "Did you name a part of the plan you like?", "ru": "Вы назвали то, что вам нравится в плане?"}, {"en": "Did you give a reason for doubting one detail?", "ru": "Вы объяснили, почему сомневаетесь в одной из деталей?"}],
+        "hint": {"en": "Imagine sitting down, looking around and getting up again. What might be awkward?", "ru": "Представьте, как вы садитесь, осматриваетесь и встаёте. Что может оказаться неудобным?"},
+        "why": {"en": "The writer welcomes the location and links seat height to a specific difficulty.", "ru": "Автор одобряет место и на конкретном примере показывает, чем неудобно низкое сиденье."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "A neighbour suggests painting the new benches together on Friday morning. Say what you like about the plan, raise a doubt and ask a short question.",
+        "sample": "I like the idea of painting them together, but I'm not sure about Friday morning. Would the afternoon work for you?",
+        "checks": [{"en": "Did you show which part you would keep?", "ru": "Вы дали понять, что хотели бы оставить без изменений?"}, {"en": "Did you ask a question that could resolve your doubt?", "ru": "Вы задали вопрос, который поможет развеять сомнения?"}],
+        "hint": {"en": "Think about your timetable or the weather. Give your neighbour something to answer.", "ru": "Вспомните о своём расписании или о погоде. Дайте соседу возможность предложить решение."},
+        "why": {"en": "The speaker sounds keen to help and asks about a different time, so the neighbour can keep planning.", "ru": "Собеседник готов помочь и уточняет, можно ли перенести встречу. Соседу будет проще договориться о времени."}
+      }
+    ]
+  },
+  {
+    "id": "square-market-poll",
+    "title": {"en": "Check the market poll", "ru": "Проверьте результаты опроса о рынке"},
+    "goal": {"en": "Ask where a claim comes from and report what the source says.", "ru": "Уточните источник утверждения и передайте, что в нём сказано."},
+    "phrase": "What's that based on? / According to …",
+    "notice": {"en": "“What's that based on?” asks for the evidence behind a claim. To sound curious, try “Can I ask what that's based on?” Use “according to” to name a source, then keep your claim within the limits of what it tells you.", "ru": "Вопрос «What's that based on?» поможет узнать, на чём основано утверждение. Мягче звучит «Can I ask what that's based on?». Назовите источник после «according to» и передайте только то, что из него следует."},
+    "example": "A: Most of Port Linden wants a Sunday market.\nB: Can I ask what that's based on?\nA: Well, according to Nia's poll, most people at Saturday's market wanted a Sunday one too.",
+    "insight": {"en": "The poll tells us about Saturday shoppers. People who never visit the market may have a different view.", "ru": "Опрос отражает мнение субботних покупателей. У тех, кто вообще не ходит на рынок, может быть другое мнение."},
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "“The stalls will sell out by lunch.” “What's that based on?” What is the second speaker asking for?",
+        "options": ["A reason to believe the prediction", "A suggestion for a later closing time", "A list of things to buy before lunch"],
+        "key": "A reason to believe the prediction",
+        "hint": {"en": "The first speaker is predicting something. What could support that prediction?", "ru": "Первый собеседник делает прогноз. Что могло бы его подтвердить?"},
+        "why": {"en": "A record of when the stalls sold out last week could help answer the question.", "ru": "Ответить на вопрос помогли бы записи о том, когда на прошлой неделе на прилавках закончился товар."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Complete with one preposition. According ___ the market calendar, the next fair is in June.",
+        "key": "to",
+        "hint": {"en": "Treat the first two words as a single expression that introduces a source.", "ru": "Вспомните устойчивое сочетание из двух слов, которым вводят источник сведений."},
+        "why": {"en": "“According to the market calendar” tells readers where to check the date.", "ru": "«According to the market calendar» подсказывает читателям, где проверить дату."}
+      },
+      {
+        "kind": "read",
+        "text": "Nia's poll was open at the bread stall from eight until ten on Saturday. Of the forty shoppers who filled in a card, thirty chose an earlier opening time. The others wanted the market to stay open later. Each shopper could tick just one box.",
+        "prompt": "Which headline could Nia defend using these cards alone?",
+        "options": ["Most Port Linden residents want an earlier start", "Three in four shoppers who replied chose an earlier start", "One in four market traders wants a later finish"],
+        "key": "Three in four shoppers who replied chose an earlier start",
+        "hint": {"en": "Check who filled in the cards and who appears in each headline.", "ru": "Сравните, кто заполнял карточки и о ком говорится в каждом заголовке."},
+        "why": {"en": "Thirty out of forty is three in four. The cards came from shoppers at one stall over just two hours on Saturday.", "ru": "Тридцать из сорока — это три четверти. Карточки заполняли покупатели у одного прилавка всего два часа в субботу утром."}
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, Nia here. I checked my notes. The figure for Saturday comes from the gate counter. For Sunday I just asked the fruit seller how busy it felt. Can we leave Sunday out of the chart for now?",
+        "prompt": "Why does Nia want to change the chart?",
+        "options": ["The counter at the gate broke on Saturday.", "The fruit seller counted only customers who bought fruit.", "Sunday's entry was based on an impression."],
+        "key": "Sunday's entry was based on an impression.",
+        "hint": {"en": "Listen for how Nia got the information on each day.", "ru": "Обратите внимание, откуда Ния взяла сведения за каждый день."},
+        "why": {"en": "“How busy it felt” describes the seller's impression. Only Saturday had a count from the gate.", "ru": "«How busy it felt» передаёт личное впечатление продавца. Показания счётчика есть только за субботу."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "“What's that estimate based in?” Replace “in” with a preposition that asks about evidence.",
+        "key": "on",
+        "also": ["upon"],
+        "hint": {"en": "Imagine evidence as the foundation that supports an estimate.", "ru": "Представьте данные как основание, на которое опирается оценка."},
+        "why": {"en": "An estimate can be “based on” or, more formally, “based upon” evidence. A business can be “based in” a town.", "ru": "«Based on» и более формальное «based upon» указывают, на чём основана оценка. «Based in» подходит, когда говорят, в каком городе находится компания."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "At a meeting, a trader says, “Moving the stalls would double our sales.” You want to ask politely for the evidence before taking a position.",
+        "options": ["That's quite a jump. Can I ask what that estimate is based on?", "That sounds promising. Where would you put the stalls?", "I'd love to help. Shall we tell people to expect twice the sales?"],
+        "key": "That's quite a jump. Can I ask what that estimate is based on?",
+        "hint": {"en": "Which question would invite the trader to explain the figure?", "ru": "Какой вопрос побудит продавца объяснить, откуда взялась цифра?"},
+        "why": {"en": "Asking about the estimate gives the trader a chance to share figures before you decide whether to agree.", "ru": "Вопрос об оценке даёт продавцу возможность привести данные, прежде чем вы решите, соглашаться ли с ним."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "A language club's online poll had twelve replies. Nine respondents chose video calls. Which sentence belongs in a careful report?",
+        "options": ["According to the poll, nine members have already joined a video call.", "According to the poll, nine out of twelve respondents prefer video calls.", "According to the poll, three quarters of all club members prefer video calls."],
+        "key": "According to the poll, nine out of twelve respondents prefer video calls.",
+        "hint": {"en": "Check both the group and the action. What did the poll actually record?", "ru": "Проверьте и группу людей, и действие. Что именно зафиксировал опрос?"},
+        "why": {"en": "The replies show a preference among respondents. We don't know who attended a call or how many members stayed silent.", "ru": "Ответы показывают предпочтения участников опроса. Неизвестно, кто уже участвовал в видеозвонках и сколько членов клуба не ответили."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "Introduce a written source with two words starting with a and t. ___ the ferry timetable, the last boat leaves at eight.",
+        "key": "according to",
+        "hint": {"en": "Use the expression for reporting what another person or document says.", "ru": "Вспомните выражение, с помощью которого ссылаются на человека или документ."},
+        "why": {"en": "“According to” makes the timetable the source of the departure time.", "ru": "«According to» показывает, что время отправления взято из расписания."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Write a two-sentence update for the town noticeboard. The bakery asked twenty customers about a night market. Fourteen said yes. Name the source and mention a group you still need to hear from.",
+        "sample": "According to the bakery's survey, fourteen of the twenty customers asked liked the idea of a night market. We'd still like to hear from people who live above the stalls.",
+        "checks": [{"en": "Did you name the source and say whose answers were counted?", "ru": "Вы указали источник и уточнили, чьи ответы учитывали?"}, {"en": "Did you name a group whose views you still want?", "ru": "Вы назвали группу, чьё мнение ещё хотите узнать?"}],
+        "hint": {"en": "Think of someone who might hear the market from home or work there after dark.", "ru": "Подумайте, кому рынок будет слышен из дома или кто будет работать там по вечерам."},
+        "why": {"en": "The first sentence keeps the figures tied to bakery customers. The second invites a different perspective.", "ru": "В первом предложении цифры относятся именно к покупателям пекарни. Во втором автор приглашает высказаться тех, у кого может быть другой взгляд."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "A neighbour says the square gets twice as many visitors on sunny days. Show interest, ask where the figure came from and ask about the days compared.",
+        "sample": "That's interesting. Can I ask what that's based on? Were you comparing two weekends or a whole month of visits?",
+        "checks": [{"en": "Did you ask for evidence in a friendly way?", "ru": "Вы доброжелательно спросили, на чём основан вывод?"}, {"en": "Did you ask which days or period the comparison covers?", "ru": "Вы уточнили, какие дни или какой период сравнивали?"}],
+        "hint": {"en": "Try a short reaction first, then narrow your question to dates.", "ru": "Сначала коротко отреагируйте, затем задайте уточняющий вопрос о датах."},
+        "why": {"en": "The opening shows curiosity. Asking about the period helps reveal whether a single busy weekend shaped the claim.", "ru": "Начало реплики выражает интерес. Вопрос о периоде поможет узнать, не основан ли вывод лишь на наблюдениях за одни выходные."}
+      }
+    ]
+  },
+  {
+    "id": "square-bread-sales",
+    "title": {"en": "Explain the bakery rush", "ru": "Разберитесь, почему в пекарне очередь"},
+    "goal": {"en": "Describe when a change happened without guessing its cause.", "ru": "Расскажите, когда произошла перемена, оставив вопрос о причине открытым."},
+    "phrase": "has risen since … / rose because of …",
+    "notice": {"en": "In “Sales have risen since May”, “since” marks a starting point and the present perfect links that time to now. “Because of” gives a cause and takes a noun or an “-ing” form. Use “because” before a full clause. Watch the context, as “since” can also mean “because”.", "ru": "В «Sales have risen since May» слово «since» задаёт точку отсчёта, а Present Perfect связывает тот момент с настоящим. После «because of» назовите причину существительным или формой на «-ing». Перед целым предложением с подлежащим и сказуемым используйте «because». Учитывайте контекст, ведь иногда «since» тоже значит «потому что»."},
+    "example": "A: Bread sales have risen since the stalls moved next door.\nB: Do you think it's because of the market?\nA: Maybe. We started baking cinnamon loaves that week too.",
+    "insight": {"en": "The timing fits two possible explanations. The baker can be certain about the rise in sales and still be unsure why it happened.", "ru": "По времени подходят сразу два объяснения. Пекарь может точно знать, что продажи выросли, и всё же сомневаться в причине."},
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "“We've sold more bread every week since the start of June.” What does the start of June tell you here?",
+        "options": ["Why people changed what they buy", "When the busiest week ended", "When the period being compared began"],
+        "key": "When the period being compared began",
+        "hint": {"en": "Imagine pointing to a date on a calendar. What does that date mark?", "ru": "Представьте, что вы показываете на дату в календаре. Что она обозначает?"},
+        "why": {"en": "“Since the start of June” gives us the beginning of a period that runs up to now.", "ru": "«Since the start of June» указывает начало периода, который длится до настоящего момента."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use the present perfect of “rise” in two words. Saturday sales ___ since the first market in May.",
+        "key": "have risen",
+        "hint": {"en": "The subject is plural. Think of the three forms of the irregular verb “rise”.", "ru": "Подлежащее стоит во множественном числе. Вспомните три формы неправильного глагола «rise»."},
+        "why": {"en": "“Sales” takes “have”. The past participle is “risen”, while “rose” is the simple past.", "ru": "С «sales» нужно «have». Третья форма глагола — «risen», а «rose» употребляется в Past Simple."}
+      },
+      {
+        "kind": "read",
+        "text": "On the first Saturday in May, the market moved beside Tomas's bakery. That morning the ferry company also launched a cheaper weekend ticket. Tomas has sold more bread on every Saturday since then. He records each sale, but he hasn't asked customers how they got to the square or why they came.",
+        "prompt": "What would be the fairest summary for the town newsletter?",
+        "options": ["Saturday sales have risen since May, and either change could have helped.", "Cheaper tickets brought more customers to the bakery than the market did.", "The bakery's higher sales persuaded the ferry company to cut fares."],
+        "key": "Saturday sales have risen since May, and either change could have helped.",
+        "hint": {"en": "Separate what the sales book shows from what customers could tell Tomas.", "ru": "Отделите то, что видно по записям о продажах, от того, что могли бы рассказать покупатели."},
+        "why": {"en": "Two things changed on the same day. The sales book confirms the increase but cannot tell us which change mattered more.", "ru": "Две перемены произошли в один день. Записи подтверждают рост продаж, но по ним нельзя понять, что повлияло сильнее."}
+      },
+      {
+        "kind": "listen",
+        "text": "The lunch queue has got shorter since we put a second till in. I was ready to give the new till all the credit. Then I remembered the school across the road is closed for the holidays.",
+        "prompt": "What made the speaker reconsider the shorter queue?",
+        "options": ["Only one till was actually open.", "There may be fewer people coming for lunch.", "The school has changed its lunch hour."],
+        "key": "There may be fewer people coming for lunch.",
+        "hint": {"en": "Think about who usually crosses the road at lunchtime.", "ru": "Подумайте, кто обычно переходит дорогу в обеденный перерыв."},
+        "why": {"en": "During the holidays, the usual school crowd may be missing. That could shorten the queue even with one till.", "ru": "На каникулах привычного наплыва школьников может не быть. Очередь могла бы сократиться и при одной кассе."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "“We closed early because a broken oven.” Add one word after “because” to fix the sentence. Type only the missing word.",
+        "key": "of",
+        "hint": {"en": "“A broken oven” names an object. Does it contain a complete statement?", "ru": "«A broken oven» называет предмет. Есть ли в этом сочетании сказуемое?"},
+        "why": {"en": "Use “because of a broken oven” with a noun phrase. With a full clause, say “because the oven broke down”.", "ru": "С существительным нужно «because of a broken oven». С целым предложением получится «because the oven broke down»."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "“So our new sign is definitely why the bakery is busier?” You know visits rose in the week the sign went up and the menu changed. Answer cautiously.",
+        "options": ["Yes, the sign gets the credit. Visits rose that very week.", "It was probably all down to the menu. People love new things.", "It might have helped. We changed the menu that week too."],
+        "key": "It might have helped. We changed the menu that week too.",
+        "hint": {"en": "Leave space for both changes to have played a part.", "ru": "Оставьте открытой возможность, что повлияли обе перемены."},
+        "why": {"en": "“Might have helped” allows for an effect. Mentioning the menu explains why it's hard to be sure.", "ru": "«Might have helped» допускает, что вывеска помогла. Упоминание меню объясняет, почему трудно сказать наверняка."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Your cycling club started a group chat and moved its rides to evenings in the same week. Attendance rose. Which update avoids claiming a cause?",
+        "options": ["More people have come on our rides since we made both changes.", "Evening rides brought our numbers up, with a little help from the chat.", "The chat made it easier to plan, so more people came."],
+        "key": "More people have come on our rides since we made both changes.",
+        "hint": {"en": "Look for a sentence you could write just from dates and attendance records.", "ru": "Найдите фразу, которую можно написать, имея только даты и список участников поездок."},
+        "why": {"en": "The sentence with “since” puts the events in time. The others give explanations that would need more evidence.", "ru": "Фраза с «since» передаёт хронологию. Для двух других объяснений потребовались бы дополнительные данные."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "A written order confirms the reason for a closure. Use two words beginning with b and o. The pool closed ___ a leak.",
+        "key": "because of",
+        "hint": {"en": "The cause is a short noun phrase, “a leak”.", "ru": "Причина выражена сочетанием с существительным «a leak»."},
+        "why": {"en": "“Because of a leak” gives a documented cause. It answers the question “Why did the pool close?”", "ru": "«Because of a leak» называет подтверждённую причину и отвечает на вопрос «Почему бассейн закрыли?»."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Write two lines for the bakery diary. Coffee sales went up after the outdoor tables arrived. The weather warmed up that week too. Record the change and offer a possible explanation.",
+        "sample": "We've sold more coffee since the tables arrived. The warmer weather might have helped as well.",
+        "checks": [{"en": "Did you use “since” to mark when the change began?", "ru": "Вы указали с помощью «since», когда начались перемены?"}, {"en": "Did you show that your explanation is only a possibility?", "ru": "Вы дали понять, что ваше объяснение — лишь одна из возможностей?"}],
+        "hint": {"en": "Use one sentence for the sales record and one for your guess.", "ru": "В одном предложении опишите продажи, а во втором выскажите предположение."},
+        "why": {"en": "The diary records an increase up to now. “Might have helped” signals uncertainty about the weather's role.", "ru": "Дневник отражает рост продаж к настоящему моменту. «Might have helped» передаёт неуверенность в том, насколько повлияла погода."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "The square has been quieter since a bus stop moved. A friend blames the move. Mention another possible reason and suggest one thing you could check.",
+        "sample": "It has been quieter since the stop moved. The rain might have kept people away too. Could we compare two dry Saturdays?",
+        "checks": [{"en": "Did you offer another possible cause without claiming certainty?", "ru": "Вы предложили ещё одну возможную причину без категоричных выводов?"}, {"en": "Did you suggest a comparison or a question to investigate?", "ru": "Вы предложили что-то сравнить или задали вопрос для проверки?"}],
+        "hint": {"en": "Think about what else might affect a trip to the square, then say how to check it.", "ru": "Подумайте, что ещё может повлиять на желание пойти на площадь и как это проверить."},
+        "why": {"en": "The speaker accepts the timing and suggests comparing days with similar weather to explore the rain explanation.", "ru": "Собеседник согласен с тем, когда стало тише, и предлагает сравнить дни с похожей погодой, чтобы проверить версию о дожде."}
+      }
+    ]
+  },
+  {
+    "id": "square-evening-music",
+    "title": {"en": "Hear both sides of the concert debate", "ru": "Выслушайте обе стороны спора о концертах"},
+    "goal": {"en": "Acknowledge a concern while making your own point.", "ru": "Покажите, что вы понимаете чужие опасения, и выскажите свою позицию."},
+    "phrase": "even though … / despite …",
+    "notice": {"en": "“Even though” introduces a fact that makes your main point surprising. Follow it with a subject and verb. After “despite”, use a noun or an “-ing” form and leave out “of”. “Even if” leaves the situation open as a possibility.", "ru": "«Even though» вводит факт, на фоне которого основная мысль звучит неожиданно. После него нужны подлежащее и сказуемое. После «despite» ставьте существительное или форму на «-ing» без предлога «of». А «even if» оставляет ситуацию в области предположений."},
+    "example": "A: You live above the stage. Are you against the concerts?\nB: Even though the sound checks wake me up, I'd miss the music. Could they start a bit later?",
+    "insight": {"en": "The neighbour admits the noise is a problem and still wants the concerts. The request is about timing.", "ru": "Соседу мешает шум, но он всё же хочет сохранить концерты. Его просьба касается времени проверки звука."},
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "“Despite the drizzle, every seat was taken.” What surprised the speaker?",
+        "options": ["The drizzle began before the show.", "People filled the seats in wet weather.", "Everyone found a dry place to sit."],
+        "key": "People filled the seats in wet weather.",
+        "hint": {"en": "What would you normally expect to happen to an outdoor audience in the rain?", "ru": "Чего вы обычно ожидаете от зрителей на концерте под открытым небом в дождь?"},
+        "why": {"en": "“Despite” sets up an obstacle. A full audience was surprising because rain could have kept people away.", "ru": "«Despite» указывает на препятствие. Полные ряды удивляют, ведь из-за дождя люди могли остаться дома."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Choose “despite” or “although”. ___ the late finish, several neighbours stayed to pack up the chairs.",
+        "key": "despite",
+        "hint": {"en": "Look at “the late finish”. Does it contain a verb with a subject?", "ru": "Посмотрите на «the late finish». Есть ли там подлежащее со сказуемым?"},
+        "why": {"en": "“The late finish” is a noun phrase. With “although”, you could say “although the show finished late”.", "ru": "«The late finish» — сочетание с существительным. С «although» можно сказать «although the show finished late»."}
+      },
+      {
+        "kind": "read",
+        "text": "A letter to the music committee reads, “Even though the last concert finished on time, the square stayed noisy until midnight. Most of the noise came from the crew stacking metal chairs under our windows. We'd gladly host the band again if the chairs could be stored by the stage overnight.”",
+        "prompt": "Which response would address the main concern in the letter?",
+        "options": ["Ask the band to play a shorter set.", "Turn the speakers away from the flats.", "Leave the chairs by the stage and collect them in the morning."],
+        "key": "Leave the chairs by the stage and collect them in the morning.",
+        "hint": {"en": "Look for the source of the noise after the musicians stopped playing.", "ru": "Найдите источник шума после того, как музыканты закончили играть."},
+        "why": {"en": "The concert kept to schedule. Moving metal chairs late at night is what disturbed the residents.", "ru": "Концерт закончился вовремя. Жильцам помешало то, что поздно вечером под окнами складывали металлические стулья."}
+      },
+      {
+        "kind": "listen",
+        "text": "I signed up to help at the evening concerts, even though I work early shifts. I can set the stage up before dinner. It's the drive home after the last song that worries me. Could someone else lock up?",
+        "prompt": "Which job is the speaker willing to do?",
+        "options": ["Get the stage ready", "Stay to close the site", "Drive the band home"],
+        "key": "Get the stage ready",
+        "hint": {"en": "Listen for a task the volunteer can finish early.", "ru": "Прислушайтесь, с какой задачей волонтёр сможет закончить пораньше."},
+        "why": {"en": "“Set the stage up” means prepare it. The volunteer asks someone else to take the late duty.", "ru": "«Set the stage up» значит «подготовить сцену». Волонтёр просит передать позднее дежурство кому-нибудь другому."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "“Despite live nearby, I hardly hear the band.” Change only “live” to its correct form.",
+        "key": "living",
+        "hint": {"en": "Turn the action after “despite” into a form that works like a noun.", "ru": "После «despite» нужна форма глагола, которая может выступать в роли существительного."},
+        "why": {"en": "“Despite living nearby” works because the person who lives nearby is also the “I” in the main clause.", "ru": "«Despite living nearby» подходит, потому что и живёт поблизости, и почти не слышит группу один и тот же человек."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "A neighbour says, “The concerts do bring people together.” You agree, but you still want the music to stop at nine. Which reply makes both points?",
+        "options": ["Even if they bring people together, I doubt anyone enjoys them.", "They really do. Even though I enjoy them, I'd like a nine o'clock finish.", "I agree. Despite the noise, I'd let the band play as late as they like."],
+        "key": "They really do. Even though I enjoy them, I'd like a nine o'clock finish.",
+        "hint": {"en": "Make sure you agree with the neighbour and keep your time limit.", "ru": "Проверьте, что вы и соглашаетесь с соседом, и сохраняете ограничение по времени."},
+        "why": {"en": "“They really do” acknowledges the benefit. The speaker then asks for a specific finish time while expressing personal enjoyment.", "ru": "«They really do» показывает согласие. Затем собеседник говорит, что ему нравятся концерты, и всё же предлагает конкретное время окончания."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Your team actually missed a train and still arrived at the match on time. Which sentence clearly presents the missed train as a fact and the arrival as surprising?",
+        "options": ["Even though we missed our train, we got there on time.", "Even if we miss our train, we'll get there on time.", "We got there on time because we missed our train."],
+        "key": "Even though we missed our train, we got there on time.",
+        "hint": {"en": "Choose a contrast between two events that have already happened.", "ru": "Найдите противопоставление двух событий, которые уже произошли."},
+        "why": {"en": "“Even though” accepts that the team missed the train. “Even if” here would look ahead to a possible delay.", "ru": "«Even though» показывает, что команда действительно опоздала на поезд. Вариант с «even if» говорит о возможной задержке в будущем."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "The lamp really was expensive. Emphasise the contrast with two words starting with e and t. ___ it cost a lot, the lamp only lasted a week.",
+        "key": "even though",
+        "hint": {"en": "The gap introduces a fact followed by a full clause.", "ru": "В пропуске нужен оборот перед целым предложением, которое сообщает о реальном факте."},
+        "why": {"en": "“Even though” introduces the high price. At that price, you would expect the lamp to last longer.", "ru": "«Even though» вводит факт высокой цены. За такие деньги вы вправе ожидать, что лампа прослужит дольше."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Write to the music committee. You enjoy the free shows but have one concern about the square afterwards. Use “despite” or “even though” and ask for a change.",
+        "sample": "Even though I love the free shows, I worry about the broken glass left on the steps. Could someone check the steps before the crew leaves?",
+        "checks": [{"en": "Did you connect a benefit and a concern with a suitable linking phrase?", "ru": "Вы связали достоинство и повод для беспокойства подходящим оборотом?"}, {"en": "Did you ask for a change that addresses that concern?", "ru": "Вы предложили изменение, которое поможет решить эту проблему?"}],
+        "hint": {"en": "Imagine walking across the square just after the audience leaves. What would you notice?", "ru": "Представьте, что идёте по площади сразу после ухода зрителей. Что вы заметите?"},
+        "why": {"en": "The writer values the shows and identifies a particular spot for the crew to check.", "ru": "Автор ценит концерты и указывает конкретное место, которое стоит осмотреть после выступления."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "Your friend thinks a small crowd means the concert was a failure. Accept that the crowd was small and explain one good thing that happened anyway.",
+        "sample": "It was a small crowd, I agree. Despite the low turnout, three local singers got their first chance to perform live.",
+        "checks": [{"en": "Did you acknowledge the small audience?", "ru": "Вы признали, что зрителей было мало?"}, {"en": "Did you give a concrete benefit that might change your friend's view?", "ru": "Вы привели конкретный плюс, который может изменить мнение друга?"}],
+        "hint": {"en": "Think about the musicians or the people who did come.", "ru": "Подумайте о музыкантах или о людях, которые всё же пришли."},
+        "why": {"en": "“Despite the low turnout” accepts the attendance figure and shifts attention to an opportunity the singers gained.", "ru": "«Despite the low turnout» признаёт низкую посещаемость и переводит внимание на возможность, которую получили исполнители."}
+      }
+    ]
+  },
+  {
+    "id": "square-stage-plan",
+    "title": {"en": "Rethink the stage layout", "ru": "Найдите новое место для сцены"},
+    "goal": {"en": "Explore an imaginary change and explain what it could make possible.", "ru": "Предложите мысленно изменить план и объясните, что это позволит сделать."},
+    "phrase": "If we moved …, we could …",
+    "notice": {"en": "To explore an idea before anyone commits to it, use “if” with a past form, then “could” or “would” with the base verb. The past form here makes the idea hypothetical. “Could” suggests a possibility, while “would” describes the result you expect.", "ru": "Чтобы обсудить идею до принятия решения, используйте «if» с формой прошедшего времени, затем «could» или «would» с глаголом без «to». Прошедшая форма здесь обозначает воображаемую ситуацию. «Could» даёт возможный вариант, а «would» описывает ожидаемый результат."},
+    "example": "A: The stage blocks the path to the ferry.\nB: If we moved it to the bakery wall, we could keep the path clear.\nA: Would the bread van still fit?",
+    "insight": {"en": "The stage is still in place. The speakers are testing a new spot in their imagination and checking what else needs space.", "ru": "Сцена пока на месте. Собеседники мысленно переставляют её и проверяют, для чего ещё понадобится место."},
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Nia says, “If we turned the stage round, we could use the wall as a backdrop.” What is she doing?",
+        "options": ["Explaining why the crew turned the stage round", "Announcing where the crew will put the stage", "Exploring a possible use for the wall"],
+        "key": "Exploring a possible use for the wall",
+        "hint": {"en": "Has Nia said anyone has made a decision?", "ru": "Говорила ли Ния, что кто-то уже принял решение?"},
+        "why": {"en": "“If we turned” invites people to picture a change. The wall could then serve as the background behind the performers.", "ru": "«If we turned» предлагает представить перемену. Тогда стена могла бы стать фоном за спинами исполнителей."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use the simple past form of “move”. If we ___ the stage closer to the wall, we could fit another row of chairs.",
+        "key": "moved",
+        "hint": {"en": "This regular verb already ends in “e”. How do you mark the past?", "ru": "Этот правильный глагол уже заканчивается на «e». Что добавить для прошедшего времени?"},
+        "why": {"en": "“If we moved” sets up a layout we are imagining now. The extra row is a possible result.", "ru": "«If we moved» описывает планировку, которую мы сейчас представляем. Тогда, возможно, поместится ещё один ряд."}
+      },
+      {
+        "kind": "read",
+        "text": "Tomas has sketched two layouts on the back of a bread bag. In the first, the stage sits by the clock and the audience fills the path to the ferry. In the second, the stage faces the bakery and the path stays clear, but the front row blocks the library ramp. If we took out that row, we could still use the second layout.",
+        "prompt": "What does the writer see as a way to keep both the path and the ramp clear?",
+        "options": ["Use the first layout and remove the back row.", "Face the stage towards the bakery and give up some seats.", "Keep every seat in the second layout and move the stage to the clock."],
+        "key": "Face the stage towards the bakery and give up some seats.",
+        "hint": {"en": "Check which sketch already leaves the path open. What would one more change do?", "ru": "На каком рисунке проход уже свободен? Что даст ещё одно изменение?"},
+        "why": {"en": "Only the second sketch leaves the path clear. Taking out the front row would open up access to the library ramp too.", "ru": "Проход свободен только на втором рисунке. Если убрать первый ряд, освободится и подход к пандусу библиотеки."}
+      },
+      {
+        "kind": "listen",
+        "text": "I've got an idea for the stage. If we borrowed the smaller one from the school, we could leave the trees where they are. We'd have space for a trio, though a full band would be a squeeze.",
+        "prompt": "What would be the main drawback of the borrowed stage?",
+        "options": ["A larger group would have little room to play.", "The trees would need to be moved.", "The school could only lend it for one show."],
+        "key": "A larger group would have little room to play.",
+        "hint": {"en": "Listen to the difference between a trio and a full band.", "ru": "Обратите внимание на разницу между трио и группой в полном составе."},
+        "why": {"en": "“Would be a squeeze” means the musicians might fit, but they'd be very close together.", "ru": "«Would be a squeeze» значит, что музыканты, возможно, и поместятся, но им будет очень тесно."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "“If we used folding chairs, we could stored them under the stage.” Replace only “stored” with the right form.",
+        "key": "store",
+        "hint": {"en": "Check the form of a verb immediately after a modal such as “could”.", "ru": "Вспомните форму глагола сразу после модального глагола, например «could»."},
+        "why": {"en": "“Could” takes the base verb “store”. The past form in “if we used” already marks the situation as imaginary.", "ru": "После «could» нужна начальная форма «store». Прошедшая форма в «if we used» уже показывает, что ситуация воображаемая."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "“The audience might block the way to the ferry. Any ideas?” Offer an untested alternative and explain its possible benefit.",
+        "options": ["The audience blocked it last year. Did anyone complain?", "The committee has decided to open a second path tomorrow.", "If we split the seats into two blocks, people could walk down the middle."],
+        "key": "If we split the seats into two blocks, people could walk down the middle.",
+        "hint": {"en": "Look for a suggestion people can picture before they decide.", "ru": "Ищите предложение, которое можно представить до принятия решения."},
+        "why": {"en": "The two blocks are a proposed arrangement. Walking between them is the benefit the group can weigh up.", "ru": "Два блока сидений — предложенный вариант расстановки. Возможность пройти между ними — плюс, который группа может обсудить."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Your flatmates are considering a desk in the hall. No one has agreed yet. Which reply predicts a drawback while keeping the plan hypothetical?",
+        "options": ["We put the desk in the hall and the door hit it.", "If we put the desk there, the front door wouldn't open all the way.", "We've agreed to put it there, so we'll have to adjust the door."],
+        "key": "If we put the desk there, the front door wouldn't open all the way.",
+        "hint": {"en": "The desk hasn't moved. Find a sentence about what you expect in that imagined layout.", "ru": "Стол ещё не передвинули. Найдите прогноз для воображаемой расстановки."},
+        "why": {"en": "“Put” has the same form in the present and past. Here “if” and “wouldn't” help signal a hypothetical result.", "ru": "Формы «put» в настоящем и прошедшем времени совпадают. Здесь «if» и «wouldn't» помогают распознать воображаемый результат."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "Imagine a wider gate. Use “can” in its past form and “fit” to express a possibility in two words. If the gate were wider, we ___ a piano through it.",
+        "key": "could fit",
+        "hint": {"en": "Change the modal and leave the action verb in its base form.", "ru": "Измените модальный глагол, а смысловой оставьте в начальной форме."},
+        "why": {"en": "“Could fit” describes a possibility that depends on having a wider gate.", "ru": "«Could fit» описывает возможность, которая появится, если ворота станут шире."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Sketch a plan in words for the square committee. Imagine moving one object to make space for dancing. Explain one benefit and one drawback.",
+        "sample": "If we moved the benches against the wall, we could dance under the lights. People sitting down would be further from the stage, though.",
+        "checks": [{"en": "Did you use “if” with a past form for the imagined move?", "ru": "Вы использовали «if» с прошедшей формой для воображаемой перестановки?"}, {"en": "Did you explain both a gain and a drawback?", "ru": "Вы объяснили и преимущество, и недостаток?"}],
+        "hint": {"en": "Picture the dancers first, then look at the same plan from a seated person's point of view.", "ru": "Сначала представьте танцующих, а потом взгляните на тот же план глазами сидящего зрителя."},
+        "why": {"en": "The writer uses “could” for a new option and “would” for the expected cost to seated spectators.", "ru": "«Could» обозначает новую возможность, а «would» — ожидаемое неудобство для сидящих зрителей."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "The school has offered to lend you a small stage. Imagine using it for a different kind of show. Suggest an act and ask a friend about a practical detail.",
+        "sample": "If we borrowed the school stage, we could invite a storyteller. Would there be enough room for the children to sit up close?",
+        "checks": [{"en": "Did you describe what the borrowed stage could make possible?", "ru": "Вы рассказали, что можно было бы устроить на школьной сцене?"}, {"en": "Did you ask about space, equipment or another practical detail?", "ru": "Вы спросили о месте, оборудовании или другой практической детали?"}],
+        "hint": {"en": "Think of an act that needs very little space. What else would you need to arrange?", "ru": "Придумайте номер, для которого нужно совсем мало места. О чём ещё придётся позаботиться?"},
+        "why": {"en": "A storyteller is one possible use for a small stage. The question invites a friend to picture the audience as well.", "ru": "На маленькой сцене мог бы выступить рассказчик. Вопрос предлагает другу представить ещё и то, как разместятся зрители."}
+      }
+    ]
+  },
+  {
+    "id": "square-trial-deal",
+    "title": {"en": "Agree on a concert trial", "ru": "Договоритесь о пробных концертах"},
+    "goal": {"en": "Offer a compromise and make your condition clear.", "ru": "Предложите компромисс и чётко обозначьте своё условие."},
+    "phrase": "I can live with … as long as …",
+    "notice": {"en": "“I can live with” means you can accept a plan even if it isn't your first choice. Add “as long as” to say what must happen for you to agree. For a future condition, use the present simple after “as long as”. In other contexts the same words can describe duration.", "ru": "«I can live with» значит, что вариант для вас приемлем, даже если вы предпочли бы другой. С помощью «as long as» назовите условие своего согласия. Для условия в будущем после «as long as» используйте Present Simple. В другом контексте этот же оборот может обозначать длительность."},
+    "example": "A: How about a Friday concert every week for a month?\nB: I can live with that as long as the music stops by nine.\nA: Deal. Let's put the finish time on the posters.",
+    "insight": {"en": "One neighbour gets a month of concerts. The other gets a clear promise about when the music will end.", "ru": "Один сосед добился концертов в течение месяца. Другой получил чёткое обещание, во сколько будет заканчиваться музыка."},
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "“A stage by the bakery? I can live with that as long as the delivery gate stays clear.” How does Tomas feel?",
+        "options": ["It's his favourite location, whatever happens to the gate.", "He wants to delay the decision until the gate is replaced.", "He'll accept the spot if deliveries can still get through."],
+        "key": "He'll accept the spot if deliveries can still get through.",
+        "hint": {"en": "What would have to stay possible for the bakery?", "ru": "Какая возможность должна сохраниться у пекарни?"},
+        "why": {"en": "“I can live with that” signals acceptance, and “as long as” attaches a condition about access.", "ru": "«I can live with that» выражает согласие, а «as long as» вводит условие о свободном проезде."}
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use a three-word phrase with “long” to mean “provided that”. We can share the stage ___ each band gets a sound check.",
+        "key": "as long as",
+        "also": ["so long as"],
+        "hint": {"en": "Put the adjective in the middle of the expression.", "ru": "Поставьте прилагательное в середину оборота."},
+        "why": {"en": "“As long as” and “so long as” both work here. A sound check for each band is the condition for sharing.", "ru": "Здесь подойдут и «as long as», и «so long as». Группы готовы делить сцену, если каждая сможет проверить звук."}
+      },
+      {
+        "kind": "read",
+        "text": "The traders wanted music every Friday. Residents asked for just one concert a month. At last night's meeting, both groups agreed to try two Fridays in June as long as the music ends by nine and the crew clears the square by ten. They'll meet again in July before booking any more dates.",
+        "prompt": "Which announcement keeps every part of the agreement?",
+        "options": ["Two Friday concerts in June. Music ends by nine, square clear by ten. We’ll meet in July before booking more dates.", "Concerts every other Friday from June onwards. Music ends at nine and the square closes at ten.", "Two June concerts. Music until ten, with a vote in July on earlier finishes."],
+        "key": "Two Friday concerts in June. Music ends by nine, square clear by ten. We’ll meet in July before booking more dates.",
+        "hint": {"en": "Check the two different deadlines and whether anyone has booked a July show.", "ru": "Сверьте два разных срока и выясните, запланированы ли уже выступления на июль."},
+        "why": {"en": "The groups agreed to two dates in June. Nine is the music deadline, ten is for clearing up and later dates depend on another meeting.", "ru": "Стороны согласовали две даты в июне. До девяти нужно закончить музыку, до десяти — уборку. Новые даты будут обсуждать на встрече в июле."}
+      },
+      {
+        "kind": "listen",
+        "text": "It's Nia. I can live with moving my flower stall on concert nights as long as someone helps me carry the buckets back afterwards. I've got a trolley for the tables, so I can manage those myself.",
+        "prompt": "What would make the deal work for Nia?",
+        "options": ["A trolley to move the tables before the concert", "Help taking the buckets back after the concert", "A permanent spot for her stall away from the stage"],
+        "key": "Help taking the buckets back after the concert",
+        "hint": {"en": "Listen for the job Nia can do alone and the one she needs a hand with.", "ru": "Различите, с какой работой Ния справится сама и для чего ей нужна помощь."},
+        "why": {"en": "Nia already has a trolley for the tables. Her condition concerns the buckets on the return trip.", "ru": "Для столов у Нии уже есть тележка. Её условие касается переноски вёдер на обратном пути."}
+      },
+      {
+        "kind": "repair",
+        "prompt": "“We can try the new layout next Friday as long as the path will stay open.” Replace “will stay” with the present simple form of “stay”.",
+        "key": "stays",
+        "hint": {"en": "The trial is next week, but the subject in the condition is what decides the verb ending.", "ru": "Новую расстановку опробуют на следующей неделе. Чтобы выбрать окончание глагола в условии, посмотрите на подлежащее."},
+        "why": {"en": "“The path stays open” uses the present simple after “as long as”. “Next Friday” already gives the future time.", "ru": "После «as long as» в «the path stays open» нужен Present Simple. На будущее уже указывает «next Friday»."}
+      },
+      {
+        "kind": "reply",
+        "prompt": "“We want four music nights. You'd prefer one. Can we meet halfway?” You're willing to try two only if neighbours get a chance to review the trial. What do you say?",
+        "options": ["I can live with four as long as we tell the neighbours first.", "I'd rather stick to one. Could we give the neighbours a vote on the band?", "I can live with two as long as we ask the neighbours how it went before booking more."],
+        "key": "I can live with two as long as we ask the neighbours how it went before booking more.",
+        "hint": {"en": "Check the number of nights and when the neighbours get to give their views.", "ru": "Проверьте число вечеров и момент, когда соседи смогут высказаться."},
+        "why": {"en": "The speaker gives ground on the number of shows and keeps the review as a condition for going further.", "ru": "Собеседник идёт на уступку по числу выступлений, но сохраняет условие об обсуждении итогов до новых бронирований."}
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Your brother wants to borrow your bike every day. You'd agree to weekdays only, with the bike back before dinner. Which text makes that offer?",
+        "options": ["Weekdays would be ideal. We can decide later when to bring it back.", "Every day works as long as you bring it back just after dinner.", "Weekdays only, please. You can borrow it as long as it's back before dinner."],
+        "key": "Weekdays only, please. You can borrow it as long as it's back before dinner.",
+        "hint": {"en": "Check both the days and the time you'd have your bike back.", "ru": "Проверьте и дни недели, и время, к которому велосипед должен быть у вас."},
+        "why": {"en": "“Weekdays only” leaves weekends free. “Before dinner” sets a clear deadline for the bike's return.", "ru": "«Weekdays only» оставляет выходные свободными. «Before dinner» задаёт чёткий срок возврата велосипеда."}
+      },
+      {
+        "kind": "recall",
+        "prompt": "You can accept a later train, though you'd prefer an earlier one. Complete the idiom with two words beginning with l and w. I can ___ the later train.",
+        "key": "live with",
+        "hint": {"en": "Use the everyday expression for accepting something less than ideal.", "ru": "Вспомните разговорное выражение для согласия на неидеальный вариант."},
+        "why": {"en": "“I can live with the later train” expresses willingness to accept that option without sounding enthusiastic.", "ru": "«I can live with the later train» передаёт готовность согласиться на более поздний поезд без особого восторга."}
+      },
+      {
+        "kind": "write",
+        "prompt": "Draft a short agreement for Port Linden Square. Include a trial length, one condition for the concerts and a way to decide what happens next.",
+        "sample": "Let's try Friday concerts for one month as long as the music stops by nine. At the end of the month, we'll ask residents and traders whether to continue.",
+        "checks": [{"en": "Did you set a time limit and a condition people can check?", "ru": "Вы обозначили пробный срок и условие, выполнение которого можно проверить?"}, {"en": "Did you explain how the next decision will be made?", "ru": "Вы объяснили, как примут следующее решение?"}],
+        "hint": {"en": "Think about what the poster should promise and whose opinion will matter after the trial.", "ru": "Подумайте, что стоит пообещать на афише и чьё мнение будет важно после пробного периода."},
+        "why": {"en": "A month sets a review point, nine gives a clear deadline and both groups get a say in the next step.", "ru": "Через месяц можно подвести итоги, время окончания задано точно, а обе группы смогут повлиять на дальнейшее решение."}
+      },
+      {
+        "kind": "speak",
+        "prompt": "After the last concert, a neighbour asks you to help clear the square every Friday. Offer a smaller commitment, set one condition and check whether that works.",
+        "sample": "Every Friday would be tricky. I can do two Fridays a month as long as someone takes over at ten. Would that help?",
+        "checks": [{"en": "Did you offer a specific share of the work?", "ru": "Вы точно сказали, какую часть работы готовы взять на себя?"}, {"en": "Did you state a condition and ask whether the neighbour accepts it?", "ru": "Вы обозначили условие и спросили, устраивает ли оно соседа?"}],
+        "hint": {"en": "Choose a number of shifts or a finish time you could manage, then invite a response.", "ru": "Выберите посильное число дежурств или удобное время окончания и дайте соседу возможность ответить."},
+        "why": {"en": "The offer gives the organiser two shifts to count on if someone else can take the late part.", "ru": "Организатор может рассчитывать на два дежурства, если найдётся тот, кто подменит вас поздно вечером."}
+      }
+    ]
+  }
+]

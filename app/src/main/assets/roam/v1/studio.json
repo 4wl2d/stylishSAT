@@ -1,0 +1,1208 @@
+[
+  {
+    "id": "studio-map-link",
+    "title": {
+      "en": "Ask for the right map",
+      "ru": "Попросите нужную карту"
+    },
+    "goal": {
+      "en": "Ask a teammate to send a specific file.",
+      "ru": "Попросите коллегу прислать конкретный файл."
+    },
+    "phrase": "Could you send me …?",
+    "notice": {
+      "en": "Start with “Could you” to ask politely in a chat. Use the plain verb after “you”, as in “Could you send me the map?” Add a detail like “with the new bridge” if there are two maps.",
+      "ru": "Начните просьбу в чате с вежливого «Could you». Дальше поставьте глагол без «to» и окончаний, как в «Could you send me the map?». Если карт две, уточните, какая нужна, например «with the new bridge»."
+    },
+    "example": "Mina: I’ve got two maps of Port Linden. Which one do you need?\nYou: Could you send me the one with the bike path?",
+    "insight": {
+      "en": "“The one” stands for “the map”. The bike path tells Mina which file to pick.",
+      "ru": "«The one» заменяет «the map». По упоминанию велодорожки Мина поймёт, какой файл выбрать."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "A message in the print studio chat says, “Could you send me the map with the blue river?” What does the writer want?",
+        "options": [
+          "A new colour for the river",
+          "A copy of a particular map",
+          "A place to print a map"
+        ],
+        "key": "A copy of a particular map",
+        "hint": {
+          "en": "What does “with the blue river” tell you about the map?",
+          "ru": "Что можно узнать о карте по словам «with the blue river»?"
+        },
+        "why": {
+          "en": "The river is already blue on one map. The writer wants that file sent over.",
+          "ru": "На одной из карт река уже синяя. Автор просит прислать именно этот файл."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "You need a copy for yourself. Choose I or me. “Could you send ___ the street names?”",
+        "key": "me",
+        "hint": {
+          "en": "Imagine the same person after “help” in a request for help.",
+          "ru": "Вспомните, какую форму вы ставите после «help», когда просите помочь вам."
+        },
+        "why": {
+          "en": "In “send me”, the person receiving the list is the object. You’d use “I” if you were doing the sending.",
+          "ru": "В «send me» слово «me» называет получателя списка. Если бы вы сами его отправляли, вы бы сказали «I»."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Hi, I’m at the library with the map for our print class. The file in the group chat shows a car park next to the school. That’s a garden now. Mina drew the new garden on her copy last week. I can print here if I get that copy.",
+        "prompt": "Which message would help the class get an up-to-date map?",
+        "options": [
+          "Could you show me how to get to the library?",
+          "Could you send me the car park map again?",
+          "Mina, could you share your map with the garden?"
+        ],
+        "key": "Mina, could you share your map with the garden?",
+        "hint": {
+          "en": "Find the place that has changed and the person who drew it.",
+          "ru": "Найдите, что изменилось рядом со школой и кто это нарисовал."
+        },
+        "why": {
+          "en": "The group file still shows a car park. Mina’s copy shows what stands there today.",
+          "ru": "На карте из общего чата ещё видна парковка. На карте Мины уже есть сад, который появился на её месте."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it’s Leo. Thanks for the map. I can open it now. Could you send me the little pictures of the boats on their own? I want to print them on some bags for the class.",
+        "prompt": "What should you send Leo next?",
+        "options": [
+          "The boat pictures in a separate file",
+          "Another link to the whole map",
+          "Photos of the finished bags"
+        ],
+        "key": "The boat pictures in a separate file",
+        "hint": {
+          "en": "Listen for what Leo wants “on their own”.",
+          "ru": "Обратите внимание, о чём Лео говорит «on their own»."
+        },
+        "why": {
+          "en": "Leo can open the map. He needs just the boats so he can print them on bags.",
+          "ru": "Карта у Лео открывается. Для печати на сумках ему нужны только рисунки лодок."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“Could you to post the link here?” Replace “to post” with the correct form of post. Type one word.",
+        "key": "post",
+        "hint": {
+          "en": "Think of the verb form in “Could you help?”",
+          "ru": "Вспомните форму глагола в вопросе «Could you help?»."
+        },
+        "why": {
+          "en": "“Could you” goes straight into the plain verb. The request is “Could you post the link here?”",
+          "ru": "Сразу после «Could you» ставят глагол без «to». Получится «Could you post the link here?»."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Mina asks, “Do you want the map with street names or the one without?” Ask for just the copy that lets you read the street names.",
+        "options": [
+          "Could you send me both? I’ll pick one later.",
+          "Could you send me the one with street names, please?",
+          "Could you take the street names off before you send it?"
+        ],
+        "key": "Could you send me the one with street names, please?",
+        "hint": {
+          "en": "Picture what you need to see when you open the file.",
+          "ru": "Представьте, что вы должны увидеть, когда откроете файл."
+        },
+        "why": {
+          "en": "“The one with street names” answers Mina’s question directly and saves her sending two copies.",
+          "ru": "По словам «the one with street names» Мина сразу поймёт, какой файл прислать. Ей не придётся отправлять обе карты."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Your football club has a summer timetable and a winter one. The summer one is on your phone. Ask for just the missing timetable.",
+        "options": [
+          "Could you tell me when winter training ends?",
+          "Could you send me the summer timetable again?",
+          "Could you send me the winter timetable?"
+        ],
+        "key": "Could you send me the winter timetable?",
+        "hint": {
+          "en": "Which file do you already have?",
+          "ru": "Какое расписание у вас уже есть?"
+        },
+        "why": {
+          "en": "You already have summer. Naming winter gets you the whole missing timetable, including all the dates.",
+          "ru": "Летнее расписание уже есть. Если уточнить «winter», вы получите всё зимнее расписание со всеми датами."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Ask a friend for a photo. Start with could and address your friend directly. “___ send me the photo from the ferry?” Type the first two words.",
+        "key": "Could you",
+        "hint": {
+          "en": "In a question, put the helper verb before the person doing the action.",
+          "ru": "В таком вопросе модальный глагол ставят перед местоимением, которое называет исполнителя действия."
+        },
+        "why": {
+          "en": "“Could you” asks your friend to do the sending. “Could I” would put you in that role.",
+          "ru": "С «Could you» вы просите друга отправить фото. С «Could I» отправителем были бы вы."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "The studio has a red poster and a green one for a class. Write a chat message asking Leo to send you the green one by email.",
+        "sample": "Hi Leo, could you email me the green poster for the class?",
+        "checks": [
+          {
+            "en": "Did you ask Leo to send it by email?",
+            "ru": "Вы попросили Лео прислать афишу по электронной почте?"
+          },
+          {
+            "en": "Can Leo tell which colour you want?",
+            "ru": "Лео поймёт, какого цвета нужна афиша?"
+          }
+        ],
+        "hint": {
+          "en": "You can use “email” as the verb in your request.",
+          "ru": "В просьбе можно использовать «email» как глагол."
+        },
+        "why": {
+          "en": "“Email me” gives the delivery method and the recipient. “Green” picks out one poster.",
+          "ru": "«Email me» уточняет, как и кому отправить файл. По слову «green» Лео выберет нужную афишу."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "A friend took photos inside and outside the studio. Leave a short voice message asking for the outside photo so you can show visitors the door.",
+        "sample": "Hi! Could you send me the photo of the studio from outside? I want to show people which door to use.",
+        "checks": [
+          {
+            "en": "Did you ask for the view from outside?",
+            "ru": "Вы попросили снимок студии снаружи?"
+          },
+          {
+            "en": "Did you explain how the photo will help visitors?",
+            "ru": "Вы объяснили, чем фото поможет посетителям?"
+          }
+        ],
+        "hint": {
+          "en": "Ask for the picture first. Then say what you want to show people.",
+          "ru": "Сначала попросите фото. Затем скажите, что хотите показать людям."
+        },
+        "why": {
+          "en": "“From outside” identifies the photo. The second sentence explains why the door should be visible.",
+          "ru": "«From outside» помогает выбрать снимок. Из второй фразы понятно, почему на нём должна быть видна дверь."
+        }
+      }
+    ]
+  },
+  {
+    "id": "studio-print-day",
+    "title": {
+      "en": "Share the work at the studio",
+      "ru": "Разделите работу в студии"
+    },
+    "goal": {
+      "en": "Offer to do one job and ask someone else to take another.",
+      "ru": "Возьмите на себя одну задачу и предложите коллеге другую."
+    },
+    "phrase": "I’ll take care of … Can you handle …?",
+    "notice": {
+      "en": "“I’ll take care of” means you accept responsibility for a job. Follow “of” with a thing or an action ending in “-ing”. Use “Can you handle …?” to ask someone to take a different job, then give them time to agree.",
+      "ru": "Скажите «I’ll take care of», когда берёте задачу на себя. После «of» назовите предмет или действие в форме на «-ing». Чтобы предложить другому человеку вторую задачу, спросите «Can you handle …?» и дождитесь ответа."
+    },
+    "example": "You: I’ll take care of setting up the tables. Can you handle the music?\nLeo: Sure. I’ll bring my speaker.",
+    "insight": {
+      "en": "“I’ll” makes the tables your job. Leo accepts the music job by offering to bring his speaker.",
+      "ru": "По слову «I’ll» понятно, что столами займётесь вы. Лео соглашается отвечать за музыку и обещает принести колонку."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Mina says, “I’ll take care of the ink. Can you handle the paper?” Which job does she offer to do herself?",
+        "options": [
+          "Get the ink ready",
+          "Get the paper ready",
+          "Prepare both supplies"
+        ],
+        "key": "Get the ink ready",
+        "hint": {
+          "en": "Who is “I” in this message?",
+          "ru": "Кого Мина имеет в виду, когда говорит «I»?"
+        },
+        "why": {
+          "en": "Mina takes the ink job with “I’ll”. Her question about paper is a request for help.",
+          "ru": "Словом «I’ll» Мина даёт понять, что краску подготовит сама. Заняться бумагой она просит вас."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Complete the expression with of or for. “I’ll take care ___ cutting the paper into squares.”",
+        "key": "of",
+        "hint": {
+          "en": "Recall the little word between “take care” and the job.",
+          "ru": "Вспомните короткое слово между «take care» и самой задачей."
+        },
+        "why": {
+          "en": "“Take care of” stays together even before an action like “cutting the paper”.",
+          "ru": "Сочетание «take care of» сохраняется и перед действием, например «cutting the paper»."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Mina, can you handle the welcome desk for the first hour of our map workshop? I’ll take care of the printing. Leo can meet people at the door once he gets back from the market. If you’re happy with that, I’ll put your name on the list. Thanks, Jo",
+        "prompt": "What does Jo still need before adding Mina’s name?",
+        "options": [
+          "The number of maps to print",
+          "Mina’s agreement to cover the first hour",
+          "The address of the market"
+        ],
+        "key": "Mina’s agreement to cover the first hour",
+        "hint": {
+          "en": "Read the words just before “I’ll put your name on the list”.",
+          "ru": "Посмотрите, при каком условии Джо внесёт имя в список."
+        },
+        "why": {
+          "en": "“If you’re happy with that” leaves the decision with Mina. Jo has proposed a job and is waiting for her reply.",
+          "ru": "«If you’re happy with that» оставляет выбор за Миной. Джо предлагает ей встретить гостей и ждёт ответа."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it’s Mina. I can handle the welcome desk after all. Could you take care of making the tea? Leo was going to do it, but he’s still out buying milk and biscuits.",
+        "prompt": "What does Mina want you to do?",
+        "options": [
+          "Meet people at the desk",
+          "Buy biscuits with Leo",
+          "Make tea for the group"
+        ],
+        "key": "Make tea for the group",
+        "hint": {
+          "en": "Listen for the job that follows the question starter.",
+          "ru": "Обратите внимание, о каком деле Мина спрашивает вас."
+        },
+        "why": {
+          "en": "Mina can now cover the desk. Leo’s delay means she needs someone else to make tea.",
+          "ru": "Теперь Мина сама может встречать гостей. Лео задерживается, поэтому она просит вас заварить чай."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“I’ll taking care of the chairs.” Replace “taking” with the right form of take. Type one word.",
+        "key": "take",
+        "hint": {
+          "en": "Read “I’ll” as two words, “I will”. Which verb form follows “will”?",
+          "ru": "Разверните «I’ll» в «I will». Какая форма глагола идёт после «will»?"
+        },
+        "why": {
+          "en": "Use the plain verb after “will”. The full offer is “I’ll take care of the chairs.”",
+          "ru": "После «will» нужна начальная форма глагола без «to». Готовность помочь можно выразить словами «I’ll take care of the chairs»."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Leo asks, “Can you handle the online orders?” You can do that if he packs the prints. Make the split clear and ask if it works for him.",
+        "options": [
+          "Sure, I can handle the orders. Can you pack the prints?",
+          "I’ll take care of packing the prints. Can you handle the orders?",
+          "Sure, I’ll do the orders and the packing."
+        ],
+        "key": "Sure, I can handle the orders. Can you pack the prints?",
+        "hint": {
+          "en": "Check who would be at the computer and who would be at the packing table.",
+          "ru": "Проверьте, кто окажется за компьютером, а кто — у стола для упаковки."
+        },
+        "why": {
+          "en": "The answer accepts the orders and asks Leo about packing. Swapping “I” and “you” would reverse the plan.",
+          "ru": "Вы соглашаетесь заняться заказами и спрашиваете, сможет ли Лео упаковать оттиски. Если поменять местами «I» и «you», роли тоже поменяются."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "You’re getting a picnic ready. You brought a cool bag for drinks. Sam brought a bread knife and wants to help. Suggest a split where each of you uses what you brought.",
+        "options": [
+          "I’ll slice the bread. Can you look after the drinks?",
+          "I’ll take care of the drinks. Can you slice the bread?",
+          "Can you bring drinks and bread? I’ll bring the plates."
+        ],
+        "key": "I’ll take care of the drinks. Can you slice the bread?",
+        "hint": {
+          "en": "Match each job to what that person has brought.",
+          "ru": "Подберите каждому дело с учётом того, что у него с собой."
+        },
+        "why": {
+          "en": "You can keep the drinks cold. Sam can use the knife to get the bread ready.",
+          "ru": "В вашей сумке напитки останутся холодными. Сэм сможет нарезать хлеб своим ножом."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Volunteer to manage the guest list. Start with I and use will and handle. “___ the guest list.” Type two or three words.",
+        "key": "I’ll handle",
+        "also": [
+          "I will handle"
+        ],
+        "hint": {
+          "en": "A short form joins the subject and “will”.",
+          "ru": "В краткой форме подлежащее и «will» сливаются в одно слово."
+        },
+        "why": {
+          "en": "“I’ll handle” and “I will handle” both commit you to the job. “Handle” takes the job directly, without “of”.",
+          "ru": "И «I’ll handle», и «I will handle» означают, что вы берёте задачу на себя. После «handle» предлог «of» не нужен."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "You and Mina are running a small online shop. Write her a message offering to photograph the prints and asking her to write the descriptions.",
+        "sample": "Mina, I’ll take care of photographing the prints. Can you write the descriptions?",
+        "checks": [
+          {
+            "en": "Did you offer to take the photos yourself?",
+            "ru": "Вы предложили сами сфотографировать оттиски?"
+          },
+          {
+            "en": "Did you ask if Mina can write the descriptions?",
+            "ru": "Вы спросили, сможет ли Мина написать описания?"
+          }
+        ],
+        "hint": {
+          "en": "Give each person a separate sentence so the two jobs are easy to see.",
+          "ru": "Посвятите каждому по предложению, чтобы было ясно, кто чем займётся."
+        },
+        "why": {
+          "en": "“Photographing” names the job after “of”. The question gives Mina a chance to say whether she has time.",
+          "ru": "После «of» стоит форма «photographing». Во второй фразе вы спрашиваете Мину, сможет ли она заняться описаниями."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "The class is over. You can wash the brushes. Ask a classmate to wipe the tables while you do that, and check they have time.",
+        "sample": "I’ll wash the brushes. Have you got time to wipe the tables while I do that?",
+        "checks": [
+          {
+            "en": "Is it clear that you’ll wash the brushes?",
+            "ru": "Понятно ли, что кисти вымоете вы?"
+          },
+          {
+            "en": "Did you ask if your classmate has time for the tables?",
+            "ru": "Вы спросили, успеет ли ваш напарник протереть столы?"
+          }
+        ],
+        "hint": {
+          "en": "Try asking about time as part of the request itself.",
+          "ru": "Попробуйте включить вопрос о времени в саму просьбу."
+        },
+        "why": {
+          "en": "“Have you got time” checks availability. “While I do that” lets your classmate know you’ll be working together.",
+          "ru": "«Have you got time» уточняет, есть ли у человека время. По словам «while I do that» понятно, что вы будете работать одновременно."
+        }
+      }
+    ]
+  },
+  {
+    "id": "studio-shop-update",
+    "title": {
+      "en": "Update the shop team",
+      "ru": "Расскажите команде о ходе работы"
+    },
+    "goal": {
+      "en": "Report what’s ready and what’s still outstanding.",
+      "ru": "Сообщите, что уже готово и что ещё предстоит сделать."
+    },
+    "phrase": "I’ve already … I haven’t … yet.",
+    "notice": {
+      "en": "When the result matters now, use have or has with a past participle, as in “I’ve sent it”. “Already” often goes before the participle. Put “yet” at the end of a negative update to show the job is still open. With a finished time like “yesterday”, use the past simple.",
+      "ru": "Когда важен результат к настоящему моменту, используйте «have» или «has» и третью форму глагола, как в «I’ve sent it». «Already» часто стоит перед третьей формой. Если дело ещё впереди, добавьте «yet» в конце отрицательной фразы. Если вы указываете, что событие произошло вчера («yesterday»), используйте Past Simple."
+    },
+    "example": "Mina: Are the river prints on sale yet?\nLeo: I’ve already added the photos, but I haven’t set the prices yet.",
+    "insight": {
+      "en": "The photos are up. Prices are still missing, so customers can’t order the prints yet.",
+      "ru": "Фотографии уже на сайте. Цен пока нет, поэтому заказать оттиски ещё нельзя."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Jo writes, “I’ve already packed the prints, but I haven’t posted them yet.” Where are the prints in the process?",
+        "options": [
+          "They still need wrapping.",
+          "They’re on their way to buyers.",
+          "They’re packed and waiting to be sent."
+        ],
+        "key": "They’re packed and waiting to be sent.",
+        "hint": {
+          "en": "Separate the action before “but” from the one after it.",
+          "ru": "Рассмотрите по отдельности действия до и после «but»."
+        },
+        "why": {
+          "en": "“Already packed” means the wrapping is done. “Haven’t posted them yet” leaves delivery as the next step.",
+          "ru": "«Already packed» означает, что упаковка закончена. Из «haven’t posted them yet» следует, что отправка ещё впереди."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Use the correct form of send. “Mina has already ___ the price list to the team.” Type one word.",
+        "key": "sent",
+        "hint": {
+          "en": "For this verb, the past simple and the past participle look the same.",
+          "ru": "У этого глагола вторая и третья формы совпадают."
+        },
+        "why": {
+          "en": "The three forms are “send, sent, sent”. After “has already” you need the third form.",
+          "ru": "У глагола три формы — «send, sent, sent». После «has already» нужна третья."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "Quick shop update. I took the photos yesterday and I’ve already put them on the site. We’ve had three messages about the size of the river print. I’ve measured it, but I haven’t added those figures to the page yet. The price is there, just under the picture.",
+        "prompt": "Which change would most directly answer the customers’ question?",
+        "options": [
+          "Put the measurements beside the price.",
+          "Take another photo of the river.",
+          "Move the price above the picture."
+        ],
+        "key": "Put the measurements beside the price.",
+        "hint": {
+          "en": "Which information does the team have that visitors still can’t see?",
+          "ru": "Какие сведения есть у команды, но пока недоступны посетителям сайта?"
+        },
+        "why": {
+          "en": "The writer knows the size. “Haven’t added those figures” explains why visitors still have to ask about it.",
+          "ru": "Размер уже известен. Из «haven’t added those figures» понятно, почему посетителям всё ещё приходится о нём спрашивать."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "It’s Leo. I’ve just checked the orders. We’ve sold all the blue maps. I haven’t changed the shop page yet, so if you’re at your computer, could you mark the blue ones as sold out?",
+        "prompt": "Why does Leo want a change to the page?",
+        "options": [
+          "A new colour is ready for sale.",
+          "The page may still offer maps that are gone.",
+          "Some of the orders have the wrong colour."
+        ],
+        "key": "The page may still offer maps that are gone.",
+        "hint": {
+          "en": "Compare what has happened in the shop with what visitors can see online.",
+          "ru": "Сопоставьте, что произошло в магазине и что сейчас видно на сайте."
+        },
+        "why": {
+          "en": "The last blue map has sold. The page still needs an update so people don’t try to order another one.",
+          "ru": "Последнюю синюю карту уже купили. Страницу пора обновить, чтобы никто не пытался заказать ещё одну."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“We’ve printed the first batch yesterday.” Keep yesterday. Replace “We’ve printed” with we and the past simple of print. Type two words.",
+        "key": "We printed",
+        "hint": {
+          "en": "“Yesterday” puts the job in a finished period of time.",
+          "ru": "«Yesterday» относит работу к периоду, который уже закончился."
+        },
+        "why": {
+          "en": "“We printed the first batch yesterday” dates the job. For a present result without a finished time, “We’ve printed the first batch” works.",
+          "ru": "«We printed the first batch yesterday» указывает, когда напечатали первую партию. О готовом результате без указания дня можно сказать «We’ve printed the first batch»."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Mina asks, “Can I tell the buyer their order is on its way?” You’ve made the label, but the parcel is still in the studio. Give a precise update.",
+        "options": [
+          "Yes, I’ve made the label and already handed the parcel to the courier.",
+          "No, I haven’t made the label yet.",
+          "Not yet. I’ve made the label, but the parcel’s still here."
+        ],
+        "key": "Not yet. I’ve made the label, but the parcel’s still here.",
+        "hint": {
+          "en": "A label can be ready before a parcel leaves.",
+          "ru": "Этикетка может быть готова ещё до отправки посылки."
+        },
+        "why": {
+          "en": "“Not yet” answers Mina’s question. The rest tells her exactly which step is complete.",
+          "ru": "«Not yet» сразу отвечает на вопрос Мины. Дальше вы уточняете, какой этап уже завершён."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "A friend asks if your train trip is all set. You have a ticket. You still need a room. Which update matches both facts?",
+        "options": [
+          "I’ve bought the ticket. I haven’t booked a room yet.",
+          "I’ve booked a room. I haven’t bought the ticket yet.",
+          "I’ve already booked the room and bought the ticket."
+        ],
+        "key": "I’ve bought the ticket. I haven’t booked a room yet.",
+        "hint": {
+          "en": "Check which action belongs in the negative sentence.",
+          "ru": "Определите, какое действие нужно поставить в отрицательную форму."
+        },
+        "why": {
+          "en": "“I’ve bought” reports what you have now. “I haven’t booked … yet” shows that finding a room is still on your list.",
+          "ru": "«I’ve bought» сообщает, что билет уже у вас. По фразе «I haven’t booked … yet» понятно, что жильё ещё нужно забронировать."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "The addresses still need a check. Use check in the negative present perfect. Start the gap with have or haven’t. “We ___ the addresses yet.” Type two or three words.",
+        "key": "haven’t checked",
+        "also": [
+          "have not checked"
+        ],
+        "hint": {
+          "en": "Choose the helper verb for “we”, make it negative and add the participle.",
+          "ru": "Подберите вспомогательный глагол для «we», добавьте отрицание и третью форму основного глагола."
+        },
+        "why": {
+          "en": "“We” takes “have”. Both “haven’t checked” and “have not checked” leave the check for later.",
+          "ru": "С «we» используется «have». И «haven’t checked», и «have not checked» означают, что проверка ещё впереди."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Send a two-sentence update to the shop chat. The new postcards are online. The gift bags still need photos. Use already and yet.",
+        "sample": "I’ve already put the new postcards online. I haven’t photographed the gift bags yet.",
+        "checks": [
+          {
+            "en": "Did you use “already” to say the postcards are online?",
+            "ru": "Слово «already» относится к уже опубликованным открыткам?"
+          },
+          {
+            "en": "Did you use “yet” to show the photos are still missing?",
+            "ru": "Вы показали с помощью «yet», что фотографий пока нет?"
+          }
+        ],
+        "hint": {
+          "en": "Use one sentence for the finished job and one for the open job.",
+          "ru": "В одном предложении сообщите о готовом результате, в другом — о том, что осталось."
+        },
+        "why": {
+          "en": "“Put” keeps the same form after “I’ve”. The second sentence makes it clear which product still needs a photo.",
+          "ru": "Все три формы глагола «put» совпадают. Из второго предложения ясно, какой товар ещё нужно сфотографировать."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "A customer calls about a print. Say you received the order yesterday and explain that the ink is still wet, so you haven’t packed it yet.",
+        "sample": "We received your order yesterday. The ink is still wet, so we haven’t packed your print yet.",
+        "checks": [
+          {
+            "en": "Did you use the past simple with “yesterday”?",
+            "ru": "Вы использовали Past Simple со словом «yesterday»?"
+          },
+          {
+            "en": "Did you explain what’s holding up the packing?",
+            "ru": "Вы объяснили, из-за чего задерживается упаковка?"
+          }
+        ],
+        "hint": {
+          "en": "Start with the day the order came in. Then bring the customer up to date.",
+          "ru": "Начните с того, когда поступил заказ. Затем расскажите, как обстоят дела сейчас."
+        },
+        "why": {
+          "en": "“Received” goes with a finished day. “Haven’t packed … yet” tells the caller what remains to be done now.",
+          "ru": "«Received» относится к прошедшему дню. По словам «haven’t packed … yet» покупатель поймёт, что ещё осталось сделать."
+        }
+      }
+    ]
+  },
+  {
+    "id": "studio-courier",
+    "title": {
+      "en": "Catch the courier",
+      "ru": "Успейте к приезду курьера"
+    },
+    "goal": {
+      "en": "Distinguish a deadline from the end of a time slot.",
+      "ru": "Различайте крайний срок и конец отведённого времени."
+    },
+    "phrase": "by five / until five",
+    "notice": {
+      "en": "“By five” means at five or earlier. Use it for a result like a parcel ready to go. “Until five” means an activity or state continues up to five. Ask yourself whether something must be finished or kept going.",
+      "ru": "«By five» значит «не позднее пяти». Так говорят о результате, например о готовой к отправке посылке. «Until five» означает, что действие или состояние длится до пяти. Подумайте, нужно ли что-то успеть закончить или продолжать до указанного часа."
+    },
+    "example": "Mina: Can you have the box ready by four?\nYou: Yes. I’ll stay at the studio until five in case the courier is late.",
+    "insight": {
+      "en": "The box could be ready at half past three. Leaving at half past three would break the promise to stay.",
+      "ru": "Коробку можно подготовить уже к половине четвёртого. Если уйти в это время, вы нарушите обещание остаться до пяти."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "A note on the studio door says, “Please collect your prints by six this evening.” Which plan meets that deadline?",
+        "options": [
+          "Arrive at half past six.",
+          "Pick them up at five.",
+          "Come back tomorrow morning."
+        ],
+        "key": "Pick them up at five.",
+        "hint": {
+          "en": "Does “by six” allow you to finish early?",
+          "ru": "Позволяет ли «by six» справиться раньше?"
+        },
+        "why": {
+          "en": "Five is earlier than six. You can collect the prints early without waiting for the exact hour.",
+          "ru": "Пять часов — раньше шести. Можно забрать оттиски заранее, ждать ровно шести не нужно."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Choose by or until. “The van leaves at three. Please have the boxes ready ___ half past two at the latest.”",
+        "key": "by",
+        "hint": {
+          "en": "“At the latest” sets the last acceptable moment for a result.",
+          "ru": "«At the latest» показывает, к какому времени всё должно быть готово."
+        },
+        "why": {
+          "en": "“By half past two” gives a deadline. Boxes that are ready earlier can wait for the van.",
+          "ru": "«By half past two» означает «не позднее половины третьего». Если коробки готовы раньше, они могут подождать машину."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "I’ve booked a collection for the bookshop order. The courier could arrive any time between one and three. Please pack all twelve maps by one. I’ll be at the front desk until two, then I need to leave for a class. We need someone there whenever the courier arrives. Mina",
+        "prompt": "If the courier arrives near the end of the time slot, what help will Mina need?",
+        "options": [
+          "Someone to cover the desk from two to three",
+          "Someone to book a second collection at one",
+          "Someone to finish packing at half past two"
+        ],
+        "key": "Someone to cover the desk from two to three",
+        "hint": {
+          "en": "Compare the end of Mina’s shift with the last possible arrival time.",
+          "ru": "Сравните конец смены Мины с самым поздним временем приезда курьера."
+        },
+        "why": {
+          "en": "The maps must be ready by one. Mina leaves at two, a full hour before the courier’s time slot ends.",
+          "ru": "Карты должны быть готовы к часу. Мина уходит в два, а курьер может приехать ещё на час позже."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it’s Jo. Could you bring the address labels over by eleven? I’m here until midday, but I need the last hour to stick them on the envelopes and check the names.",
+        "prompt": "Why would bringing the labels at midday be a problem?",
+        "options": [
+          "The envelopes arrive in the afternoon.",
+          "Jo starts work after midday.",
+          "Jo needs time to use them before leaving."
+        ],
+        "key": "Jo needs time to use them before leaving.",
+        "hint": {
+          "en": "One time is for delivery. The other is when Jo leaves.",
+          "ru": "Одно время относится к доставке, другое — к уходу Джо."
+        },
+        "why": {
+          "en": "Jo will still be at the studio after eleven, but that hour is for attaching and checking the labels.",
+          "ru": "После одиннадцати Джо ещё будет в студии, но этот час нужен, чтобы наклеить этикетки и сверить имена."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "The desk must stay open all the way to six. “Please keep the desk open by six.” Replace “by” with until or before.",
+        "key": "until",
+        "hint": {
+          "en": "The desk is already open. The speaker wants that to continue.",
+          "ru": "Стойка уже работает. Говорящий просит продолжать работу."
+        },
+        "why": {
+          "en": "“Keep the desk open until six” covers the whole period. “Before six” gives no promise about the final hour.",
+          "ru": "«Keep the desk open until six» охватывает всё время до шести. Из «before six» неясно, будет ли стойка работать в последний час."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "A buyer asks, “Do I have to stay until four?” They only need to drop off a frame by four. Which reply clears up the confusion?",
+        "options": [
+          "Yes, please stay here until four.",
+          "No, just drop it off by four. You can leave straight away.",
+          "No, you can drop it off any time after four and leave straight away."
+        ],
+        "key": "No, just drop it off by four. You can leave straight away.",
+        "hint": {
+          "en": "Which matters here, a person staying or an object arriving?",
+          "ru": "Что здесь важно — присутствие человека или доставка предмета?"
+        },
+        "why": {
+          "en": "“Drop it off by four” sets the latest delivery time. “Leave straight away” makes it clear there’s no need to wait.",
+          "ru": "«Drop it off by four» задаёт крайний срок доставки. «Leave straight away» поясняет, что ждать не придётся."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "Your rehearsal room is booked until nine. The key has to be back at reception by nine. It takes five minutes to walk there. Which plan keeps both promises?",
+        "options": [
+          "Finish at nine and return the key five minutes later.",
+          "Leave at five past nine and go straight to reception.",
+          "Finish at ten to nine and take the key straight back."
+        ],
+        "key": "Finish at ten to nine and take the key straight back.",
+        "hint": {
+          "en": "Allow for the walk before the key is due.",
+          "ru": "Заложите время на дорогу до того, как истечёт срок возврата ключа."
+        },
+        "why": {
+          "en": "Leaving at ten to nine gets you to reception at five to nine. You can give up the last few minutes of the booking.",
+          "ru": "Если выйти без десяти девять, вы подойдёте к стойке без пяти девять. Уйти из зала можно и до конца брони."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Promise a draft no later than noon. “I’ll send the draft ___.” Use noon and either by or until. Type two words.",
+        "key": "by noon",
+        "hint": {
+          "en": "Sending this draft is a single action with a deadline.",
+          "ru": "Черновик нужно отправить один раз к определённому сроку."
+        },
+        "why": {
+          "en": "“By noon” allows you to send the draft at noon or earlier. “Until noon” would suggest an activity continuing through the morning.",
+          "ru": "«By noon» допускает отправку в полдень или раньше. Слова «until noon» подошли бы для действия, которое продолжается всё утро."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "Write a note for volunteers. Ask them to put out the chairs no later than five and keep the entrance clear all the way to six. Use by and until.",
+        "sample": "Please put the chairs out by five. Keep the entrance clear until six so the delivery team can get through.",
+        "checks": [
+          {
+            "en": "Could someone finish setting up the chairs early?",
+            "ru": "Из записки понятно, что стулья можно расставить заранее?"
+          },
+          {
+            "en": "Is it clear how long the entrance must stay clear?",
+            "ru": "Понятно ли, до какого времени вход должен оставаться свободным?"
+          }
+        ],
+        "hint": {
+          "en": "Think of one finished job and one condition that needs to last.",
+          "ru": "Одно дело нужно закончить, а одно условие — соблюдать всё это время."
+        },
+        "why": {
+          "en": "The chairs have a deadline. The entrance needs to remain clear even if the chairs are ready early.",
+          "ru": "Стулья нужно расставить к сроку. Даже если справитесь раньше, проход по-прежнему нужно держать свободным."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "Leave a voice message for a driver. You can wait at the side door until two. Ask for a call by half past one if the driver is running late.",
+        "sample": "I can wait at the side door until two. If you’re running late, could you call me by half past one?",
+        "checks": [
+          {
+            "en": "Did you give the place and the end of your wait?",
+            "ru": "Вы сказали, где и до какого времени будете ждать?"
+          },
+          {
+            "en": "Did you give an earlier deadline for the call in case of a delay?",
+            "ru": "На случай задержки вы попросили позвонить к более раннему времени?"
+          }
+        ],
+        "hint": {
+          "en": "Give the waiting time first, then say when you need news of a delay.",
+          "ru": "Сначала скажите, до скольких ждёте, затем — к какому времени хотите узнать об опоздании."
+        },
+        "why": {
+          "en": "“Until two” describes your availability. “By half past one” gives you at least half an hour to change the plan.",
+          "ru": "«Until two» показывает, до скольких вы на месте. Если водитель позвонит не позже половины второго, у вас останется хотя бы полчаса, чтобы изменить план."
+        }
+      }
+    ]
+  },
+  {
+    "id": "studio-priorities",
+    "title": {
+      "en": "Make room for a rush order",
+      "ru": "Найдите время для срочного заказа"
+    },
+    "goal": {
+      "en": "Negotiate which job comes first and agree on a new time for the other.",
+      "ru": "Договоритесь, какое дело выполнить сначала и когда вернуться ко второму."
+    },
+    "phrase": "If I … first, can … wait until …?",
+    "notice": {
+      "en": "When two jobs compete for time, name the one you can do first. Use the present simple after “if” for a possible future plan. “Can the other job wait until …?” asks for agreement before you change a deadline. Give a specific time so the other person can judge the cost of waiting.",
+      "ru": "Если на два дела сразу времени нет, предложите, с какого начать. В условии после «if» используйте Present Simple, даже если речь о будущем. Вопрос «Can the other job wait until …?» поможет заранее согласовать перенос. Назовите точное время, чтобы собеседник мог оценить последствия задержки."
+    },
+    "example": "Leo: The café wants its menus this morning. I thought we were doing the maps.\nYou: If I print the menus first, can the maps wait until two?\nLeo: Yes, the map class starts at four.",
+    "insight": {
+      "en": "You offer an early slot for the menus and a later one for the maps. Leo checks the new order against the class time before agreeing.",
+      "ru": "Вы предлагаете сначала напечатать меню, а карты отложить до двух. Прежде чем согласиться, Лео сверяется со временем начала занятия."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Mina asks, “If I pack the café order first, can the photo shoot wait until Friday?” What is she asking you to agree to?",
+        "options": [
+          "Give the order priority and move the shoot to Friday.",
+          "Fit the packing in after the photo shoot.",
+          "Cancel the shoot and pack on Friday."
+        ],
+        "key": "Give the order priority and move the shoot to Friday.",
+        "hint": {
+          "en": "Follow the words “first” and “wait” to put the jobs in order.",
+          "ru": "Слова «first» и «wait» подскажут очерёдность дел."
+        },
+        "why": {
+          "en": "The packing gets the first slot. “Wait until Friday” proposes a later date for the shoot, which is still in the plan.",
+          "ru": "Сначала Мина предлагает упаковать заказ. По словам «wait until Friday» понятно, что съёмка остаётся в планах, но уже на пятницу."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Choose “finish” or “will finish” for the condition. “If we ___ the menus first, can the signs wait until tomorrow?”",
+        "key": "finish",
+        "hint": {
+          "en": "The plan is for the future. Check the tense inside the “if” part.",
+          "ru": "План относится к будущему. Обратите внимание на время глагола в части с «if»."
+        },
+        "why": {
+          "en": "For this possible future plan, the condition takes the present simple, “if we finish”. The question asks whether the delay is acceptable.",
+          "ru": "План касается будущего, а в условии нужен Present Simple — «if we finish». Вопрос уточняет, допустима ли задержка."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "We’ve only got one printer today. There’s time for one job before lunch and one straight after. The café opens at noon and needs its menus on the tables by then. The map class has moved to tomorrow, but Mina wants to check the maps this afternoon. Please run the plan past her before you start.",
+        "prompt": "Which message fits the schedule and gives Mina a say?",
+        "options": [
+          "I’ll print the maps now. Can the café use yesterday’s menus?",
+          "I’ll do the menus now and leave the maps until tomorrow morning.",
+          "If I print the menus now, can I do the maps just after lunch for you to check?"
+        ],
+        "key": "If I print the menus now, can I do the maps just after lunch for you to check?",
+        "hint": {
+          "en": "One deadline is fixed at noon. The other depends on when Mina wants to check the work.",
+          "ru": "Один срок строго привязан к полудню. Второй зависит от того, когда Мина хочет проверить работу."
+        },
+        "why": {
+          "en": "Printing the menus first protects the café opening. Asking about the afternoon slot leaves time for Mina’s check and lets her confirm.",
+          "ru": "Если начать с меню, оно будет готово к открытию кафе. Вы предлагаете напечатать карты сразу после обеда, чтобы Мина успела проверить их и могла подтвердить, что время подходит."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "Hi, it’s Leo. Friday won’t work for the photos after all. The shop needs them on Thursday night. Could we take them on Thursday morning instead? I can pack the last few orders on Wednesday so the big table will be free.",
+        "prompt": "Why does Leo offer to pack the orders on Wednesday?",
+        "options": [
+          "To keep Friday free for shop deliveries",
+          "To make space for an earlier photo shoot",
+          "To send the photos with the orders"
+        ],
+        "key": "To make space for an earlier photo shoot",
+        "hint": {
+          "en": "Listen for what will be available once the packing is done.",
+          "ru": "Послушайте, что освободится после упаковки заказов."
+        },
+        "why": {
+          "en": "Friday is too late for the shop. Clearing the table on Wednesday makes a Thursday morning shoot possible.",
+          "ru": "Магазину нужны снимки уже в четверг вечером. Если освободить стол в среду, в четверг утром можно будет снимать."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“If Mina will take the orders first, can the stock check wait?” For a simple future condition, replace “will take” with the present simple of take. Type one word.",
+        "key": "takes",
+        "hint": {
+          "en": "Mina is one person. Think of the verb ending you use with “she”.",
+          "ru": "Мина — один человек. Вспомните окончание глагола после «she»."
+        },
+        "why": {
+          "en": "“If Mina takes” sets the condition. The final “s” agrees with the singular subject, just as in “if she takes”.",
+          "ru": "Условие начинается с «If Mina takes». Окончание «s» согласуется с подлежащим в единственном числе, как в «if she takes»."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "A teammate asks, “Can the price list wait until Monday?” You need it on Friday for a market on Saturday. Keep the market plan and offer a smaller job.",
+        "options": [
+          "I need prices for Saturday. Could you send just the prices for the ten market items by Friday?",
+          "Monday works. I’ll use the new prices at the next market.",
+          "I need the full list by Friday. Can you add the new bags as well?"
+        ],
+        "key": "I need prices for Saturday. Could you send just the prices for the ten market items by Friday?",
+        "hint": {
+          "en": "Look for a way to reduce the work while keeping the date that matters.",
+          "ru": "Подумайте, как сократить объём работы и сохранить нужный срок."
+        },
+        "why": {
+          "en": "Sending ten prices meets the market deadline with less work. Adding more products increases the pressure.",
+          "ru": "Десяти цен хватит для ярмарки, а работы станет меньше. Если добавить новые товары, нагрузка только вырастет."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "It’s six. Your flatmate wants to bake bread now for tomorrow. You need the oven until seven to make dinner. Ask to cook first and offer a time when the oven will be free.",
+        "options": [
+          "I’m cooking first. We’ll find time for the bread tomorrow.",
+          "If I cook first, can the bread wait until seven? The oven will be free then.",
+          "Can you put your bread in first? I’ll cook after dinner."
+        ],
+        "key": "If I cook first, can the bread wait until seven? The oven will be free then.",
+        "hint": {
+          "en": "Check for both a request and a specific time for the second person.",
+          "ru": "Проверьте, есть ли и просьба, и конкретное время для второго человека."
+        },
+        "why": {
+          "en": "The question leaves the choice open, and seven gives your flatmate a time to plan around. Announcing a decision leaves no room to agree.",
+          "ru": "Вопрос оставляет место для обсуждения. Зная, что в семь духовка освободится, сосед сможет спланировать выпечку."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Ask whether a meeting can be postponed. “If we call the supplier first, ___ until three?” Use “wait”, “the meeting” and “can”. Type four words.",
+        "key": "can the meeting wait",
+        "hint": {
+          "en": "In the question, put the job between the helper verb and the main verb.",
+          "ru": "В вопросе поставьте название дела между вспомогательным и основным глаголами."
+        },
+        "why": {
+          "en": "“Can the meeting wait” asks for a decision about the meeting. “Until three” gives the proposed time.",
+          "ru": "«Can the meeting wait» приглашает собеседника решить, можно ли отложить встречу. «Until three» задаёт новое время."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "A library needs its bookmarks this morning. You promised Leo a shop banner today. Write to Leo asking to make the bookmarks first and proposing a time today for the banner.",
+        "sample": "The library needs its bookmarks this morning. If I print them first, can the banner wait until three this afternoon?",
+        "checks": [
+          {
+            "en": "Did you explain why the bookmarks come first?",
+            "ru": "Вы объяснили, почему закладки нужны в первую очередь?"
+          },
+          {
+            "en": "Did you ask Leo about a specific time today for the banner?",
+            "ru": "Вы предложили Лео конкретное время сегодня, когда сможете заняться баннером?"
+          }
+        ],
+        "hint": {
+          "en": "Give the library’s deadline, then ask Leo about a time you can keep.",
+          "ru": "Укажите срок для библиотеки и предложите Лео время, к которому точно освободитесь."
+        },
+        "why": {
+          "en": "Leo can see why the order needs to change. The question keeps the banner on today’s schedule and gives him a chance to object.",
+          "ru": "Лео видит причину переноса. Баннер остаётся в планах на сегодня, а Лео может предложить другое время."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "Your teammate wants to spend the last half hour of a call on colours. The delivery address is still wrong. Ask to fix that first, explain why and suggest saving ten minutes for colours at the end.",
+        "sample": "Could we fix the delivery address first so the boxes go to the right place? We could save the last ten minutes for colours. Would that work for you?",
+        "checks": [
+          {
+            "en": "Did you explain why the address needs attention first?",
+            "ru": "Вы объяснили, почему сначала нужно исправить адрес?"
+          },
+          {
+            "en": "Did you propose ten minutes for colours and ask for agreement?",
+            "ru": "Вы предложили оставить десять минут на цвета и спросили, устроит ли это собеседника?"
+          }
+        ],
+        "hint": {
+          "en": "Explain what could go wrong, then reserve part of the call for the other person’s topic.",
+          "ru": "Объясните, чем грозит ошибка, и оставьте часть разговора на тему собеседника."
+        },
+        "why": {
+          "en": "The reason makes the change understandable. Reserving ten minutes shows that the colour decision still matters.",
+          "ru": "Вы объясняете, почему ошибка в адресе требует внимания. Отведённые десять минут показывают, что выбор цвета по-прежнему важен."
+        }
+      }
+    ]
+  },
+  {
+    "id": "studio-poster-review",
+    "title": {
+      "en": "Give feedback on the poster",
+      "ru": "Обсудите макет афиши"
+    },
+    "goal": {
+      "en": "Acknowledge a good idea and suggest a specific change tactfully.",
+      "ru": "Отметьте удачную идею и тактично предложите конкретную правку."
+    },
+    "phrase": "I see your point. What if we …?",
+    "notice": {
+      "en": "“I see your point” shows you understand someone’s reason even if you disagree. Name what works, then describe the problem from a reader’s point of view. “What if we moved …?” invites a discussion. The past form can make a new idea sound tentative, and “What if we move …?” also works.",
+      "ru": "«I see your point» показывает, что вы понимаете довод собеседника, даже если с ним не согласны. Отметьте, что удалось, а затем опишите проблему глазами читателя. Вопрос «What if we moved …?» приглашает к обсуждению. Форма прошедшего времени смягчает предложение, хотя можно сказать и «What if we move …?»."
+    },
+    "example": "Mina: I want the gull to be the first thing people see.\nYou: I see your point. The gull really stands out. The date is hard to read on its wing, though. What if we moved it below the picture?",
+    "insight": {
+      "en": "The reply keeps Mina’s main idea and identifies the trouble spot. “Moved” suggests a change they could try together.",
+      "ru": "Вы сохраняете главный замысел Мины и точно указываете, что мешает чтению. С помощью «moved» вы предлагаете вместе попробовать другой вариант."
+    },
+    "tasks": [
+      {
+        "kind": "choose",
+        "prompt": "Leo says, “I see your point about saving space. What if we kept the full address and shortened the title?” What does he mean?",
+        "options": [
+          "He agrees to remove the address.",
+          "He has already changed the title.",
+          "He understands the space problem and suggests another solution."
+        ],
+        "key": "He understands the space problem and suggests another solution.",
+        "hint": {
+          "en": "Notice what Leo accepts and what he still wants to discuss.",
+          "ru": "Обратите внимание, что Лео признаёт и что ещё предлагает обсудить."
+        },
+        "why": {
+          "en": "“I see your point” acknowledges the concern. “What if we kept” proposes a way to save space without losing the address.",
+          "ru": "«I see your point» показывает, что Лео понимает проблему. Начиная с «What if we kept», он предлагает способ сэкономить место и сохранить адрес."
+        }
+      },
+      {
+        "kind": "gap",
+        "prompt": "Complete the suggestion with “if” or “that”. “The price is hard to read. What ___ we made the numbers larger?”",
+        "key": "if",
+        "hint": {
+          "en": "Which word introduces a possibility for the team to consider?",
+          "ru": "Какое слово вводит возможный вариант для обсуждения?"
+        },
+        "why": {
+          "en": "“What if we made the numbers larger?” invites the team to imagine a change to how the price looks. The amount would stay the same.",
+          "ru": "«What if we made the numbers larger?» предлагает представить, как цена будет выглядеть после правки. Сама сумма останется прежней."
+        }
+      },
+      {
+        "kind": "read",
+        "text": "I like how the poster for the Port Linden print fair looks like a ferry ticket. On my phone, though, the line with the departure time looks more important than the actual opening time. Could we keep the ticket shape and put the opening time in the big box where the seat number is now? That’s where my eye goes first.",
+        "prompt": "What is the writer trying to achieve?",
+        "options": [
+          "Help visitors book a seat on the ferry to the fair.",
+          "Keep the ticket idea while making the fair’s start time easier to find.",
+          "Replace the ferry ticket design with a plain timetable."
+        ],
+        "key": "Keep the ticket idea while making the fair’s start time easier to find.",
+        "hint": {
+          "en": "Which part earns praise, and which detail is getting lost?",
+          "ru": "Что автор хвалит и какая важная деталь теряется в макете?"
+        },
+        "why": {
+          "en": "The ticket shape works for the writer. Moving the opening time into the most visible box would help readers find it at a glance.",
+          "ru": "Форма билета автору нравится. Если перенести время открытия в самое заметное поле, его будет легче найти с первого взгляда."
+        }
+      },
+      {
+        "kind": "listen",
+        "text": "I get why you chose that pale blue. It looks lovely next to the sea in the picture. I tried reading the poster from the bus stop, though, and the words almost disappeared. What if we tried a darker blue just for the lettering?",
+        "prompt": "Which version would best test the speaker’s suggestion?",
+        "options": [
+          "The same picture with darker blue text",
+          "A new picture with the same pale blue text",
+          "A darker sea with the original words"
+        ],
+        "key": "The same picture with darker blue text",
+        "hint": {
+          "en": "Listen for the detail after “just for”.",
+          "ru": "Прислушайтесь к словам после «just for»."
+        },
+        "why": {
+          "en": "The speaker likes how the colours work together. Darkening only the lettering would test whether the words are easier to read from a distance.",
+          "ru": "Сочетание цветов нравится автору отзыва. Если затемнить только буквы, можно проверить, станет ли текст легче читать издалека."
+        }
+      },
+      {
+        "kind": "repair",
+        "prompt": "“What if did we move the date?” Replace “did we move” with “we” and the past simple of move in the right order. Type two words.",
+        "key": "we moved",
+        "hint": {
+          "en": "After “what if”, use the word order of a statement.",
+          "ru": "После «what if» нужен порядок слов как в утвердительном предложении."
+        },
+        "why": {
+          "en": "“What if we moved the date?” puts the subject before the verb. There’s no need for “did” in the part after “if”.",
+          "ru": "В «What if we moved the date?» подлежащее стоит перед глаголом. После «if» вспомогательный глагол «did» не нужен."
+        }
+      },
+      {
+        "kind": "reply",
+        "prompt": "Mina says, “I kept the logo small so there’s room for the illustration.” You want both a clear logo and a large illustration. Recognise her reason and invite a small experiment.",
+        "options": [
+          "You’re right about the illustration. Let’s leave the logo as it is.",
+          "I’d make the logo much bigger. We can lose the illustration.",
+          "I see why you want that space. What if we tried a darker logo at the same size?"
+        ],
+        "key": "I see why you want that space. What if we tried a darker logo at the same size?",
+        "hint": {
+          "en": "Look for a change that might help the logo without taking space from the picture.",
+          "ru": "Какая правка могла бы сделать логотип заметнее и сохранить место для иллюстрации?"
+        },
+        "why": {
+          "en": "A darker logo might stand out without growing. “What if we tried” leaves room to compare versions before deciding.",
+          "ru": "Более тёмный логотип может стать заметнее при прежнем размере. «What if we tried» позволяет сравнить варианты до принятия решения."
+        }
+      },
+      {
+        "kind": "transfer",
+        "prompt": "A neighbour wants music in the courtyard so people feel welcome. You’re worried about children sleeping upstairs. Which reply respects both needs and invites a compromise?",
+        "options": [
+          "Music would be welcoming. What if we turned it down after eight so the children can sleep?",
+          "I see your point. Let’s keep it loud until everyone goes home.",
+          "The children need sleep. I’ve told the band to cancel."
+        ],
+        "key": "Music would be welcoming. What if we turned it down after eight so the children can sleep?",
+        "hint": {
+          "en": "Find a reply that keeps some music and offers a way to reduce the noise.",
+          "ru": "Найдите ответ, в котором музыка остаётся, но есть способ уменьшить шум."
+        },
+        "why": {
+          "en": "The suggestion recognises the welcome the neighbour wants and proposes a quieter evening. “I see your point” alone can’t fix a plan that ignores the noise.",
+          "ru": "Так вы поддерживаете идею тепло встретить гостей и предлагаете вечером убавить звук. Одной фразы «I see your point» мало, если вопрос шума остаётся без внимания."
+        }
+      },
+      {
+        "kind": "recall",
+        "prompt": "Show that you understand a colleague’s argument. “___ about keeping the page short.” Start with I. Use see, a possessive for the listener and point. Type four words.",
+        "key": "I see your point",
+        "hint": {
+          "en": "Whose argument are you acknowledging? Put a possessive word before “point”.",
+          "ru": "Чей довод вы признаёте? Перед «point» поставьте притяжательное местоимение."
+        },
+        "why": {
+          "en": "“Your point” refers to the colleague’s reason. “I see” signals understanding while leaving you free to suggest another way.",
+          "ru": "«Your point» отсылает к доводу собеседника. «I see» показывает, что вы его понимаете и при этом можете предложить свой вариант."
+        }
+      },
+      {
+        "kind": "write",
+        "prompt": "In a shared document, comment on a poster with a striking photo. The white address disappears against the sky. Praise one detail and suggest a change that keeps the photo.",
+        "sample": "The evening sky really catches my eye. I lose the white address against the clouds, though. What if we put it on a dark strip below the photo?",
+        "checks": [
+          {
+            "en": "Did you name something specific you like about the photo?",
+            "ru": "Вы указали, что именно вам нравится в снимке?"
+          },
+          {
+            "en": "Did you suggest a way to make the address readable without replacing the photo?",
+            "ru": "Вы предложили, как сделать адрес читаемым и сохранить фото?"
+          }
+        ],
+        "hint": {
+          "en": "Say where you lose the text. Then suggest a different position or colour.",
+          "ru": "Скажите, где текст теряется на фоне. Затем предложите другое место или цвет."
+        },
+        "why": {
+          "en": "The comment links the problem to the clouds, then offers a layout change the designer can try with the existing photo.",
+          "ru": "Вы уточняете, что адрес теряется на фоне облаков, и предлагаете дизайнеру правку, для которой подойдёт этот же снимок."
+        }
+      },
+      {
+        "kind": "speak",
+        "prompt": "On a team call, Leo wants a short welcome video for the fair. You like the pace, but the map disappears too fast. Acknowledge his aim and invite the team to test a small change.",
+        "sample": "I see your point about keeping it short. The pace feels good, but I can’t find the studio before the map disappears. What if we held the map on screen for two more seconds?",
+        "checks": [
+          {
+            "en": "Did you acknowledge Leo’s wish to keep the video short?",
+            "ru": "Вы показали, что понимаете желание Лео сделать ролик коротким?"
+          },
+          {
+            "en": "Did you invite the team to try a specific change to the map shot?",
+            "ru": "Вы предложили команде попробовать конкретную правку в кадре с картой?"
+          }
+        ],
+        "hint": {
+          "en": "Describe what a viewer can’t do in time. Suggest a small test the team can watch together.",
+          "ru": "Объясните, чего не успевает зритель. Предложите небольшое изменение, которое команда сможет оценить вместе."
+        },
+        "why": {
+          "en": "The speaker values the pace and explains the problem as a viewer. Two extra seconds give the team a concrete version to compare with the original.",
+          "ru": "Вы отмечаете удачный темп и описываете трудность с точки зрения зрителя. Версию с двумя дополнительными секундами легко сравнить с исходной."
+        }
+      }
+    ]
+  }
+]
