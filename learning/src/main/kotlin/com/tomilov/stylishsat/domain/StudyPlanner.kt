@@ -8,7 +8,7 @@ object StudyPlanner {
         { it.timestampEpochMillis }, { if (it.paperPosition == null) it.id else it.runId ?: it.id },
         { it.paperPosition ?: 0 }, { it.id },
     )
-    const val CURRENT_PLANNER_VERSION = 3
+    const val CURRENT_PLANNER_VERSION = 4
     val reviewIntervalsDays = listOf(1, 3, 7, 14)
 
     private fun missingDiagnosticItems(exam: Exam, attempts: List<Attempt>): Map<String, Int> {
@@ -370,6 +370,7 @@ object StudyPlanner {
         return states.values.toList()
     }
 
+    /** [previous] keeps the anchor of an unchanged dated route; [lastFinishedEpochDay] is the real date the last course day was finished. */
     fun course(
         pack: ContentPack,
         exam: Exam,
@@ -380,8 +381,11 @@ object StudyPlanner {
         completedDays: List<PlanDay> = emptyList(),
         profile: ExamProfile? = null,
         todayEpochDay: Long = startEpochDay,
+        previous: CourseRoute? = null,
+        lastFinishedEpochDay: Long? = null,
     ): StudyPlan {
-        return DurationCoursePlanner.create(pack, exam, states, attempts.filter { it.exam == exam }, startEpochDay, dailyMinutes, completedDays, profile, todayEpochDay)
+        return DurationCoursePlanner.create(pack, exam, states, attempts.filter { it.exam == exam }, startEpochDay, dailyMinutes, completedDays, profile, todayEpochDay,
+            previous, lastFinishedEpochDay)
     }
 
     fun intensive(
