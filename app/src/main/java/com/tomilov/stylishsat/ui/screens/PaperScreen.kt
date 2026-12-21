@@ -56,8 +56,8 @@ fun PaperScreen(s: StudyUiState, vm: StudyViewModel, runId: String, openRevision
 fun paperTitle(run: PaperRun, l: Language): String = when (run.kind) {
     PaperKind.SECTION -> run.parts.firstOrNull()?.title.orEmpty()
     PaperKind.SAT -> when {
-        run.parts.all { it.stage?.startsWith("RW") == true } && run.plannedStages.none { it.startsWith("MATH") } -> l.label("SAT: Reading and Writing", "SAT: Reading and Writing")
-        run.parts.all { it.stage?.startsWith("MATH") == true } -> l.label("SAT: Math", "SAT: Math")
+        run.stages.all { it.startsWith("RW") } -> l.label("SAT: Reading and Writing", "SAT: Reading and Writing")
+        run.stages.all { it.startsWith("MATH") } -> l.label("SAT: Math", "SAT: Math")
         else -> l.label("Digital SAT: full paper", "Digital SAT: полный вариант")
     }
     PaperKind.IELTS_READING -> "IELTS Academic Reading"
@@ -149,12 +149,12 @@ private fun ColumnScope.SubmitBar(run: PaperRun, part: PaperPart, vm: StudyViewM
             run.kind == PaperKind.SECTION && !run.strict -> l.label("Check answers", "Проверить ответы")
             run.kind == PaperKind.SECTION -> l.label("Submit section", "Сдать секцию")
             else -> l.label("Submit ${part.title.studyText()}", "Сдать: ${part.title.studyText()}")
-        }, { if (blank > 0) confirmValue = true else vm.sittings.submitPaperPart(run.id) }, Modifier.fillMaxWidth(), arrow = true)
+        }, { if (blank > 0) confirmValue = true else vm.sittings.submitPaperPart(run.id, part.id) }, Modifier.fillMaxWidth(), arrow = true)
     }
     if (confirmValue) AlertDialog(onDismissRequest = { confirmValue = false }, containerColor = c.paper,
         text = { Text(l.label("$blank question(s) are blank. A blank is recorded as not answered. You cannot return to this part after submitting.",
             "Без ответа: $blank. Пустой ответ записывается как пропуск. После сдачи вернуться к этой части нельзя."), style = StudyType.Body, color = c.ink) },
-        confirmButton = { TextButton(onClick = { confirmValue = false; vm.sittings.submitPaperPart(run.id) }) { Text(l.label("Submit", "Сдать"), style = StudyType.Button, color = c.ink) } },
+        confirmButton = { TextButton(onClick = { confirmValue = false; vm.sittings.submitPaperPart(run.id, part.id) }) { Text(l.label("Submit", "Сдать"), style = StudyType.Button, color = c.ink) } },
         dismissButton = { TextButton(onClick = { confirmValue = false }) { Text(l.label("Keep working", "Продолжить"), style = StudyType.Button, color = c.inkSoft) } })
 }
 
@@ -183,22 +183,21 @@ private fun ColumnScope.SheetView(run: PaperRun, part: PaperPart, vm: StudyViewM
     val audio = part.audioPaths
     // Under exam conditions the next unplayed recording is the live one; its questions show by default.
     val currentAudio = audio.firstOrNull { run.audio[it]?.completed != true }
-    var sourceValue by rememberSaveable(run.id, part.id) { mutableIntStateOf(0) }
     LaunchedEffect(currentAudio) {
-        if (run.strict && currentAudio != null) sourceValue = sources.indexOfFirst { source -> part.exercises.any { it.sourceId == source && it.audioAssetPath == currentAudio } }.coerceAtLeast(0)
+        if (run.strict && currentAudio != null) part.exercises.firstOrNull { it.audioAssetPath == currentAudio }?.let { vm.sittings.paperOpenSource(run.id, it.sourceId) }
     }
-    val source = sources.getOrElse(sourceValue) { sources.first() }
+    val source = run.openSourceId ?: sources.first()
     val items = part.exercises.filter { it.sourceId == source }
     val passage = items.firstNotNullOfOrNull { it.passage }
     var tabValue by rememberSaveable(run.id, part.id, source) { mutableIntStateOf(if (passage != null) 0 else 1) }
     var highlightingValue by rememberSaveable(run.id) { mutableStateOf(false) }
     if (sources.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         sources.forEachIndexed { index, id ->
-            val on = index == sourceValue
+            val on = id == source
             val group = part.exercises.filter { it.sourceId == id }
             val range = "${numbers.getValue(group.first().id)}–${numbers.getValue(group.last().id)}"
             val label = if (audio.isNotEmpty()) l.label("Part ${index + 1}: $range", "Часть ${index + 1}: $range") else l.label("Passage ${index + 1}: $range", "Текст ${index + 1}: $range")
-            Text(label, Modifier.tapSurface(RoundedCornerShape(50), if (on) c.ink else c.sunken, role = Role.Tab) { sourceValue = index }
+            Text(label, Modifier.tapSurface(RoundedCornerShape(50), if (on) c.ink else c.sunken, role = Role.Tab) { vm.sittings.paperOpenSource(run.id, id) }
                 .semantics { selected = on }.padding(horizontal = 14.dp, vertical = 8.dp), style = StudyType.Button.copy(fontSize = 13.sp), color = if (on) c.paper else c.ink)
         }
     }
@@ -232,7 +231,11 @@ private fun ColumnScope.SheetView(run: PaperRun, part: PaperPart, vm: StudyViewM
                     if (run.strict) SectionAudio(path, run.audio[path] ?: AudioProgress(), true, l) { position, completed -> vm.sittings.paperAudio(run.id, path, position, completed) }
                     else {
                         // Practice keeps one saved playback position and adds speed and loop; the transcript waits until marking.
-                        val clip = rememberClipPlayer(path, run.audio[path]?.positionMs ?: 0) { position, completed -> vm.sittings.paperAudio(run.id, path, position, completed) }
+                        var player: ClipPlayer? = null
+                        val clip = rememberClipPlayer(path, run.audio[path]?.positionMs ?: 0) { position, completed ->
+                            vm.sittings.paperAudio(run.id, path, position, completed, playing = player?.playing == true)
+                        }
+                        player = clip
                         PracticePlayer(clip, l, l.label("Pause, rewind, slow down or loop while you practise.", "Ставьте на паузу, перематывайте, замедляйте или повторяйте во время практики."))
                     }
                 }
@@ -427,10 +430,9 @@ private fun ColumnScope.ModuleReview(run: PaperRun, part: PaperPart, vm: StudyVi
 private fun ColumnScope.PaperResults(s: StudyUiState, run: PaperRun, openRevision: (String) -> Unit, close: () -> Unit) {
     val l = s.language
     val c = Study.colors
-    val submitted = run.parts.filter { it.id in run.submittedParts }
-    val outcomes = remember(run) { submitted.associateWith { PaperScoring.score(it, run.answers) } }
+    val outcomes = remember(run, s.attempts) { PaperScoring.recorded(run, s.attempts) }
     val raw = remember(outcomes) { PaperScoring.raw(outcomes.values.flatten()) }
-    val seconds = submitted.sumOf { run.elapsed(it) + run.transferElapsed(it) }
+    val seconds = outcomes.keys.sumOf { run.elapsed(it) + run.transferElapsed(it) }
     Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         GlyphButton(Glyph.Close, l.label("Close", "Закрыть"), close)
         Text(paperTitle(run, l), Modifier.weight(1f).padding(horizontal = 6.dp), style = StudyType.Strong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)

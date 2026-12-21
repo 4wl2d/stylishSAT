@@ -51,6 +51,7 @@ data class StudyUiState(
 ) {
     val pack get() = history.packFor(exam)
     val reservations by lazy { PaperReservations(papers.values, exam) }
+    val exposure by lazy { PaperExposure(papers.values, exam) }
     val availablePack by lazy { pack?.let(reservations::exclude) }
     val attempts get() = history.attempts
     val journal get() = history.journal(exam)

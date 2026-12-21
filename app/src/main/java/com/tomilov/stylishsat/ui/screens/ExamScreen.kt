@@ -31,7 +31,7 @@ fun ExamScreen(s: StudyUiState, vm: StudyViewModel, openPaper: (String) -> Unit,
     val c = Study.colors
     val pack = s.pack ?: return
     val active = s.paper
-    val options = remember(pack, s.attempts, s.exam, l) { examOptions(pack, s.attempts, s.exam, l) }
+    val options = remember(pack, s.attempts, s.papers, s.exam, l) { examOptions(pack, s.attempts, s.exposure, s.exam, l) }
     val past = remember(s.papers, s.exam) { s.papers.values.filter { it.exam == s.exam && it.kind != PaperKind.SECTION && (it.finished || it.abandoned) }
         .sortedByDescending { it.finishedAt ?: it.startedAt } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -65,10 +65,7 @@ fun ExamScreen(s: StudyUiState, vm: StudyViewModel, openPaper: (String) -> Unit,
         if (past.isEmpty()) item { Text(l.label("None yet.", "Пока нет."), style = StudyType.Body, color = c.inkSoft) }
         items(past, key = { it.id }) { run ->
             val day = Instant.ofEpochMilli(run.finishedAt ?: run.startedAt).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
-            val summary = run.parts.filter { it.id in run.submittedParts }.joinToString(", ") { part ->
-                val raw = PaperScoring.raw(PaperScoring.score(part, run.answers))
-                if (raw.closed > 0) "${part.stage ?: part.title.studyText()} ${raw.correct}/${raw.closed}" else "${part.stage ?: part.title.studyText()} ${AnswerChecker.wordCount(run.answers[part.exercises.first().versionKey].orEmpty())}w"
-            }
+            val summary = remember(run, s.attempts, l) { run.summary(s.attempts, l) }
             Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(16.dp), c.paper) { openPaper(run.id) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(paperTitle(run, l), style = StudyType.Strong, color = c.ink)
@@ -82,29 +79,30 @@ fun ExamScreen(s: StudyUiState, vm: StudyViewModel, openPaper: (String) -> Unit,
     }
 }
 
-private fun examOptions(pack: ContentPack, attempts: List<Attempt>, exam: Exam, l: Language): List<ExamOption> {
-    fun unseen(skills: List<String>) = pack.exercises.count { item -> item.skillId in skills && item.split != ContentSplit.DIAGNOSTIC &&
+private fun examOptions(pack: ContentPack, attempts: List<Attempt>, exposure: PaperExposure, exam: Exam, l: Language): List<ExamOption> {
+    fun unanswered(skills: List<String>) = pack.exercises.filter { item -> item.skillId in skills && item.split != ContentSplit.DIAGNOSTIC &&
         !StudyPlanner.openResponse(item) && !StudyPlanner.isFamiliar(item, pack, attempts) }
     return if (exam == Exam.SAT) {
-        val rw = unseen(ExamPapers.SatSection.RW.blueprint.map { it.first })
-        val math = unseen(ExamPapers.SatSection.MATH.blueprint.map { it.first })
+        // Questions shown in a paper left unmarked can still fill a module, but they are not counted as new.
+        val rwLeft = unanswered(ExamPapers.SatSection.RW.blueprint.map { it.first }); val rw = rwLeft.count { it !in exposure }
+        val mathLeft = unanswered(ExamPapers.SatSection.MATH.blueprint.map { it.first }); val math = mathLeft.count { it !in exposure }
         val rwNeed = ExamPapers.SatSection.RW.questions * 2; val mathNeed = ExamPapers.SatSection.MATH.questions * 2
         listOf(
             ExamOption(PaperKind.SAT, ExamPapers.SatSection.entries, l.label("Digital SAT: full paper", "Digital SAT: полный вариант"),
                 l.label("Reading and Writing: 2 modules × 27 questions × 32 min. 10-minute break. Math: 2 modules × 22 questions × 35 min, calculator allowed throughout. The second module of each section is harder or easier depending on your first module.",
                     "Reading and Writing: 2 модуля × 27 вопросов × 32 мин. Перерыв 10 мин. Math: 2 модуля × 22 вопроса × 35 мин, калькулятор разрешён всё время. Второй модуль каждого раздела сложнее или легче в зависимости от первого."),
-                l.label("Unseen questions: R&W $rw of $rwNeed needed, Math $math of $mathNeed", "Новых вопросов: R&W $rw из $rwNeed, Math $math из $mathNeed"), rw > 0 && math > 0),
+                l.label("Unseen questions: R&W $rw of $rwNeed needed, Math $math of $mathNeed", "Новых вопросов: R&W $rw из $rwNeed, Math $math из $mathNeed"), rwLeft.isNotEmpty() && mathLeft.isNotEmpty()),
             ExamOption(PaperKind.SAT, listOf(ExamPapers.SatSection.RW), l.label("SAT: Reading and Writing", "SAT: Reading and Writing"),
                 l.label("2 modules × 27 questions × 32 min, second module chosen from the first.", "2 модуля × 27 вопросов × 32 мин, второй модуль выбирается по первому."),
-                l.label("Unseen questions: $rw of $rwNeed", "Новых вопросов: $rw из $rwNeed"), rw > 0),
+                l.label("Unseen questions: $rw of $rwNeed", "Новых вопросов: $rw из $rwNeed"), rwLeft.isNotEmpty()),
             ExamOption(PaperKind.SAT, listOf(ExamPapers.SatSection.MATH), l.label("SAT: Math", "SAT: Math"),
                 l.label("2 modules × 22 questions × 35 min, calculator allowed, second module chosen from the first.", "2 модуля × 22 вопроса × 35 мин, калькулятор разрешён, второй модуль выбирается по первому."),
-                l.label("Unseen questions: $math of $mathNeed", "Новых вопросов: $math из $mathNeed"), math > 0),
+                l.label("Unseen questions: $math of $mathNeed", "Новых вопросов: $math из $mathNeed"), mathLeft.isNotEmpty()),
         )
     } else {
-        val reading = ExamPapers.ieltsReading(pack, attempts)
-        val listening = ExamPapers.ieltsListening(pack, attempts)
-        val writing = ExamPapers.ieltsWriting(pack, attempts)
+        val reading = ExamPapers.ieltsReading(pack, attempts, exposure)
+        val listening = ExamPapers.ieltsListening(pack, attempts, exposure)
+        val writing = ExamPapers.ieltsWriting(pack, attempts, exposure)
         listOf(
             ExamOption(PaperKind.IELTS_READING, emptyList(), "IELTS Academic Reading",
                 l.label("60 minutes for 40 questions across the passages. Move freely between passages; no extra transfer time.", "60 минут на 40 вопросов по текстам. Между текстами можно переходить; дополнительного времени на перенос нет."),
