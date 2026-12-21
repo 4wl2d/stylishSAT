@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -296,7 +297,7 @@ private fun QuickTile(glyph: Glyph, title: String, detail: String, modifier: Mod
 @Composable
 fun SectionLabel(title: String, modifier: Modifier = Modifier, trailing: String? = null) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Meta(title, color = Study.colors.ink)
+        Meta(title, Modifier.semantics { heading() }, color = Study.colors.ink)
         Spacer(Modifier.weight(1f))
         trailing?.let { Meta(it) }
     }

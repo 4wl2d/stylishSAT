@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -153,7 +155,9 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
     // Behind a page that follows the back gesture, the backdrop darkens a little so the page edge stays visible.
     Box(Modifier.fillMaxSize().drawBehind { drawRect(lerp(c.paper, c.sunken, back.depth)) }) {
         AnimatedContent(screen, transitionSpec = { screenTransition(reduced, rtl) }, label = "screen") { target ->
-            Box(Modifier.fillMaxSize().followBack(back, target).background(c.paper)) {
+            // Cutouts and side navigation bars take their space once here; pages only handle top and bottom.
+            Box(Modifier.fillMaxSize().followBack(back, target).background(c.paper)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
                 when (target) {
                     Screen.Splash -> Splash()
                     Screen.Failed -> Box(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -331,5 +335,5 @@ fun clock(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().p
 
 @Composable
 fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.padding(top = 8.dp, bottom = 4.dp), style = StudyType.Headline, color = Study.colors.ink)
+    Text(text, modifier.padding(top = 8.dp, bottom = 4.dp).semantics { heading() }, style = StudyType.Headline, color = Study.colors.ink)
 }

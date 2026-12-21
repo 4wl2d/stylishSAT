@@ -143,16 +143,29 @@ private fun SessionClock(session: StudySession, exercise: Exercise) {
     }
 }
 
-/** Scrolling body plus a bottom action area that stays above the keyboard and navigation bar. */
+/**
+ * Scrolling body plus an action area that stays above the keyboard and navigation bar. In a short window, such as a
+ * phone in landscape, the actions move beside the body so they don't cover the question.
+ */
 @Composable
 internal fun StepFrame(scroll: ScrollState = rememberScrollState(), actions: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val c = Study.colors
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 22.dp).padding(top = 12.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp), content = content)
-        Column(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
+    val window = studyWindow
+    if (window.short && window.width >= 560.dp) Row(Modifier.fillMaxSize()) {
+        StepBody(scroll, Modifier.weight(1f), content)
+        Column(Modifier.width(236.dp).fillMaxHeight().background(c.paper).verticalScroll(rememberScrollState()).navigationBarsPadding()
+            .padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom), content = actions)
+    } else Column(Modifier.fillMaxSize()) {
+        StepBody(scroll, Modifier.weight(1f), content)
+        Column(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp).contentWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp), content = actions)
     }
+}
+
+@Composable
+private fun StepBody(scroll: ScrollState, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 22.dp).padding(top = 12.dp, bottom = 28.dp).contentWidth(),
+        verticalArrangement = Arrangement.spacedBy(18.dp), content = content)
 }
 
 @Composable
