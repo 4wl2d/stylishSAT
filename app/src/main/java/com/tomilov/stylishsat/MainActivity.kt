@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tomilov.stylishsat.data.ThemeChoice
+import com.tomilov.stylishsat.platform.AndroidIntegration
 import com.tomilov.stylishsat.ui.screens.StudyApp
 import com.tomilov.stylishsat.ui.theme.StylishSATTheme
 
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
             }
             LaunchedEffect(dark) { drawBehindBars(dark) }
             if (state.pack != null) LaunchedEffect(state.settings.theme) { rememberForNextLaunch(state.settings.theme) }
+            AndroidIntegration(state, vm)
             StylishSATTheme(dark) { StudyApp(vm) }
         }
     }
