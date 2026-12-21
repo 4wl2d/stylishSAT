@@ -8,6 +8,7 @@ StylishSAT code, documentation and project-authored materials are offered under 
 | AndroidX, Jetpack Compose, Room, DataStore | [Apache-2.0](app/src/main/assets/licenses/Apache-2.0.txt), [AndroidX](https://android.googlesource.com/platform/frameworks/support/) |
 | Kotlin, kotlinx.coroutines, kotlinx.serialization | Apache-2.0, [JetBrains](https://github.com/JetBrains/kotlin) |
 | LiteRT-LM and LiteRT | Apache-2.0, [Google AI Edge](https://github.com/google-ai-edge/LiteRT-LM) |
+| Guava (required by LiteRT) | Apache-2.0, [Google](https://github.com/google/guava) |
 | Gradle wrapper | Apache-2.0, [Gradle](https://github.com/gradle/gradle) |
 | Piper TTS, piper-tts 1.8.0 (authoring tool; not bundled) | [GPL-3.0-or-later](https://github.com/OHF-voice/piper1-gpl); the exam audio and Free Roam voice notes use original project scripts |
 | Piper voices Cori, John, Norman, Kristin, LJ Speech (used at authoring time; models not bundled) | [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/c10ece1aade47bb51c153c893d14e5bf8e5b7117) (MIT repository licence); model cards list public-domain training data (LibriVox, LJ Speech) |
