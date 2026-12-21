@@ -14,7 +14,9 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.tomilov.stylishsat.domain.Exam
 import com.tomilov.stylishsat.domain.Language
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 // Preferences hold no learner work. An unreadable file must not block the app, so it starts again from defaults.
 private val Context.studySettings by preferencesDataStore("study_settings",
@@ -41,6 +43,10 @@ data class Settings(
     /** Hides running clocks; the time is still recorded and limits still apply. */
     val hideClock: Boolean = false,
     val lastExportAt: Long? = null,
+    /** Answers that export held, so the app can tell how many are newer than the copy. */
+    val lastExportAnswers: Int = 0,
+    /** When the learner last closed the reminder to keep a copy. */
+    val exportHintClosedAt: Long? = null,
 )
 
 interface SettingsStore {
@@ -66,8 +72,11 @@ class UserSettings(private val context: Context) : SettingsStore {
     private val speedKey = floatPreferencesKey("playback_speed")
     private val hideClockKey = booleanPreferencesKey("hide_clock")
     private val lastExportKey = longPreferencesKey("last_export_at")
+    private val lastExportAnswersKey = intPreferencesKey("last_export_answers")
+    private val exportHintKey = longPreferencesKey("export_hint_closed_at")
 
-    override val flow = context.studySettings.data.map(::read)
+    // The study history does not depend on these preferences, so a file that cannot be read must not close the app either.
+    override val flow = context.studySettings.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }.map(::read)
     override suspend fun exam(value: Exam) { context.studySettings.edit { it[examKey] = value.name } }
     override suspend fun language(value: Language) { context.studySettings.edit { it[languageKey] = value.name } }
     override suspend fun onboarded(value: Boolean) { context.studySettings.edit { it[onboardedKey] = value } }
@@ -88,6 +97,8 @@ class UserSettings(private val context: Context) : SettingsStore {
         playbackSpeed = it[speedKey]?.takeIf { speed -> speed in 0.5f..2f } ?: 1f,
         hideClock = it[hideClockKey] ?: false,
         lastExportAt = it[lastExportKey],
+        lastExportAnswers = it[lastExportAnswersKey] ?: 0,
+        exportHintClosedAt = it[exportHintKey],
     )
 
     private fun MutablePreferences.write(value: Settings) {
@@ -98,5 +109,7 @@ class UserSettings(private val context: Context) : SettingsStore {
         this[speedKey] = value.playbackSpeed
         this[hideClockKey] = value.hideClock
         value.lastExportAt?.let { this[lastExportKey] = it } ?: remove(lastExportKey)
+        this[lastExportAnswersKey] = value.lastExportAnswers
+        value.exportHintClosedAt?.let { this[exportHintKey] = it } ?: remove(exportHintKey)
     }
 }
