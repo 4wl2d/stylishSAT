@@ -24,6 +24,8 @@ android {
         targetSdk = 37
         versionCode = releaseVersion.getProperty("versionCode").toInt()
         versionName = releaseVersion.getProperty("versionName")
+        // Names the exact runtime in GPU readiness receipts and evaluation reports.
+        buildConfigField("String", "LITERT_LM_VERSION", "\"${libs.versions.liteRtLm.get()}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -43,6 +45,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     androidResources {
         // Keep source WAV masters for reproducibility; package their compact Opus derivatives.
@@ -72,6 +75,9 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    constraints {
+        implementation(libs.security.guava) { because("LiteRT asks for a version covered by GHSA-xxph-c9ww-hj94") }
+    }
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
