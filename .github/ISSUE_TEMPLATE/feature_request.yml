@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest an improvement to the app or its material
+title: '[Idea] '
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Requests in English or Russian are welcome. Можно писать по-русски.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are trying to do
+      description: Describe the situation and what gets in the way today. Опишите ситуацию и что сейчас мешает.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: The app works offline, needs no account and does not predict scores. Ideas that fit these limits are easier to accept.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Study mode
+      options:
+        - Free Roam
+        - SAT
+        - IELTS Academic
+        - All of them
+    validations:
+      required: true

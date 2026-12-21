@@ -1,17 +1,44 @@
 name: Content correction
-description: Report an exercise, explanation or audio issue
+description: A question, answer key, explanation, translation or recording looks wrong
 title: '[Content] '
+labels: [bug]
 body:
-  - type: input
+  - type: markdown
+    attributes:
+      value: Reports in English or Russian are welcome. Можно писать по-русски.
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What is wrong
+      options:
+        - Wrong or incomplete answer key
+        - A correct answer is not accepted
+        - Unclear or incorrect explanation
+        - Question, passage or chart
+        - Russian translation
+        - Audio or transcript
+        - Lesson
+        - Something else
+    validations:
+      required: true
+  - type: textarea
     id: exercise
     attributes:
-      label: Exercise ID and app version
+      label: Where it is
+      description: Name the mode and section and copy the first words of the question or lesson, or attach a screenshot. Укажите режим, раздел и первые слова задания либо приложите снимок экрана.
     validations:
       required: true
   - type: textarea
     id: correction
     attributes:
-      label: Issue and proposed correction
-      description: Include your reasoning or a reliable reference.
+      label: What it should say
+      description: Explain why. Link a dictionary, textbook or official guide if you have one.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in Settings, About. Указана в разделе «Настройки», «О приложении».
     validations:
       required: true
