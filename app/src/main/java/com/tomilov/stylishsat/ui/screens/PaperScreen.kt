@@ -43,7 +43,8 @@ import kotlinx.coroutines.delay
 
 /** A section or an exam paper: one clock per part, one playback position per recording. */
 @Composable
-fun PaperScreen(s: StudyUiState, vm: StudyViewModel, runId: String, openRevision: (String) -> Unit, close: () -> Unit) {
+fun PaperScreen(s: StudyUiState, vm: StudyViewModel, runId: String, openRevision: (String) -> Unit,
+    openAttempt: (String, List<String>) -> Unit, close: () -> Unit) {
     val run = s.papers[runId]
     if (run == null) { LaunchedEffect(runId) { close() }; return }
     val c = Study.colors

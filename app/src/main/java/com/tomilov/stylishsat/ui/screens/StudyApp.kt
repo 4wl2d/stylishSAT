@@ -68,6 +68,9 @@ enum class Tab { Today, Library, Exam, Progress }
 
 private enum class Screen { Splash, Failed, Onboarding, Session, Paper, Revision, Review, Notebook, Settings, Tabs }
 
+/** A screen together with the record it shows, so a closing page keeps its own content until it has left. */
+private data class Page(val screen: Screen, val id: String = "")
+
 @Composable
 fun StudyApp(vm: StudyViewModel) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshDay() }
@@ -83,6 +86,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
     var paperIdValue by rememberSaveable { mutableStateOf<String?>(null) }
     var revisionWorkValue by rememberSaveable { mutableStateOf<String?>(null) }
     var reviewAttemptValue by rememberSaveable { mutableStateOf<String?>(null) }
+    var reviewListValue by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var notebookOpen by rememberSaveable { mutableStateOf(false) }
     val l = s.language
     val c = Study.colors
@@ -91,13 +95,12 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
     val haptic = LocalHapticFeedback.current
     var pendingSwitchValue by remember(s.exam) { mutableStateOf<(() -> Unit)?>(null) }
     val activeSession = { vm.state.value.session?.finished == false }
-    fun launchRound(action: () -> Unit) {
-        if (activeSession()) pendingSwitchValue = action
-        else {
-            action()
-            practice = activeSession()
-            if (practice) settingsOpen = false
-        }
+    /** Anything that ends the open round asks first. */
+    fun afterCurrentRound(next: () -> Unit) { if (activeSession()) pendingSwitchValue = next else next() }
+    fun launchRound(action: () -> Unit) = afterCurrentRound {
+        action()
+        practice = activeSession()
+        if (practice) settingsOpen = false
     }
     val begin: (ContentSplit, String?) -> Unit = { mode, skill -> launchRound { vm.startSession(mode, skill) } }
     val visit: (RoamTarget) -> Unit = { target -> launchRound { target.open(vm) } }
@@ -110,11 +113,16 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
         vm.startSession(ContentSplit.DIAGNOSTIC, shortDiagnostic = true)
         practice = activeSession()
     }
-    val plannedDay: (Int) -> Unit = { day -> vm.startPlannedDay(day); if (activeSession()) practice = true }
+    val plannedDay: (Int) -> Unit = { day ->
+        if (activeSession() && vm.state.value.session?.courseDay == day) practice = true else launchRound { vm.startPlannedDay(day) }
+    }
     val openPaper: (String) -> Unit = { id -> paperIdValue = id; settingsOpen = false }
     val openRevision: (String) -> Unit = { attemptId -> vm.review.beginRevision(attemptId)?.let { revisionWorkValue = it; settingsOpen = false } }
     val continueRevision: (String) -> Unit = { workId -> revisionWorkValue = workId }
-    val openAttempt: (String) -> Unit = { id -> reviewAttemptValue = id }
+    /** Starts a paper or a section and opens it; the lambda returns the id of the new run. */
+    val launchPaper: (() -> String?) -> Unit = { start -> afterCurrentRound { start()?.let(openPaper) } }
+    /** Opens one saved answer inside the list it was chosen from. */
+    val openAttempt: (String, List<String>) -> Unit = { id, list -> reviewListValue = list; reviewAttemptValue = id }
     val scope = rememberCoroutineScope()
     val followUps: () -> Unit = {
         launchRound {
@@ -127,38 +135,56 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
             }
         }
     }
-    val startSection: (String, String, Boolean) -> Unit = { skill, source, strict -> vm.sittings.startSection(skill, source, strict)?.let(openPaper) }
+    val startSection: (String, String, Boolean) -> Unit = { skill, source, strict -> launchPaper { vm.sittings.startSection(skill, source, strict) } }
     val onboarding = !s.loading && s.pack != null && !s.settings.onboarded && s.attempts.isEmpty() &&
         s.sessions.isEmpty() && s.plans.isEmpty() && s.dailyPlans.isEmpty()
     val screen = when {
         s.pack == null -> if (s.loading) Screen.Splash else Screen.Failed
         // A draft being restored keeps loading visible; the old finished session must not flash first.
         revisionWorkValue?.let { work -> s.revisions.values.any { it.exam == s.exam && it.workId == work } } == true && !s.loading -> Screen.Revision
+        // A saved answer opens over the results it came from and returns to them.
+        reviewAttemptValue?.let { id -> s.attempts.any { it.exam == s.exam && it.id == id } } == true && !(practice && activeSession()) -> Screen.Review
         paperIdValue?.let { s.papers[it]?.exam == s.exam } == true && !s.loading -> Screen.Paper
-        reviewAttemptValue?.let { id -> s.attempts.any { it.exam == s.exam && it.id == id } } == true && !practice -> Screen.Review
         notebookOpen && !practice -> Screen.Notebook
         practice && s.session != null && !s.loading -> Screen.Session
         onboarding -> Screen.Onboarding
         settingsOpen -> Screen.Settings
         else -> Screen.Tabs
     }
+    val page = Page(screen, when (screen) {
+        Screen.Revision -> revisionWorkValue.orEmpty()
+        Screen.Paper -> paperIdValue.orEmpty()
+        Screen.Review -> reviewAttemptValue.orEmpty()
+        else -> ""
+    })
+    // Pages under another page keep their place. A page the learner closed starts fresh next time.
+    val pages = rememberSaveableStateHolder()
+    fun pageKey(page: Page) = "${page.screen.name}.${if (page.screen == Screen.Notebook) s.exam.name else page.id}"
+    fun closePaper() {
+        // An exam paper returns to the Exam tab; a section returns to where it was opened.
+        if (s.papers[paperIdValue.orEmpty()]?.kind?.let { it != PaperKind.SECTION } == true) tab = Tab.Exam
+        paperIdValue = null
+    }
+    fun closeNotebook() { notebookOpen = false; pages.removeState(pageKey(Page(Screen.Notebook))) }
+    fun closeSettings() { settingsOpen = false; pages.removeState(pageKey(Page(Screen.Settings))) }
     val back = rememberBackGesture()
     PredictiveBack(back, Screen.Session, screen == Screen.Session) { practice = false }
-    BackHandler(screen == Screen.Paper) { paperIdValue = null }
+    BackHandler(screen == Screen.Paper) { closePaper() }
     BackHandler(screen == Screen.Revision) { revisionWorkValue = null }
     BackHandler(screen == Screen.Review) { reviewAttemptValue = null }
-    BackHandler(screen == Screen.Notebook) { notebookOpen = false }
-    PredictiveBack(back, Screen.Settings, screen == Screen.Settings) { settingsOpen = false }
+    BackHandler(screen == Screen.Notebook) { closeNotebook() }
+    PredictiveBack(back, Screen.Settings, screen == Screen.Settings) { closeSettings() }
     BackHandler(screen == Screen.Tabs && tab != Tab.Today) { tab = Tab.Today }
     val tabs = rememberSaveableStateHolder()
 
     // Behind a page that follows the back gesture, the backdrop darkens a little so the page edge stays visible.
     Box(Modifier.fillMaxSize().drawBehind { drawRect(lerp(c.paper, c.sunken, back.depth)) }) {
-        AnimatedContent(screen, transitionSpec = { screenTransition(reduced, rtl) }, label = "screen") { target ->
+        AnimatedContent(page, transitionSpec = { screenTransition(initialState.screen, targetState.screen, reduced, rtl) }, label = "screen") { shownPage ->
+            val target = shownPage.screen
             // Cutouts and side navigation bars take their space once here; pages only handle top and bottom.
             Box(Modifier.fillMaxSize().followBack(back, target).background(c.paper)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-                when (target) {
+                pages.SaveableStateProvider(pageKey(shownPage)) { when (target) {
                     Screen.Splash -> Splash()
                     Screen.Failed -> Box(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {
                         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -173,8 +199,9 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                             else -> begin(ContentSplit.DIAGNOSTIC, null)
                         }
                     }
-                    Screen.Session -> StudyText(s.settings.textSize) { SessionScreen(s, vm, Modifier.fillMaxSize(), openRevision,
-                        close = { practice = false; tab = Tab.Today },
+                    Screen.Session -> StudyText(s.settings.textSize) { SessionScreen(s, vm, Modifier.fillMaxSize(), openRevision, openAttempt,
+                        // Closing returns to the page the round was started from.
+                        close = { practice = false },
                         again = {
                             val current = vm.state.value
                             when {
@@ -185,15 +212,11 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                             }
                             practice = activeSession()
                         }) }
-                    Screen.Revision -> StudyText(s.settings.textSize) { RevisionScreen(s, vm, revisionWorkValue.orEmpty()) { revisionWorkValue = null } }
-                    Screen.Review -> StudyText(s.settings.textSize) { AttemptReviewScreen(s, vm, reviewAttemptValue.orEmpty(), openRevision) { reviewAttemptValue = null } }
-                    Screen.Notebook -> NotebookScreen(s, vm, openAttempt, followUps) { notebookOpen = false }
-                    Screen.Paper -> StudyText(s.settings.textSize) { PaperScreen(s, vm, paperIdValue.orEmpty(), openRevision) {
-                        // An exam paper returns to the Exam tab; a section returns to where it was opened.
-                        if (s.papers[paperIdValue.orEmpty()]?.kind?.let { it != PaperKind.SECTION } == true) tab = Tab.Exam
-                        paperIdValue = null
-                    } }
-                    Screen.Settings -> SettingsScreen(s, vm) { settingsOpen = false }
+                    Screen.Revision -> StudyText(s.settings.textSize) { RevisionScreen(s, vm, shownPage.id) { revisionWorkValue = null } }
+                    Screen.Review -> StudyText(s.settings.textSize) { AttemptReviewScreen(s, vm, shownPage.id, reviewListValue, { reviewAttemptValue = it }, openRevision) { reviewAttemptValue = null } }
+                    Screen.Notebook -> NotebookScreen(s, vm, openAttempt, followUps) { closeNotebook() }
+                    Screen.Paper -> StudyText(s.settings.textSize) { PaperScreen(s, vm, shownPage.id, openRevision, openAttempt) { closePaper() } }
+                    Screen.Settings -> SettingsScreen(s, vm) { closeSettings() }
                     Screen.Tabs -> Column(Modifier.fillMaxSize()) {
                         TopBar(s, onStreak = { tab = Tab.Progress }, onSettings = { settingsOpen = true }) { mode ->
                             if (mode != s.exam) { tab = Tab.Today; vm.selectExam(mode) }
@@ -209,7 +232,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                                         } else RoamToday(s, vm, visit, { practice = true }, { tab = Tab.Library }, continueRevision, followUps)
                                         Tab.Library -> if (s.exam.isExam) LibraryScreen(s, begin, startSection, openPaper)
                                             else ExplorePage(s, visit)
-                                        Tab.Exam -> if (s.exam.isExam) ExamScreen(s, vm, openPaper)
+                                        Tab.Exam -> if (s.exam.isExam) ExamScreen(s, vm, openPaper, launchPaper)
                                             else PhrasebookPage(s, visit, { tab = Tab.Library })
                                         Tab.Progress -> ProgressScreen(s, openRevision, openAttempt) { notebookOpen = true }
                                     }
@@ -221,7 +244,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                             tab = it
                         }
                     }
-                }
+                } }
             }
         }
         LoadingVeil(s.loading && s.pack != null)
@@ -230,13 +253,16 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
             .padding(bottom = if (screen == Screen.Tabs) 68.dp else if (screen == Screen.Settings) 0.dp else 76.dp), vm::dismissNotice)
     }
     pendingSwitchValue?.let { next ->
+        val day = s.session?.courseDay
         AlertDialog(onDismissRequest = { pendingSwitchValue = null }, containerColor = c.paper,
             title = { Text(l.label("Switch activities?", "Сменить занятие?"), style = StudyType.Title, color = c.ink) },
-            text = { Text(l.label("Your current round will end. You can return to any unfinished answer from Today.",
-                "Текущий раунд завершится. К черновику можно вернуться на вкладке «Сегодня»."), color = c.ink) },
+            text = { Text(if (day != null) l.label("Day $day will be closed. Its unfinished work moves to the next day.",
+                "День $day будет закрыт. Незаконченная работа перейдёт на следующий день.")
+                else l.label("Your current round will end. You can return to any unfinished answer from Today.",
+                "Текущее занятие завершится. К черновику можно вернуться на вкладке «Сегодня»."), color = c.ink) },
             confirmButton = { TextButton(onClick = {
                 pendingSwitchValue = null
-                if (vm.finishForNow()) launchRound(next)
+                if (vm.finishForNow()) next()
             }) { Text(l.label("Save and switch", "Сохранить и перейти"), color = c.ink) } },
             dismissButton = { TextButton(onClick = { pendingSwitchValue = null; practice = true }) {
                 Text(l.label("Continue current session", "Продолжить занятие"), color = c.ink)
@@ -253,9 +279,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
  * Pages move along the path the learner takes: a session rises over Today and sinks back, Settings pushes in
  * from the side, everything else fades through. Reduced motion keeps only short fades.
  */
-private fun AnimatedContentTransitionScope<Screen>.screenTransition(reduced: Boolean, rtl: Boolean): ContentTransform {
-    val from = initialState
-    val to = targetState
+private fun AnimatedContentTransitionScope<Page>.screenTransition(from: Screen, to: Screen, reduced: Boolean, rtl: Boolean): ContentTransform {
     val side = if (rtl) -1 else 1
     if (reduced || from == Screen.Splash || from == Screen.Failed || to == Screen.Failed)
         return fadeIn(StudyMotion.fade(200)) togetherWith fadeOut(StudyMotion.fade(120))
@@ -330,6 +354,9 @@ fun shortDate(epochDay: Long, l: Language): String =
     LocalDate.ofEpochDay(epochDay).format(DateTimeFormatter.ofPattern("EEE d MMM", l.locale()))
 
 fun minutes(value: Int, l: Language) = l.label("$value min", "$value мин")
+
+/** Working time in words: seconds under a minute, otherwise minutes and seconds. */
+fun duration(seconds: Int, l: Language): String = if (seconds < 60) l.label("$seconds s", "$seconds с") else clock(seconds)
 
 fun clock(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 

@@ -55,7 +55,8 @@ private fun StudySession.kind(): StepKind = when {
 private fun StudySession.phase(): String = "$id:$index:${kind()}"
 
 @Composable
-fun SessionScreen(s: StudyUiState, vm: StudyViewModel, modifier: Modifier, openRevision: (String) -> Unit, close: () -> Unit, again: () -> Unit) {
+fun SessionScreen(s: StudyUiState, vm: StudyViewModel, modifier: Modifier, openRevision: (String) -> Unit,
+    openAttempt: (String, List<String>) -> Unit, close: () -> Unit, again: () -> Unit) {
     val session = s.session ?: return
     val exercise = session.exercise ?: return
     val l = s.language
@@ -221,10 +222,7 @@ private fun ReviewStep(s: StudyUiState, vm: StudyViewModel, session: StudySessio
         Meta(listOfNotNull(s.pack?.skills?.find { it.id == exercise.skillId }?.title?.text(l), l.label("Review", "Разбор")).joinToString(", "), Modifier.rise(0))
         MarkedText(l.label("Look back at your answer.", "Вернитесь к своему ответу."), StudyType.Headline, Modifier.rise(1), delayMillis = 260)
         if (attempt != null) {
-            Text(exercise.prompt.studyText(), Modifier.rise(2), style = StudyType.Question.copy(fontSize = 18.sp, lineHeight = 27.sp), color = c.ink)
-            SelectionContainer { AnswerPair(l.label("You", "Вы"), optionLabel(exercise, attempt.answer), wrong = attempt.correct?.not()) }
-            if (exercise.acceptedAnswers.isNotEmpty()) AnswerPair(l.label("Key", "Ключ"), exercise.acceptedAnswers.joinToString(" / ") { optionLabel(exercise, it) }, wrong = false)
-            Explanation(exercise, l)
+            SavedQuestion(exercise, attempt, l)
             exercise.sampleAnswer?.let { SampleAnswer(it, l) }
             exercise.sampleAudioAssetPath?.let { ListeningPlayer(it, l, sample = true) }
             Text(l.label("Say the rule in your own words and pick one correction to practise next. This review isn't graded.",

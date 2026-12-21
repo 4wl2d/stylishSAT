@@ -41,7 +41,7 @@ import java.time.LocalDate
 private const val HeatmapWeeks = 17
 
 @Composable
-fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt: (String) -> Unit, openNotebook: () -> Unit) {
+fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt: (String, List<String>) -> Unit, openNotebook: () -> Unit) {
     val l = s.language
     val c = Study.colors
     val pack = s.pack ?: return
@@ -122,7 +122,7 @@ fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt:
         }
         item { SectionLabel(l.label("Recent answers", "Последние ответы"), Modifier.padding(top = 28.dp, bottom = 4.dp), "${history.size}") }
         if (history.isEmpty()) item { Text(l.label("Nothing yet.", "Пока пусто."), style = StudyType.Body, color = c.inkSoft) }
-        items(if (allHistoryValue) history else history.take(12), key = { it.id }) { attempt -> HistoryRow(s, attempt, openRevision, openAttempt) }
+        items(if (allHistoryValue) history else history.take(12), key = { it.id }) { attempt -> HistoryRow(s, attempt, openRevision) { openAttempt(attempt.id, history.map { it.id }) } }
         if (history.size > 12) item {
             StudyButton(if (allHistoryValue) l.label("Show recent only", "Только последние") else l.label("Show all ${history.size}", "Показать все: ${history.size}"),
                 { allHistoryValue = !allHistoryValue }, Modifier.fillMaxWidth().padding(top = 12.dp), tone = Tone.Quiet, compact = true)
@@ -175,7 +175,7 @@ private fun Heatmap(rhythm: Rhythm, l: Language, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun HistoryRow(s: StudyUiState, attempt: Attempt, openRevision: (String) -> Unit, openAttempt: (String) -> Unit) {
+private fun HistoryRow(s: StudyUiState, attempt: Attempt, openRevision: (String) -> Unit, openAttempt: () -> Unit) {
     val l = s.language
     val c = Study.colors
     var openValue by rememberSaveable(attempt.id) { mutableStateOf(false) }
@@ -206,7 +206,7 @@ private fun HistoryRow(s: StudyUiState, attempt: Attempt, openRevision: (String)
         }
         AnimatedVisibility(openValue, enter = expandVertically(StudyMotion.size) + fadeIn(StudyMotion.fade(180, 40)),
             exit = shrinkVertically(StudyMotion.size) + fadeOut(StudyMotion.fade(100))) { Column(Modifier.padding(start = 34.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StudyButton(l.label("Open question, key and explanation", "Открыть задание, ключ и объяснение"), { openAttempt(attempt.id) }, tone = Tone.Quiet, compact = true, arrow = true)
+            StudyButton(l.label("Open question, key and explanation", "Открыть задание, ключ и объяснение"), openAttempt, tone = Tone.Quiet, compact = true, arrow = true)
             if (writing) StudyButton(if (versions > 1) l.label("Revisions: $versions", "Версий: $versions") else l.label("Check and revise", "Проверить и доработать"),
                 { openRevision(attempt.id) }, tone = Tone.Quiet, compact = true, arrow = true)
             if (recordings.isNotEmpty()) {

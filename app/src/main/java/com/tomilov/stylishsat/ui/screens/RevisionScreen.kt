@@ -35,18 +35,7 @@ import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyType
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-
-/** The exact version a saved response answered. Null while an archived package is still being read. */
-@Composable
-fun rememberExercise(s: StudyUiState, vm: StudyViewModel, exam: Exam, id: String, version: Int): Exercise? {
-    val local = s.pack?.exercises?.firstOrNull { it.exam == exam && it.id == id && it.version == version }
-    val found by produceState(local, exam, id, version) {
-        if (value == null) value = try { vm.findExercise(exam, id, version) } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
-    }
-    return local ?: found
-}
 
 private enum class RevisionTab { Check, Revise, Compare }
 

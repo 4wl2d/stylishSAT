@@ -25,7 +25,8 @@ private data class ExamOption(val kind: PaperKind, val sections: List<ExamPapers
 
 /** Timed papers under exam conditions, kept apart from Today's route. Raw counts and time only. */
 @Composable
-fun ExamScreen(s: StudyUiState, vm: StudyViewModel, openPaper: (String) -> Unit) {
+fun ExamScreen(s: StudyUiState, vm: StudyViewModel, openPaper: (String) -> Unit,
+    launchPaper: (() -> String?) -> Unit) {
     val l = s.language
     val c = Study.colors
     val pack = s.pack ?: return
@@ -53,7 +54,7 @@ fun ExamScreen(s: StudyUiState, vm: StudyViewModel, openPaper: (String) -> Unit)
                 Text(option.title, style = StudyType.Title.copy(fontSize = 18.sp), color = c.ink)
                 Text(option.detail, style = StudyType.Small, color = c.ink)
                 Meta(option.availability, color = if (option.ready) c.inkSoft else c.warn)
-                StudyButton(l.label("Start", "Начать"), { vm.sittings.startExam(option.kind, option.sections)?.let(openPaper) }, Modifier.fillMaxWidth(),
+                StudyButton(l.label("Start", "Начать"), { launchPaper { vm.sittings.startExam(option.kind, option.sections) } }, Modifier.fillMaxWidth(),
                     tone = Tone.Ink, compact = true, enabled = active == null && option.ready)
             }
         }
