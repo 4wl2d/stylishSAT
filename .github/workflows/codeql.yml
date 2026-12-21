@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: codeql-${{ github.ref }}
+  group: codeql-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 jobs:
   analyze:
@@ -35,34 +35,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: matrix.language == 'java-kotlin'
         with:
           distribution: temurin
           java-version: '25'
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      # The Android plugin refuses to configure without the NDK, even when no native code is built.
+      - uses: ./.github/actions/android-sdk
+        if: matrix.language == 'java-kotlin'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         if: matrix.language == 'java-kotlin'
         with:
           cache-disabled: true
-      - name: Set up Android SDK command-line tools
-        if: matrix.language == 'java-kotlin'
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-        with:
-          cmdline-tools-version: '14742923'
-          packages: ''
-          log-accepted-android-sdk-licenses: false
-      - name: Install pinned Android components
-        if: matrix.language == 'java-kotlin'
-        run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
-      - name: Build Android app for Kotlin extraction
+      - name: Compile all three modules for extraction
         if: matrix.language == 'java-kotlin'
-        run: ./gradlew :app:assembleRelease --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks --max-workers=2 --console=plain
+        run: ./gradlew :app:compileReleaseKotlin :app:compileReleaseJavaWithJavac --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks --max-workers=2 --console=plain
       - name: Analyze
-        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:${{ matrix.language }}

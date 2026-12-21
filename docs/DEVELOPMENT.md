@@ -2,21 +2,38 @@
 
 ## Build locally
 
-Use JDK 25 and the checksum-pinned Gradle 9.9.4 wrapper. The Android modules compile against SDK 37.2, target API 37 in the app and keep minSdk 29. Install platform 37.2, Build Tools 37.0.0, NDK 28.2.13676358 and CMake 3.22.1. Set ANDROID_HOME or sdk.dir in ignored local.properties. Java and Kotlin target JVM 17 bytecode.
+You need JDK 25, the Android SDK and Python 3.12 or later. The Gradle wrapper is pinned and checksum-verified. Install the exact SDK parts that the build and CI use:
 
-The [version catalog](../gradle/libs.versions.toml) pins AGP 9.5.3, Kotlin 2.4.21, KSP 2.3.15, Compose BOM 2026.12.00, Lifecycle 2.11.1, Room 2.8.5, DataStore 1.3.0 and LiteRT-LM 0.20.1. The first build downloads dependencies and the pinned, checksum-verified whisper.cpp source. Core checks need no credentials or model files.
+```sh
+sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+```
+
+Set ANDROID_HOME, or sdk.dir in the ignored local.properties. Library and plugin versions live only in the [version catalog](../gradle/libs.versions.toml). SDK levels are in each module's build file, and Java and Kotlin target JVM 17 bytecode. The first build downloads dependencies and the pinned, checksum-verified whisper.cpp source. No credentials or model files are needed.
+
+```sh
+./gradlew :app:assembleDebug
+```
+
+## Checks
 
 ```sh
 mkdir -p build
 python3 tools/release/check_repository.py
+python3 -m unittest discover -s tools/release/tests
 python3 tools/content/validate_bank.py --report build/content-validation.json
 ./gradlew :app:testReleaseUnitTest :app:lintRelease :storage:lintRelease :app:assembleRelease
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 ```
 
-Gradle exposes both JVM test variants independently of the instrumentation target. The app test task depends on the corresponding storage tests and the standalone learning tests. Use `./gradlew :learning:test` for a fast domain iteration. KSP runs only in storage. Incremental KSP processing is disabled because changes in learning triggered inconsistent classpath snapshots with this toolchain. Ordinary Gradle up-to-date checks remain enabled.
+Use `./gradlew :learning:test` for a fast domain iteration. The app test task also runs the learning and storage tests of the same variant. CI runs all of these, scans the history with Gitleaks, lints the workflows and runs the data and screen tests on an emulator.
 
 The repository checker examines tracked files, including staged additions. Keep ignored authoring inputs, test artifacts, keys and models private. Release assembly produces an unsigned APK under app/build/outputs/apk/release. Use `python3 tools/release/check_apk.py app/build/outputs/apk/release/app-release-unsigned.apk` to verify the packaged curriculum, native libraries and media. Keep debug and official signing identities separate.
+
+## Dependencies
+
+Dependabot is configured to propose updates to the catalog every week. The catalog's `security-*` entries are minimum versions for transitive dependencies with published advisories. The app does not call them directly. The root build applies them to the build plugins, Android Lint and KSP, and the app applies the Guava entry to its own classpath. Remove an entry once every parent asks for a fixed version by itself.
+
+The app exposes the catalog's LiteRT-LM version as `BuildConfig.LITERT_LM_VERSION`, and runtime test reports record it. Results recorded with another version do not describe the current one.
 
 ## How the code fits together
 
@@ -26,7 +43,7 @@ The repository checker examines tracked files, including staged additions. Keep 
 | [storage](../storage) | Room database and migrations, DataStore, validated package imports, resource loading, encrypted archive format and merge policy | learning and Android storage APIs |
 | [app](../app) | Compose, lifecycle, study sessions and platform services including speech and the optional tutor | learning and storage |
 
-`LearningMode` keeps the serialized SAT and IELTS names and adds FREE_ROAM. The source alias `Exam` preserves existing contracts. The selected mode chooses a content pack and filters the evidence used to build its journal. Free Roam is an independent, versioned book. Exam imports never modify it. No Room schema change is required for 0.6.0. Preserve historical JSON and database schemas in [storage/schemas](../storage/schemas).
+`LearningMode` keeps the serialized SAT and IELTS names and adds FREE_ROAM. The source alias `Exam` preserves existing contracts. The selected mode chooses a content pack and filters the evidence used to build its journal. Free Roam is an independent, versioned book. Exam imports never modify it. Preserve historical JSON and the database schemas in [storage/schemas](../storage/schemas).
 
 - `StudyViewModel` coordinates session commands. `StudySession` stores the exact items, position, live work identity and editor revision. `StudyRecords` decodes and merges saved state.
 - `StudyWriter` orders persistence on the ViewModel lifecycle. Only adjacent pending snapshots of the same editor can be combined. Attempts, completion and backup operations impose ordering boundaries. A failed write stays ahead of later writes.
@@ -36,16 +53,25 @@ The repository checker examines tracked files, including staged additions. Keep 
 
 ## Android checks
 
-Use a dedicated authorised device or emulator. Verify the exact target, APK variant and signing identity. On a shared Mac, follow the local SimLock instructions before using any device tools. Keep the same lease, ADB port and serial throughout. Install matching APKs, then run the data and UI packages separately. These examples assume PORT and SERIAL were set from the grant.
+Use an emulator or a phone that holds no real study data. With exactly one device connected, build, install and run the deterministic tests:
 
 ```sh
-adb -P "$PORT" -s "$SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk
-adb -P "$PORT" -s "$SERIAL" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb -P "$PORT" -s "$SERIAL" shell am instrument -w -e package com.tomilov.stylishsat.data com.tomilov.stylishsat.test/androidx.test.runner.AndroidJUnitRunner
-adb -P "$PORT" -s "$SERIAL" shell am instrument -w -e package com.tomilov.stylishsat.ui com.tomilov.stylishsat.test/androidx.test.runner.AndroidJUnitRunner
+./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.package=com.tomilov.stylishsat.data,com.tomilov.stylishsat.ui
+python3 tools/release/check_device_tests.py app/build/outputs/androidTest-results
 ```
 
-Check the runner's final test count and failures. A zero shell exit alone is insufficient. The data suite uses isolated databases, real encrypted archives, clock-controlled sessions and complete audio decoding. The Compose tests use the real screen tree and an isolated store for learner flows. For release instrumentation build `:app:assembleReleaseAndroidTest -PtestBuildType=release` and sign both APKs with the same authorized identity.
+The second command fails if a test failed, was skipped or did not run. A successful Gradle task alone does not show that. Gradle removes the app and its data afterwards. To keep it installed or to run one suite, use the APKs from the checks above:
+
+```sh
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell am instrument -w -e package com.tomilov.stylishsat.data com.tomilov.stylishsat.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w -e package com.tomilov.stylishsat.ui com.tomilov.stylishsat.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Read the final test count and failures here too. With several devices, pass `-s SERIAL` to every adb command. On the maintainer's shared Mac, reserve a device first and follow its local instructions.
+
+The data suite uses isolated databases, real encrypted archives, clock-controlled sessions and complete audio decoding. Screen tests extend `StudyUiTest`, which draws the real screens over an isolated store and can imitate other window sizes, text scales and dates. For release instrumentation build `:app:assembleReleaseAndroidTest -PtestBuildType=release` and sign both APKs with the same authorized identity.
 
 For an upgrade rehearsal, use a previous build on a dedicated test target and create synthetic attempts, an open session and a draft. Install the newer build over it with the same signer and compare progress, selected mode, text and work after restart. Never clear a user's device to prepare a test.
 
