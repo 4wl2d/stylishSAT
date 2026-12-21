@@ -44,6 +44,9 @@ import androidx.lifecycle.Lifecycle
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
 import com.tomilov.stylishsat.domain.*
+import com.tomilov.stylishsat.platform.OpenShortcut
+import com.tomilov.stylishsat.platform.ShortcutInbox
+import com.tomilov.stylishsat.platform.StudyShortcut
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.LocalReducedMotion
 import com.tomilov.stylishsat.ui.theme.Study
@@ -72,14 +75,14 @@ private enum class Screen { Splash, Failed, Onboarding, Session, Paper, Revision
 private data class Page(val screen: Screen, val id: String = "")
 
 @Composable
-fun StudyApp(vm: StudyViewModel) {
+fun StudyApp(vm: StudyViewModel, shortcuts: ShortcutInbox? = null) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshDay() }
     val s by vm.state.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalReducedMotion provides (LocalReducedMotion.current || s.settings.reduceMotion)) { StudyShell(s, vm) }
+    CompositionLocalProvider(LocalReducedMotion provides (LocalReducedMotion.current || s.settings.reduceMotion)) { StudyShell(s, vm, shortcuts) }
 }
 
 @Composable
-private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
+private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutInbox?) {
     var tab by rememberSaveable { mutableStateOf(Tab.Today) }
     var practice by rememberSaveable { mutableStateOf(false) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
@@ -138,6 +141,17 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
     val startSection: (String, String, Boolean) -> Unit = { skill, source, strict -> launchPaper { vm.sittings.startSection(skill, source, strict) } }
     val onboarding = !s.loading && s.pack != null && !s.settings.onboarded && s.attempts.isEmpty() &&
         s.sessions.isEmpty() && s.plans.isEmpty() && s.dailyPlans.isEmpty()
+    if (shortcuts != null) OpenShortcut(shortcuts, ready = s.pack != null && !s.loading) { shortcut ->
+        val paper = s.paper
+        if (onboarding || shortcut == StudyShortcut.CONTINUE && !activeSession() && paper == null) return@OpenShortcut
+        // These pages save as they go and would cover the one that was asked for.
+        revisionWorkValue = null; reviewAttemptValue = null; paperIdValue = null
+        when (shortcut) {
+            StudyShortcut.CONTINUE -> if (activeSession()) practice = true else paper?.let { openPaper(it.id) }
+            StudyShortcut.SHORT_PRACTICE -> if (s.exam.isExam) launchRound(shortPractice) else visit(RoamTarget())
+            StudyShortcut.NOTEBOOK -> { practice = false; notebookOpen = true }
+        }
+    }
     val screen = when {
         s.pack == null -> if (s.loading) Screen.Splash else Screen.Failed
         // A draft being restored keeps loading visible; the old finished session must not flash first.

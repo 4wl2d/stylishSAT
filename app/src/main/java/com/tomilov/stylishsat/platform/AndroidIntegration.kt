@@ -8,18 +8,29 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-/** Keeps what Android knows about the app in step with its own settings. */
+// One at a time, so an older set of shortcuts can never replace a newer one.
+private val shortcutPublisher = Dispatchers.Default.limitedParallelism(1)
+
+/** Keeps what Android shows outside the app's window in step with saved study data: shortcuts and language. */
 @Composable
 internal fun AndroidIntegration(s: StudyUiState, vm: StudyViewModel) {
     // Before the first load the state holds defaults, not the learner's choices.
     if (s.pack == null) return
     val context = LocalContext.current.applicationContext
     val settings = s.settings
+    val open = s.session?.finished == false || s.paper != null
+    val started = settings.onboarded || s.attempts.isNotEmpty() || s.sessions.isNotEmpty()
+
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         val link = remember { LanguageLink(context) }
         LaunchedEffect(settings.language, LocalConfiguration.current.locales) {
             link.compare(vm.state.value.settings, vm::selectLanguage) { vm.changeSettings { it.copy(languageShared = true) } }
         }
+    }
+    LaunchedEffect(settings.language, started, open) {
+        withContext(shortcutPublisher) { publishShortcuts(context, settings.language, StudyShortcut.offered(started, open)) }
     }
 }

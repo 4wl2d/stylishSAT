@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <background android:drawable="@color/marker" />
+    <foreground>
+        <aapt:attr name="android:drawable">
+            <vector android:width="108dp" android:height="108dp" android:viewportWidth="54" android:viewportHeight="54">
+                <group android:translateX="15" android:translateY="15">
+                    <path android:fillColor="@color/on_marker" android:strokeColor="@color/on_marker" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6.5,3.5 L17.5,3.5 L17.5,20.5 L12,16 L6.5,20.5 Z" />
+                </group>
+            </vector>
+        </aapt:attr>
+    </foreground>
+</adaptive-icon>
