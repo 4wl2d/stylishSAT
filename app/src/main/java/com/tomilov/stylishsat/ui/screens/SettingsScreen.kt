@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.core.net.toUri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -27,6 +29,8 @@ import com.tomilov.stylishsat.BackupStatus
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
 import com.tomilov.stylishsat.data.BackupException
+import com.tomilov.stylishsat.data.TextSize
+import com.tomilov.stylishsat.data.ThemeChoice
 import com.tomilov.stylishsat.ai.*
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.speech.Recording
@@ -65,7 +69,7 @@ fun SettingsScreen(s: StudyUiState, vm: StudyViewModel, back: () -> Unit) {
                 Segmented(Language.entries.map { it to if (it == Language.RU) "Русский" else "English" }, l, vm::selectLanguage, Modifier.fillMaxWidth(), fill = true)
                 Hint(l.label("Menus and explanations follow this choice. Tasks stay in English.", "Язык меняется для меню и объяснений. Задания остаются на английском."))
             }
-            MotionSection(s, vm, Modifier.rise(2))
+            AppearanceSection(s, vm, Modifier.rise(2))
             ModelsSection(s, vm, Modifier.rise(3))
             ContentSection(s, vm, Modifier.rise(4))
             RecordingsSection(s, vm)
@@ -222,11 +226,23 @@ private fun ModelsSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifie
 
 /** Calmer motion keeps touch feedback but drops slides, bursts, shakes and staggered entrances. */
 @Composable
-private fun MotionSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifier = Modifier) {
+private fun AppearanceSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifier = Modifier) {
     val l = s.language
     val c = Study.colors
     val systemOff = rememberSystemAnimationsOff()
-    Section(l.label("Motion", "Анимация"), modifier) {
+    Section(l.label("Appearance", "Оформление"), modifier) {
+        Text(l.label("Theme", "Тема"), style = StudyType.Strong, color = c.ink)
+        Segmented(listOf(ThemeChoice.SYSTEM to l.label("System", "Системная"), ThemeChoice.LIGHT to l.label("Light", "Светлая"),
+            ThemeChoice.DARK to l.label("Dark", "Тёмная")), s.settings.theme, { theme -> vm.changeSettings { it.copy(theme = theme) } },
+            Modifier.fillMaxWidth(), fill = true)
+        Text(l.label("Text size in lessons and tasks", "Размер текста в уроках и заданиях"), style = StudyType.Strong, color = c.ink)
+        Segmented(TextSize.entries.map { it to "${(it.scale * 100).toInt()}%" }, s.settings.textSize, { size -> vm.changeSettings { it.copy(textSize = size) } },
+            Modifier.fillMaxWidth(), fill = true)
+        StudyText(s.settings.textSize) {
+            Text("Residents borrow a drill for a small fee and return it when the work is done.",
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.raised).padding(16.dp),
+                style = StudyType.Reading.copy(fontSize = 17.sp, lineHeight = 28.sp), color = c.ink)
+        }
         Row(Modifier.fillMaxWidth().toggleable(s.settings.reduceMotion || systemOff, enabled = !systemOff, role = Role.Switch) { vm.setReduceMotion(it) }
             .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

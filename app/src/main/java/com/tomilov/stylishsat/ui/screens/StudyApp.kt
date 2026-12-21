@@ -169,7 +169,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                             else -> begin(ContentSplit.DIAGNOSTIC, null)
                         }
                     }
-                    Screen.Session -> SessionScreen(s, vm, Modifier.fillMaxSize(), openRevision,
+                    Screen.Session -> StudyText(s.settings.textSize) { SessionScreen(s, vm, Modifier.fillMaxSize(), openRevision,
                         close = { practice = false; tab = Tab.Today },
                         again = {
                             val current = vm.state.value
@@ -180,15 +180,15 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                                 else -> vm.startShortPractice()
                             }
                             practice = activeSession()
-                        })
-                    Screen.Revision -> RevisionScreen(s, vm, revisionWorkValue.orEmpty()) { revisionWorkValue = null }
-                    Screen.Review -> AttemptReviewScreen(s, vm, reviewAttemptValue.orEmpty(), openRevision) { reviewAttemptValue = null }
+                        }) }
+                    Screen.Revision -> StudyText(s.settings.textSize) { RevisionScreen(s, vm, revisionWorkValue.orEmpty()) { revisionWorkValue = null } }
+                    Screen.Review -> StudyText(s.settings.textSize) { AttemptReviewScreen(s, vm, reviewAttemptValue.orEmpty(), openRevision) { reviewAttemptValue = null } }
                     Screen.Notebook -> NotebookScreen(s, vm, openAttempt, followUps) { notebookOpen = false }
-                    Screen.Paper -> PaperScreen(s, vm, paperIdValue.orEmpty(), openRevision) {
+                    Screen.Paper -> StudyText(s.settings.textSize) { PaperScreen(s, vm, paperIdValue.orEmpty(), openRevision) {
                         // An exam paper returns to the Exam tab; a section returns to where it was opened.
                         if (s.papers[paperIdValue.orEmpty()]?.kind?.let { it != PaperKind.SECTION } == true) tab = Tab.Exam
                         paperIdValue = null
-                    }
+                    } }
                     Screen.Settings -> SettingsScreen(s, vm) { settingsOpen = false }
                     Screen.Tabs -> Column(Modifier.fillMaxSize()) {
                         TopBar(s, onStreak = { tab = Tab.Progress }, onSettings = { settingsOpen = true }) { mode ->
@@ -221,6 +221,9 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
             }
         }
         LoadingVeil(s.loading && s.pack != null)
+        // Above the tab bar or the session's action buttons, never on top of them.
+        NoticeBar(s.notice, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding()
+            .padding(bottom = if (screen == Screen.Tabs) 68.dp else if (screen == Screen.Settings) 0.dp else 76.dp), vm::dismissNotice)
     }
     pendingSwitchValue?.let { next ->
         AlertDialog(onDismissRequest = { pendingSwitchValue = null }, containerColor = c.paper,

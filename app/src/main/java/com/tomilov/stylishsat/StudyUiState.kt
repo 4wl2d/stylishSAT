@@ -23,10 +23,17 @@ data class StudyHistory(
     fun plus(saved: List<Attempt>) = copy(attempts = attempts + saved)
 }
 
+/**
+ * A short message that needs no decision. It leaves by itself; [onAction] offers one way back, such as undo.
+ * Problems that stop the learner still use [StudyUiState.error].
+ */
+class Notice(val text: String, val actionLabel: String? = null, val onAction: (() -> Unit)? = null)
+
 data class StudyUiState(
     val today: Long = java.time.LocalDate.now().toEpochDay(),
     val loading: Boolean = true,
     val error: String? = null,
+    val notice: Notice? = null,
     val pendingWrites: Int = 0,
     val settings: Settings = Settings(),
     val history: StudyHistory = StudyHistory(),

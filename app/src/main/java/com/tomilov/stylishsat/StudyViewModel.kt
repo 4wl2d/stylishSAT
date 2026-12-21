@@ -68,10 +68,12 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
     }
 
     private suspend fun loadAll(restored: Set<String>? = null, before: StudyUiState? = null) {
-        val settings = settings.flow.first()
+        val stored = settings.flow.first()
         val pack = contentRepository.initialize()
         val curriculum = contentRepository.curriculum()
         val records = database.dao().records()
+        // A first launch follows the device. Anyone who already studied keeps the language they were using.
+        val settings = if (!stored.languageChosen && !stored.onboarded && records.isEmpty()) stored.copy(language = deviceLanguage()) else stored
         val loaded = withContext(Dispatchers.Default) {
             StudyRecords.decode(pack, curriculum, settings, records).also { it.journal }
         }
@@ -80,6 +82,11 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
 
     fun stopRecording() { runtime.recorder.requestStop() }
     fun clearError() { mutableState.update { it.copy(error = null) } }
+    fun notify(en: String, ru: String, actionLabel: String? = null, onAction: (() -> Unit)? = null) {
+        mutableState.update { it.copy(notice = Notice(if (it.language == Language.RU) ru else en, actionLabel, onAction)) }
+    }
+    /** Only the notice that was shown is dismissed; a newer one stays. */
+    fun dismissNotice(shown: Notice) { mutableState.update { if (it.notice === shown) it.copy(notice = null) else it } }
     fun selectExam(exam: Exam) {
         if (resumingDraftKey != null) return
         mutableState.update { it.copy(settings = it.settings.copy(exam = exam)) }
@@ -97,13 +104,18 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         mutableState.update { it.copy(settings = it.settings.copy(reduceMotion = value)) }
         writer.enqueue { settings.reduceMotion(value) }
     }
+    /** Presentation preferences other than mode and language. */
+    fun changeSettings(change: (Settings) -> Settings) {
+        mutableState.update { it.copy(settings = change(it.settings)) }
+        writer.enqueue { settings.update(change) }
+    }
     /** Ends first-run setup. Exam and language were applied live; minutes go through the normal profile save. */
     fun finishOnboarding(dailyMinutes: Int? = null) {
         val s = state.value
         if (s.loading) return
         if (dailyMinutes != null && dailyMinutes != s.profile.dailyMinutes) saveProfile(s.profile.copy(dailyMinutes = dailyMinutes))
         mutableState.update { it.copy(settings = it.settings.copy(onboarded = true)) }
-        writer.enqueue { settings.onboarded(true) }
+        writer.enqueue { settings.language(s.language); settings.onboarded(true) }
     }
     fun saveProfile(profile: ExamProfile) {
         mutableState.update { it.copy(profiles = it.profiles + (profile.exam to profile)) }
@@ -662,12 +674,15 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
                 }
                 val pack = contentRepository.importPack(raw)
                 mutableState.update { current ->
-                    StudyRecords.reconcile(current.copy(history = current.history.copy(exams = pack),
-                        error = if (current.language == Language.RU) "Пакет обновлён. История сохранена." else "Package updated. History preserved."))
+                    StudyRecords.reconcile(current.copy(history = current.history.copy(exams = pack)))
                 }
+                notify("Package updated. History preserved.", "Пакет обновлён. История сохранена.")
                 LearningMode.exams.forEach { plans.refreshStoredCourse(it, force = true) }
             } catch (cancelled: CancellationException) { throw cancelled
             } catch (e: Exception) { mutableState.update { it.copy(error = e.message ?: "Invalid package") } }
         }
     }
 }
+
+private fun deviceLanguage(): Language =
+    if (java.util.Locale.getDefault().language == "ru") Language.RU else Language.EN
