@@ -19,24 +19,32 @@ object AnswerChecker {
                 "Ответ сохранён для тренировочного разбора. Он не меняет освоение навыка и не даёт экзаменационный балл.",
             )
         }
-        if (exercise.wordLimit != null && wordCount(trimmed) > exercise.wordLimit) {
+        val limit = exercise.wordLimit
+        if (limit != null && TypedAnswers.countedWords(exercise, trimmed) > limit) {
             return result(
                 AnswerStatus.INCORRECT, false,
-                "The answer exceeds the ${exercise.wordLimit}-word limit.",
-                "Ответ превышает ограничение: ${exercise.wordLimit} слов.",
+                "The answer exceeds the $limit-word limit.",
+                "Ответ длиннее лимита: не больше $limit ${Language.RU.form(limit, "", "", "слова", "слов", "слов")}.",
                 "WORD_LIMIT",
             )
         }
         val matches = when (exercise.type) {
             ExerciseType.NUMERIC -> {
-                val value = rational(trimmed) ?: return result(
+                val readings = TypedAnswers.numbers(trimmed)
+                if (readings.isEmpty()) return if (TypedAnswers.isMixedNumber(trimmed)) result(
+                    AnswerStatus.INVALID, null,
+                    "Write a mixed number as one fraction or a decimal, such as 15/2 or 7.5.",
+                    "Запишите смешанное число одной дробью или десятичной, например 15/2 или 7.5.",
+                    "NUMERIC_FORMAT",
+                ) else result(
                     AnswerStatus.INVALID, null,
                     "Enter a number, decimal, or fraction, such as 0.5 or 1/2.",
                     "Введите число, десятичную или обычную дробь, например 0.5 или 1/2.",
                     "NUMERIC_FORMAT",
                 )
-                exercise.acceptedAnswers.any { rational(it) == value }
+                exercise.acceptedAnswers.any { rational(it) in readings }
             }
+            ExerciseType.SHORT_ANSWER -> TypedAnswers.matches(exercise, trimmed)
             else -> exercise.acceptedAnswers.any { normalize(it) == normalize(trimmed) }
         }
         return if (matches) result(AnswerStatus.CORRECT, true, "Correct. Compare your reasoning with the explanation.", "Верно. Сравните свой ход решения с объяснением.")
@@ -47,7 +55,7 @@ object AnswerChecker {
     fun reviewChecks(exercise: Exercise, errorType: String?): List<LocalizedText> = when (errorType) {
         "WORD_LIMIT" -> exercise.wordLimit?.let { listOf(LocalizedText(
             "Check the $it-word limit and any words already supplied around the gap.",
-            "Проверьте лимит: $it слов, и слова, уже указанные рядом с пропуском.")) }.orEmpty()
+            "Проверьте лимит (не больше $it ${Language.RU.form(it, "", "", "слова", "слов", "слов")}) и слова, уже указанные рядом с пропуском.")) }.orEmpty()
         "NUMERIC_FORMAT" -> if (exercise.type == ExerciseType.NUMERIC) listOf(LocalizedText(
             "Use a number, decimal or integer fraction; do not enter a calculation or unit.",
             "Введите число, десятичную или обычную дробь; не вводите вычисление или единицу измерения.")) else emptyList()
@@ -56,13 +64,17 @@ object AnswerChecker {
         else -> emptyList()
     }
 
+    /** True while a numeric answer cannot be read as a number. It reveals the format only, never whether the value is right. */
+    fun unreadable(exercise: Exercise, answer: String): Boolean =
+        exercise.type == ExerciseType.NUMERIC && answer.isNotBlank() && TypedAnswers.numbers(answer).isEmpty()
+
     fun wordCount(answer: String): Int = answer.trim().split(Regex("\\s+")).count { it.isNotBlank() }
 
     fun normalize(answer: String): String = Normalizer.normalize(answer, Normalizer.Form.NFKC)
         .replace('\u2019', '\'').replace('\u2018', '\'')
         .trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
 
-    /** Exact rational arithmetic avoids floating point tolerances accepting wrong keys. */
+    /** Exact rational arithmetic avoids floating point tolerances accepting wrong keys. Published keys use this strict form. */
     internal fun rational(answer: String): Pair<BigInteger, BigInteger>? {
         if (answer.length > 128) return null
         val clean = answer.trim().replace('\u2212', '-')

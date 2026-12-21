@@ -6,7 +6,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -18,11 +17,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -232,26 +231,34 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
                     }
                 }
             }
+        } else if (exercise.labelChoices.isNotEmpty()) {
+            KeyChips(exercise, session.draft, answerEnabled, Modifier.shake(wrongNow), exercise.labelChoices) { label ->
+                if (session.draft != label) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                vm.draft(label, session.stepKey)
+            }
         } else if (answerState != null) {
+            val unreadable = AnswerChecker.unreadable(exercise, answerState.text.toString())
+            if (exercise.type == ExerciseType.NUMERIC && answerEnabled) NumberKeys(answerState, l)
             OutlinedTextField(state = answerState, enabled = answerEnabled,
                 label = { Text(if (exercise.type == ExerciseType.SPEAKING) l.label("Review or type your transcript", "Проверьте или введите текст записи") else l.label("Your answer", "Ваш ответ")) },
                 modifier = Modifier.fillMaxWidth().shake(wrongNow),
                 // A short answer can be checked straight from the keyboard.
-                keyboardOptions = if (open) KeyboardOptions.Default else KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardOptions = answerKeyboard(exercise),
                 onKeyboardAction = if (open) null else KeyboardActionHandler { hideKeyboard ->
                     if (ready && answerEnabled) send() else hideKeyboard()
                 },
                 textStyle = if (open) StudyType.Reading.copy(fontSize = 17.sp, lineHeight = 27.sp) else StudyType.Body.copy(fontSize = 18.sp),
                 lineLimits = if (open) TextFieldLineLimits.MultiLine(minHeightInLines = if (session.exam.isExam) 7 else 3, maxHeightInLines = 14) else TextFieldLineLimits.SingleLine,
                 supportingText = { Text(when {
-                    exercise.wordLimit != null -> l.label("No more than ${exercise.wordLimit} word(s).", "Не более ${exercise.wordLimit} слов.")
+                    unreadable -> unreadableNumber(l)
+                    exercise.wordLimit != null || exercise.type == ExerciseType.NUMERIC -> answerHelp(exercise, l).orEmpty()
                     !session.exam.isExam && exercise.type == ExerciseType.WRITING -> l.label("Write in your own words. A short answer is enough.",
                         "Напишите своими словами. Короткого ответа достаточно.")
                     exercise.type == ExerciseType.SPEAKING -> l.label("A recording or typed transcript is enough.", "Достаточно записи или текста.")
                     exercise.type == ExerciseType.WRITING -> "${Regex("\\S+").findAll(answerState.text.toString().trim()).count()} ${l.label("words", "слов")}, ${l.label("target", "ориентир")} ${exercise.minWords ?: 150}+"
-                    exercise.type == ExerciseType.NUMERIC -> if (exercise.prompt.contains("exact fraction", ignoreCase = true)) l.label("Enter the exact fraction requested, without decimal rounding.", "Введите точную дробь, без десятичного округления.") else l.label("Decimals and fractions accepted, e.g. 0.5 or 1/2.", "Можно вводить дроби: 0.5 или 1/2.")
                     else -> l.label("Saved on this device as you type.", "Сохраняется на устройстве при вводе.")
-                }, style = StudyType.Small.copy(fontSize = 13.sp)) }, shape = RoundedCornerShape(16.dp), colors = studyFieldColors())
+                }, style = StudyType.Small.copy(fontSize = 13.sp), color = if (unreadable) c.warn else Color.Unspecified) },
+                shape = RoundedCornerShape(16.dp), colors = studyFieldColors())
         } else Block { Text(session.draft.ifBlank { "—" }, style = StudyType.Body, color = c.ink) }
         if (exercise.criteria.isNotEmpty() && result == null) Disclosure(l.label("Review criteria", "Критерии разбора"), "${exercise.criteria.size}") {
             exercise.criteria.forEach { Text("• ${it.text(l).studyText()}", style = StudyType.Small, color = c.ink) }

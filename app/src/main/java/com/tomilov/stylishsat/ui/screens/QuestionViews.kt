@@ -2,9 +2,8 @@ package com.tomilov.stylishsat.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -86,12 +85,12 @@ fun QuestionNumber(number: Int, state: Mark = Mark.Todo) {
     }
 }
 
-/** A grid row: pick one key from the group's list. */
+/** Pick one key from the group's list, or one fixed label such as NOT GIVEN. */
 @Composable
-fun KeyChips(exercise: Exercise, selected: String, enabled: Boolean, onPick: (String) -> Unit) {
+fun KeyChips(exercise: Exercise, selected: String, enabled: Boolean, modifier: Modifier = Modifier, keys: List<String> = exercise.options, onPick: (String) -> Unit) {
     val c = Study.colors
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        exercise.options.forEach { option ->
+    FlowRow(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        keys.forEach { option ->
             val on = option == selected
             Box(Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp)
                 .tapSurface(RoundedCornerShape(12.dp), if (on) c.ink else c.raised, enabled, BorderStroke(1.dp, if (on) c.ink else c.line), role = Role.RadioButton) { onPick(option) }

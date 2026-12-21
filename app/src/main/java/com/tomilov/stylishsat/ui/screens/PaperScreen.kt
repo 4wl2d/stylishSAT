@@ -21,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -290,23 +291,26 @@ private fun PaperQuestion(run: PaperRun, exercise: Exercise, number: Int, enable
 private fun AnswerInput(exercise: Exercise, saved: String, enabled: Boolean, number: Int, l: Language, open: Boolean,
     eliminated: List<String> = emptyList(), eliminating: Boolean = false, eliminate: (String) -> Unit = {}, answer: (String) -> Unit) {
     when {
-        exercise.usesGroupList() -> KeyChips(exercise, saved, enabled, answer)
+        exercise.usesGroupList() -> KeyChips(exercise, saved, enabled, onPick = answer)
+        exercise.labelChoices.isNotEmpty() -> KeyChips(exercise, saved, enabled, keys = exercise.labelChoices, onPick = answer)
         exercise.type == ExerciseType.MULTIPLE_CHOICE -> ChoiceList(exercise, saved, enabled, eliminated, eliminating, eliminate, answer)
         else -> {
             val state = rememberTextFieldState(initialText = saved)
             LaunchedEffect(state) { snapshotFlow { state.text.toString() }.collect { answer(it) } }
+            val unreadable = AnswerChecker.unreadable(exercise, state.text.toString())
+            if (exercise.type == ExerciseType.NUMERIC && enabled) NumberKeys(state, l, Modifier.padding(bottom = 6.dp))
             OutlinedTextField(state = state, enabled = enabled, modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = answerKeyboard(exercise),
                 label = { Text(if (open) l.label("Your response", "Ваш ответ") else l.label("Answer $number", "Ответ $number")) },
                 lineLimits = if (open) TextFieldLineLimits.MultiLine(minHeightInLines = 12, maxHeightInLines = 30) else TextFieldLineLimits.SingleLine,
                 textStyle = if (open) StudyType.Reading.copy(fontSize = 17.sp, lineHeight = 27.sp) else StudyType.Body.copy(fontSize = 17.sp),
                 supportingText = {
                     val text = when {
                         open -> "${AnswerChecker.wordCount(state.text.toString())} ${l.label("words", "слов")}" + (exercise.minWords?.let { l.label(", at least $it", ", не меньше $it") } ?: "")
-                        exercise.wordLimit != null -> l.label("No more than ${exercise.wordLimit} word(s).", "Не более ${exercise.wordLimit} слов.")
-                        exercise.type == ExerciseType.NUMERIC -> l.label("A number, decimal or fraction such as 0.5 or 1/2.", "Число, десятичная или обычная дробь: 0.5 или 1/2.")
-                        else -> null
+                        unreadable -> unreadableNumber(l)
+                        else -> answerHelp(exercise, l)
                     }
-                    text?.let { Text(it, style = StudyType.Small.copy(fontSize = 13.sp)) }
+                    text?.let { Text(it, style = StudyType.Small.copy(fontSize = 13.sp), color = if (unreadable) Study.colors.warn else Color.Unspecified) }
                 },
                 shape = RoundedCornerShape(14.dp), colors = studyFieldColors())
         }
