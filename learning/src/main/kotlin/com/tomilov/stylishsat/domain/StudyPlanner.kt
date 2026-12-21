@@ -417,6 +417,10 @@ object StudyPlanner {
         return plan.copy(totalMinutes = updated.sumOf { it.minutes }, blocks = updated)
     }
 
+    /** Unfinished time of an intensive on the half-hour steps the learner can choose from. */
+    fun intensiveRemainder(plan: StudyPlan): Int =
+        ((plan.blocks.filterNot { it.completed }.sumOf { it.minutes } + 15) / 30 * 30).coerceIn(30, 360)
+
     private fun fresh(pack: ContentPack, exam: Exam, split: ContentSplit, attempts: List<Attempt>): List<Exercise> {
         val seen = seenHistory(pack, attempts.filter { it.exam == exam })
         return pack.exercises.filter { it.exam == exam && it.split == split && !seen.contains(it) }.sortedBy { it.id }

@@ -213,6 +213,8 @@ data class Attempt(
     val runId: String? = null,
     /** New papers retain question order when several answers share one submission time. */
     val paperPosition: Int? = null,
+    /** Time by the day it was spent, for work continued after midnight or on another day. Older records have only [elapsedSeconds]. */
+    val secondsByDay: Map<Long, Int> = emptyMap(),
 ) {
     val independent: Boolean get() = !isRepeat && hintsUsed == 0 && correct != null
 }

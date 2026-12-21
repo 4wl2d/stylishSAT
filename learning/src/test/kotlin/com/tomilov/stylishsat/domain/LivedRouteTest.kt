@@ -171,4 +171,15 @@ class LivedRouteTest {
         assertTrue("$guard", guard in 28..119)
         assertEquals(learner.plan.days, learner.completed)
     }
+
+    @Test fun theIntensiveTimeStartsFromWhatIsLeft() {
+        fun left(hours: Int, done: Int) = StudyPlanner.intensive(pack, Exam.SAT, emptyList(), start, hours).let { plan ->
+            StudyPlanner.intensiveRemainder(plan.copy(blocks = plan.blocks.mapIndexed { index, block -> block.copy(completed = index < done) }))
+        }
+        assertEquals(360, left(6, 0))
+        assertEquals(120, left(2, 0))
+        // 240 minutes less the 35-minute diagnostic is 205, which the half-hour steps show as 210.
+        assertEquals(210, left(4, 1))
+        assertEquals("one short block still fits the slider", 30, left(2, 5))
+    }
 }
