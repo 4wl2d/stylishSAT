@@ -4,6 +4,7 @@ import android.os.Build
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.tomilov.stylishsat.BuildConfig
 import com.tomilov.stylishsat.ai.ModelCatalog
 import com.tomilov.stylishsat.ai.RuntimeServices
 import com.tomilov.stylishsat.ai.TutorEvent
@@ -70,7 +71,7 @@ class RuntimeEvaluationTest {
             }
             val row = CandidateResponse(request.caseId, runId, "$runId:${request.caseId}", response.toString(),
                 ModelCatalog.gemma.id, ModelCatalog.gemma.sha256, request.sourceSha256, status, detail,
-                "UNREVIEWED", request.reviewStatus, "LiteRT-LM 0.16.1", "CPU(4)", Build.MODEL, Build.VERSION.SDK_INT,
+                "UNREVIEWED", request.reviewStatus, "LiteRT-LM ${BuildConfig.LITERT_LM_VERSION}", "CPU(4)", Build.MODEL, Build.VERSION.SDK_INT,
                 4096, 512, timing?.loadMillis, timing?.firstTokenMillis)
             // Each case is durable before the next starts, so the same runId resumes completed rows.
             java.io.FileOutputStream(output, true).use { stream ->

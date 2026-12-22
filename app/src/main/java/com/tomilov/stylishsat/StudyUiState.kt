@@ -23,11 +23,24 @@ data class StudyHistory(
     fun plus(saved: List<Attempt>) = copy(attempts = attempts + saved)
 }
 
+/**
+ * A short message that needs no decision. It leaves by itself; [onAction] offers one way back, such as undo.
+ * Problems that stop the learner still use [StudyUiState.error].
+ */
+class Notice(val text: String, val actionLabel: String? = null, val onAction: (() -> Unit)? = null)
+
 data class StudyUiState(
     val today: Long = java.time.LocalDate.now().toEpochDay(),
     val loading: Boolean = true,
     val error: String? = null,
+    val notice: Notice? = null,
     val pendingWrites: Int = 0,
+    /** Why the saved data could not be opened; the app shows its recovery page instead of the tabs. */
+    val loadTrouble: StorageTrouble? = null,
+    /** Saved rows this version cannot read. They stay in the database and go into exports. */
+    val unreadable: Int = 0,
+    /** The database was found damaged and replaced by an empty one; true until the learner has been told. */
+    val databaseLost: Boolean = false,
     val settings: Settings = Settings(),
     val history: StudyHistory = StudyHistory(),
     val profiles: Map<Exam, ExamProfile> = Exam.entries.associateWith { ExamProfile(it) },
@@ -44,6 +57,7 @@ data class StudyUiState(
 ) {
     val pack get() = history.packFor(exam)
     val reservations by lazy { PaperReservations(papers.values, exam) }
+    val exposure by lazy { PaperExposure(papers.values, exam) }
     val availablePack by lazy { pack?.let(reservations::exclude) }
     val attempts get() = history.attempts
     val journal get() = history.journal(exam)
@@ -52,6 +66,8 @@ data class StudyUiState(
     val profile get() = profiles.getValue(exam)
     val session get() = sessions[exam]
     val plan get() = plans[exam]
+    /** Any saved work, in any mode. Nothing here means the app is still at its first run. */
+    val studied get() = attempts.isNotEmpty() || sessions.isNotEmpty() || plans.isNotEmpty() || dailyPlans.isNotEmpty()
     val examAttempts get() = attempts.filter { it.exam == exam }
     val skillStates get() = journal?.states?.values?.toList().orEmpty()
     val priorities get() = plan?.takeIf { it.mode == PlanMode.INTENSIVE }?.prioritySkillIds?.toSet()
@@ -68,7 +84,7 @@ data class StudyUiState(
     fun freshExample(): Exercise? {
         val current = session ?: return null
         val item = current.exercise ?: return null
-        if (current.finished || current.result?.correct != false || current.mode != ContentSplit.PRACTICE ||
+        if (current.finished || current.result?.let { it.correct == false || it.errorType == "SKIPPED" } != true || current.mode != ContentSplit.PRACTICE ||
             current.courseDay != null || current.activities.isNotEmpty() || current.extraPractice >= 2) return null
         val content = availablePack ?: return null
         val reserved = current.exercises.map { it.id }.toSet() + Notebook.pending(notebook.values, attempts, exam)
@@ -77,7 +93,7 @@ data class StudyUiState(
         return content.exercises.asSequence().filter {
             it.exam == exam && it.skillId == item.skillId && it.split == ContentSplit.PRACTICE &&
                 it.id !in reserved && !StudyPlanner.openResponse(it) && !StudyPlanner.isFamiliar(it, content, past)
-        }.minWithOrNull(compareBy({ it.format != item.format }, { it.type != item.type },
+        }.minWithOrNull(compareBy({ it in exposure }, { it.format != item.format }, { it.type != item.type },
             { kotlin.math.abs(it.difficulty - item.difficulty) }, { it.expectedSeconds }))
     }
 

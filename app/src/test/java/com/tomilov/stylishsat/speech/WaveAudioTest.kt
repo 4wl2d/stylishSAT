@@ -17,6 +17,15 @@ class WaveAudioTest {
         assertEquals(32767f / 32768f, samples[1], 0f)
         assertEquals(-1f, samples[2], 0f)
     }
+    @Test fun aSampleCutInHalfByAFullDiskIsDroppedAndTheRestIsKept() {
+        val file = temporary.newFile("speaking-1-cut.wav")
+        file.writeBytes(WaveAudio.header(0) + byteArrayOf(1, 0, 2, 0, 3))
+        assertFalse(WaveAudio.isFinalized(file))
+        WaveAudio.repairHeader(file)
+        assertTrue(WaveAudio.isFinalized(file))
+        assertArrayEquals(byteArrayOf(1, 0, 2, 0), file.readBytes().drop(WaveAudio.HEADER_BYTES).toByteArray())
+    }
+
     @Test(expected = IllegalArgumentException::class) fun nonPcmContentIsRejected() {
         val file = temporary.newFile("wrong.wav")
         file.writeBytes(ByteArray(100))

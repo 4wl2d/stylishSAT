@@ -41,6 +41,9 @@ class SectionPracticeTest {
         assertEquals(180, Sections.strictSeconds(section))
         val listening = section.copy(exercises = section.exercises.map { it.copy(passage = null, audioAssetPath = "audio/a.ogg", transcript = "t") })
         assertNull(Sections.strictSeconds(listening))
+        assertEquals(180 to 0, Sections.part(section, strict = true).let { it.timeLimitSeconds to it.transferSeconds })
+        assertEquals(null to Sections.LISTENING_CHECK_SECONDS, Sections.part(listening, strict = true).let { it.timeLimitSeconds to it.transferSeconds })
+        assertEquals("Practice has no clock", null to 0, Sections.part(listening, strict = false).let { it.timeLimitSeconds to it.transferSeconds })
     }
 
     @Test fun blanksAreNotEvidenceButMalformedAnswersAreWrong() {

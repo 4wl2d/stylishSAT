@@ -62,7 +62,8 @@ class RoamPlanner(
         val latestNew = journal.bySkill.values.maxByOrNull { it.first().attempt.timestampEpochMillis }
             ?.first()?.attempt?.skillId?.let(book.bySkill::get)
         val order = latestNew?.let { book.byDistrict.getValue(it.district) }.orEmpty() + book.scenes
-        order.firstOrNull { it.skillId !in journal.explored }?.let { return visit(it) }
+        order.firstOrNull { it.skillId !in journal.bySkill }?.let { return visit(it) }
+        // Every scene has been offered. Skipped ones come back below, the oldest first, and are still introduced as new.
         // An exhausted scene cannot earn fresh evidence from endless repeats. Prefer unused
         // activities, then rotate by last visit even if a phrase is still uncollected.
         val available = book.scenes.filter { scene -> scene.tasks.values.any { used(it) == 0 } }

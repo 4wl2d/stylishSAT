@@ -1,17 +1,65 @@
 name: Bug report
-description: Report an app or installation problem
+description: Something in the app or its installation does not work
 title: '[Bug] '
+labels: [bug]
 body:
-  - type: input
-    id: version
+  - type: markdown
     attributes:
-      label: App version, Android version and device model
-    validations:
-      required: true
+      value: |
+        Reports in English or Russian are welcome. Можно писать по-русски.
+        For a security problem, use the [private form](https://github.com/4wl2d/stylishSAT/security/advisories/new) instead.
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
-      description: Include what you expected and what happened. Remove personal data from attachments.
+      label: What happened
+      description: List the steps, what you expected and what you saw instead. Перечислите шаги, ожидаемый и фактический результат.
     validations:
       required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Study mode
+      options:
+        - Free Roam
+        - SAT
+        - IELTS Academic
+        - Not related to one mode
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in Settings, About. Указана в разделе «Настройки», «О приложении».
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: How the app was installed
+      options:
+        - APK from GitHub Releases, first installation
+        - APK from GitHub Releases, over an older version
+        - Built from source
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version and device
+      placeholder: Android 16, Pixel 9
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots or a recording
+      description: Optional. They help with layout, audio and text problems.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Personal data
+      options:
+        - label: I removed my own answers, recordings and other personal data that I do not want to publish.
+          required: true

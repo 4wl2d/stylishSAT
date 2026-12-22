@@ -127,7 +127,7 @@ class HumanCorpusAsrEvaluationTest {
                 realTimeFactor = elapsed.toDouble() / (case.frames.toDouble() * 1000 / request.sampleRate),
                 status = status, transcript = text, error = error, engine = engine,
                 runtimeRevision = "whisper.cpp 371b5a7561823ab2bb32142d2751e35e7534727b via stylish_whisper JNI",
-                backend = "CPU;4 threads;greedy;language=en;translate=false;no_context=true;no_timestamps=true",
+                backend = "CPU;4 threads;greedy;language=en;translate=false;no_context=true;no_timestamps=false;suppress_nst=true",
                 modelId = ModelCatalog.whisper.id, modelSha256 = ModelCatalog.whisper.sha256,
                 appApkSha256 = actualAppSha, appVersionCode = packageInfo.longVersionCode,
                 appVersionName = packageInfo.versionName ?: "", deviceModel = Build.MODEL,

@@ -41,7 +41,7 @@ internal fun JournalStrip(journal: LearningJournal, l: Language, today: Long, mo
         retained > 0 -> l.label("You got a new question right on a later review.", "При повторении вы решили новое задание самостоятельно.")
         recovered > 0 -> l.label("You solved a different question in the same skill.", "Вы решили другое задание на тот же навык.")
         wins >= target -> l.label("$wins new answers right without hints today.", "Сегодня верных ответов без подсказок на новые вопросы: $wins.")
-        originals > 0 -> l.label("You created a response today. Revisit it in Progress.", "Вы составили свой ответ. К нему можно вернуться в разделе «Прогресс».")
+        originals > 0 -> l.label("You created a response today. Revisit it in Progress.", "Вы составили свой ответ. К нему можно вернуться на вкладке «Прогресс».")
         else -> l.label("Get two new questions right without hints today.", "Ответьте сегодня верно на два новых вопроса без подсказок.")
     }
     Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {

@@ -12,7 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -23,66 +22,111 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tomilov.stylishsat.StudyUiState
-import com.tomilov.stylishsat.StudyViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import com.tomilov.stylishsat.*
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.LocalReducedMotion
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyMotion
 import com.tomilov.stylishsat.ui.theme.StudyType
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.ZoneId
 
 @Composable
 fun TodayScreen(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, plannedDay: (Int) -> Unit, openPaper: (String) -> Unit,
     continueRevision: (String) -> Unit, followUps: () -> Unit, shortPractice: () -> Unit,
-    shortDiagnostic: () -> Unit, focused: (ExamFocus) -> Unit, resume: () -> Unit) {
+    shortDiagnostic: () -> Unit, focused: (ExamFocus) -> Unit, openNotebook: () -> Unit, openDraft: (String) -> Unit, resume: () -> Unit) {
     val rhythm = rememberRhythm(s)
+    val mistakes = remember(s.attempts, s.exam, s.marks, s.notebook) { s.openMistakes }
+    val examIn = s.daysToExam?.takeIf { it in 0..2 }
+    val idle = s.session?.finished != false
+    val away = idle && examIn == null && StudyRhythm.daysAway(rhythm.secondsByDay.keys, rhythm.today)?.let { it >= 7 } == true
     var intensiveSheet by rememberSaveable { mutableStateOf(false) }
     var choosePracticeValue by rememberSaveable { mutableStateOf(false) }
     var dayDetail by rememberSaveable { mutableStateOf<Int?>(null) }
+    var planSheetValue by rememberSaveable { mutableStateOf(false) }
+    var timedValue by rememberSaveable { mutableStateOf(false) }
     val plan = s.plan
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 32.dp),
+    // Yesterday's intensive waits behind the daily course until the learner chooses it again, for this day only.
+    var continuedValue by rememberSaveable { mutableStateOf<String?>(null) }
+    val intensiveKey = "${plan?.id}:${s.today}"
+    val pastIntensive = plan?.mode == PlanMode.INTENSIVE && plan.createdEpochDay < s.today && continuedValue != intensiveKey
+    val openPlan = { planSheetValue = true }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberTabScroll()).padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 32.dp).contentWidth(),
         verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        WeekStrip(rhythm, s.language)
-        heroModel(s, vm, begin, plannedDay, openPaper, shortDiagnostic, resume)?.let { Hero(it, Modifier.rise(1, 28.dp)) }
-        if (s.session?.finished != false) QuickExamRound(s, rhythm.today, shortPractice)
-        TodayMeter(s, rhythm, Modifier.rise(2))
+        WeekStrip(s, rhythm)
+        examIn?.let { ExamSoon(s, it, mistakes, openNotebook, Modifier.rise(1)) }
+        if (away) WelcomeBack(s, shortPractice, Modifier.rise(1))
+        heroModel(s, vm, begin, plannedDay, openPaper, shortDiagnostic, resume, if (pastIntensive) ({ continuedValue = intensiveKey }) else null)
+            ?.let { Hero(it, Modifier.rise(1, 28.dp)) }
+        if (idle && !away && examIn != 0) QuickExamRound(s, rhythm.today, shortPractice)
+        TodayMeter(s, rhythm, openPlan, Modifier.rise(2))
         s.journal?.let { JournalStrip(it, s.language, rhythm.today) }
-        QuickRow(s, vm, begin, { choosePracticeValue = true }, Modifier.rise(3)) { intensiveSheet = true }
-        Drafts(s, vm, resume, Modifier.rise(4))
+        // With nothing fresh left there is nothing to confirm; starting explains why.
+        QuickRow(s, vm, { if (s.timedCheck().isEmpty()) begin(ContentSplit.ASSESSMENT, null) else timedValue = true }, { choosePracticeValue = true }, Modifier.rise(3)) { intensiveSheet = true }
+        Drafts(s, vm, openDraft, Modifier.rise(4))
         RevisionDrafts(s, continueRevision)
         FollowUps(s, followUps)
-        if (plan?.mode == PlanMode.INTENSIVE) {
+        if (mistakes > 0 && examIn == null) MistakesRow(mistakes, s.language, openNotebook)
+        ExportHint(s, vm)
+        if (plan?.mode == PlanMode.INTENSIVE && !pastIntensive) {
             Column(Modifier.rise(5), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 IntensiveTimeline(s, vm, plan)
-                IntensiveSupport(s, vm, begin)
+                IntensiveSupport(s, vm, begin, resume)
                 StudyButton(s.language.label("Back to the daily course", "Вернуться к ежедневному курсу"), { vm.makePlan() }, Modifier.fillMaxWidth(), tone = Tone.Line)
             }
-        } else if (plan != null) Route(s, plan, Modifier.rise(5)) { dayDetail = it }
+        } else if (plan?.mode == PlanMode.COURSE && plan.days.isNotEmpty()) Route(s, plan, openPlan, Modifier.rise(5)) { dayDetail = it }
     }
     if (choosePracticeValue) ExamPracticeSheet(s, rhythm.today,
         adaptive = { choosePracticeValue = false; begin(ContentSplit.PRACTICE, null) },
         focused = { choice -> choosePracticeValue = false; focused(choice) },
         close = { choosePracticeValue = false })
     if (intensiveSheet) IntensiveSheet(s, vm) { intensiveSheet = false }
+    if (planSheetValue) PlanSheet(s, vm) { planSheetValue = false }
+    if (timedValue) {
+        val items = remember(s.history, s.exam, s.papers, s.priorities) { s.timedCheck() }
+        if (items.isNotEmpty()) TimedCheckSheet(s, items, { begin(ContentSplit.ASSESSMENT, null) }) { timedValue = false }
+    }
     val detail = dayDetail
     if (detail != null && plan?.mode == PlanMode.COURSE) DaySheet(s, plan, detail, plannedDay) { dayDetail = null }
 }
 
+/** Moves the shown day at midnight and after a time zone change while the app stays open. */
 @Composable
-internal fun WeekStrip(rhythm: Rhythm, l: Language) {
+internal fun FollowTheDay(vm: StudyViewModel) {
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(vm, owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                vm.refreshDay()
+                // The clock itself can be changed, so midnight is never awaited in one step.
+                delay(vm.untilTomorrow().coerceIn(1_000, 600_000))
+            }
+        }
+    }
+}
+
+@Composable
+internal fun WeekStrip(s: StudyUiState, rhythm: Rhythm) {
+    val l = s.language
     val c = Study.colors
+    val totals = remember(s.attempts, s.exam, rhythm) { StudyRhythm.totals(s.examAttempts, ZoneId.systemDefault(), rhythm.secondsByDay) }
+    var openDayValue by rememberSaveable { mutableStateOf<Long?>(null) }
     val today = LocalDate.ofEpochDay(rhythm.today)
     val monday = today.with(DayOfWeek.MONDAY)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth()) {
         (0L..6L).forEach { offset ->
             val date = monday.plusDays(offset)
             val delayMillis = 30 + offset * 28
@@ -90,9 +134,9 @@ internal fun WeekStrip(rhythm: Rhythm, l: Language) {
             val studied = day in rhythm.secondsByDay
             val isToday = day == rhythm.today
             val future = day > rhythm.today
-            Column(Modifier.semantics(mergeDescendants = true) {
-                contentDescription = "${shortDate(day, l)}: " + if (studied) l.label("studied", "занимались") else l.label("no practice", "без занятий")
-            }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.weight(1f).tapSurface(RoundedCornerShape(16.dp), c.paper, enabled = !future) { openDayValue = day }
+                .semantics { contentDescription = shortDate(day, l) + if (future) "" else ": " + dayLine(totals[day], l) }.padding(vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Meta(date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, l.locale()).take(2), color = if (isToday) c.ink else c.inkSoft)
                 Box(Modifier.popIn(delayMillis, 0.4f).size(38.dp).clip(CircleShape)
                     .background(if (studied) c.marker else if (future) Color.Transparent else c.sunken)
@@ -107,6 +151,7 @@ internal fun WeekStrip(rhythm: Rhythm, l: Language) {
             }
         }
     }
+    openDayValue?.let { day -> StudiedDaySheet(day, totals[day], l) { openDayValue = null } }
 }
 
 /** What the hero offers; [key] names the offer so the card morphs only when the next step really changes. */
@@ -122,7 +167,8 @@ private class HeroModel(
 )
 
 /** Exactly one next step, always in the same place. */
-private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, plannedDay: (Int) -> Unit, openPaper: (String) -> Unit, shortDiagnostic: () -> Unit, resume: () -> Unit): HeroModel? {
+private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, plannedDay: (Int) -> Unit, openPaper: (String) -> Unit, shortDiagnostic: () -> Unit, resume: () -> Unit,
+    continueIntensive: (() -> Unit)?): HeroModel? {
     val l = s.language
     val pack = s.pack ?: return null
     val session = s.session?.takeIf { !it.finished }
@@ -145,6 +191,10 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
             val block = plan.blocks.firstOrNull { !it.completed }
             if (block == null) HeroModel("intensive:${plan.id}:done", l.label("Intensive", "Интенсив"), l.label("Every block done.", "Все блоки пройдены."),
                 l.label("Back to the daily course", "Вернуться к курсу"), { vm.makePlan() })
+            else if (continueIntensive != null) HeroModel("intensive:${plan.id}:earlier", l.label("Intensive", "Интенсив") + ", " + shortDate(plan.createdEpochDay, l),
+                l.label("Unfinished intensive", "Незаконченный интенсив"), l.label("Back to the daily course", "Вернуться к курсу"), { vm.makePlan() },
+                detail = l.label("Your course is saved where you left it.", "Курс сохранён на том же месте."),
+                secondary = l.label("Continue the intensive", "Продолжить интенсив") to continueIntensive)
             else {
                 val label = l.label("Intensive: next block", "Интенсив: следующий блок") + ", " + minutes(block.minutes, l)
                 val priorities = plan.prioritySkillIds.take(3).map(skillName)
@@ -171,6 +221,8 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
                     })
             }
         }
+        // The card for the exam day replaces the usual next step.
+        s.daysToExam == 0 -> null
         !s.profile.diagnosticCompleted -> {
             val remaining = StudyPlanner.remainingDiagnostic(pack, s.exam, s.examAttempts)
             val left = remaining.size
@@ -192,8 +244,8 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
             HeroModel("route", l.label("Next", "Дальше"),
                 if (left != null) l.label("Your route to exam day", "Маршрут до дня экзамена") else l.label("Your 28-day route", "Маршрут на 28 дней"),
                 l.label("Build route", "Составить маршрут"), { vm.makePlan() },
-                detail = if (left != null) l.label("$left days, ${s.profile.dailyMinutes} min a day, shaped by your date, goal and known result.", "$left дн., ${s.profile.dailyMinutes} мин в день с учётом даты, цели и известного результата.")
-                    else l.label("${s.profile.dailyMinutes} min a day. Set an exam date in Settings to fit the route to it.", "${s.profile.dailyMinutes} мин в день. Укажите дату экзамена в настройках, чтобы подстроить маршрут."))
+                detail = if (left != null) l.days(left.toInt()) + ", " + l.label("${s.profile.dailyMinutes} min a day, shaped by your date, goal and known result.", "${s.profile.dailyMinutes} мин в день с учётом даты, цели и известного результата.")
+                    else l.label("${s.profile.dailyMinutes} min a day. Set your exam date and the route will fit it.", "${s.profile.dailyMinutes} мин в день. Укажите дату экзамена, и маршрут подстроится под неё."))
         }
         else -> {
             val done = s.courseProgress[s.exam]?.takeIf { it.planId == plan.id }?.completedDays.orEmpty()
@@ -208,7 +260,8 @@ private fun heroModel(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit,
                     detail = kinds.takeIf { it.isNotEmpty() }?.let { ActivityKind.entries.filter { kind -> kind in it }.joinToString(", ") { kind -> "${kindLabel(kind, l)} ×${it.getValue(kind)}" } })
             } else HeroModel("practice", if (day == null) l.label("Route complete", "Маршрут пройден") else l.label("Practice", "Практика"),
                 l.label("Adaptive practice", "Адаптивная практика"), l.label("Practise", "Практиковаться"), { begin(ContentSplit.PRACTICE, null) },
-                detail = l.label("Picked from your weakest skills and due reviews.", "Подобрано по слабым навыкам и повторениям."))
+                detail = l.label("Picked from your weakest skills and due reviews.", "Подобрано по слабым навыкам и повторениям."),
+                secondary = if (s.nextRouteReady) l.label("Plan the next 28 days", "Спланировать следующие 28 дней") to { vm.nextRoute() } else null)
         }
     }
 }
@@ -232,7 +285,7 @@ private fun Hero(model: HeroModel, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(6.dp))
             StudyButton(m.action, m.onAction, Modifier.fillMaxWidth(), tone = Tone.Marker, arrow = true)
             m.secondary?.let { (text, action) ->
-                Text(text, Modifier.tapSurface(RoundedCornerShape(50), c.hero, onClick = action).padding(vertical = 8.dp, horizontal = 4.dp),
+                Text(text, Modifier.tapSurface(RoundedCornerShape(50), c.hero, onClick = action).padding(vertical = 14.dp, horizontal = 4.dp),
                     style = StudyType.Button.copy(fontSize = 14.sp), color = c.onHeroSoft)
             }
         }
@@ -240,41 +293,55 @@ private fun Hero(model: HeroModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun TodayMeter(s: StudyUiState, rhythm: Rhythm, modifier: Modifier = Modifier) {
+internal fun TodayMeter(s: StudyUiState, rhythm: Rhythm, openPlan: () -> Unit, modifier: Modifier = Modifier) {
     val l = s.language
     val c = Study.colors
     val goal = s.profile.dailyMinutes.coerceAtLeast(1)
     val seconds = rhythm.secondsByDay[rhythm.today] ?: 0
-    val reached = seconds >= goal * 60
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // Lessons and reviews are not answer time, so a finished planned day meets the goal by itself.
+    val dayDone = s.dayDoneToday
+    // Large text needs the whole width, so the countdown moves under the time.
+    val stacked = LocalDensity.current.fontScale >= 1.5f
+    val reached = seconds >= goal * 60 || dayDone != null
+    Row(modifier.fillMaxWidth().tapSurface(RoundedCornerShape(18.dp), c.paper, onClickLabel = l.label("Change plan", "Изменить план"), onClick = openPlan)
+        .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
             val ring by animateColorAsState(if (reached) c.good else c.ink, StudyMotion.fade(300), label = "ring")
-            Ring(seconds.toFloat() / (goal * 60), Modifier.fillMaxSize(), color = ring)
+            Ring(if (reached) 1f else seconds.toFloat() / (goal * 60), Modifier.fillMaxSize(), color = ring)
             if (reached) GlyphIcon(Glyph.Check, Modifier.popIn(500, 0.2f), tint = c.good, size = 18.dp)
         }
         Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+        Column(Modifier.weight(1f)) {
             CountUp(seconds, StudyType.Title, format = { "${clock(it)} / ${minutes(goal, l)}" })
             Meta(l.label("Answer time today", "Время ответов сегодня"))
+            dayDone?.let { Meta(l.label("Day $it done", "День $it пройден"), color = c.good) }
+            if (s.exam.isExam && stacked) Column(Modifier.padding(top = 8.dp)) { ExamCountdown(s.daysToExam, l) }
         }
-        s.profile.examDateEpochDay?.let { date ->
-            val days = date - rhythm.today
-            Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.End) {
-                if (days >= 0) {
-                    CountUp(days.toInt(), StudyType.Numeral.copy(fontSize = 26.sp, lineHeight = 28.sp))
-                    Meta(l.label("days to exam", "дн. до экзамена"))
-                } else Meta(l.label("Exam date passed", "Дата экзамена прошла"))
-            }
-        }
+        if (s.exam.isExam && !stacked) Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.End) { ExamCountdown(s.daysToExam, l) }
     }
 }
 
 @Composable
-private fun QuickRow(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, choose: () -> Unit, modifier: Modifier = Modifier, openIntensive: () -> Unit) {
+private fun ExamCountdown(days: Int?, l: Language) {
+    val c = Study.colors
+    when {
+        days == null -> Text(l.label("Set exam date", "Указать дату"), Modifier.clip(RoundedCornerShape(50)).background(c.sunken).padding(horizontal = 14.dp, vertical = 10.dp),
+            style = StudyType.Button.copy(fontSize = 14.sp), color = c.ink)
+        days > 0 -> {
+            CountUp(days, StudyType.Numeral.copy(fontSize = 26.sp, lineHeight = 28.sp))
+            Meta(l.form(days, "day to exam", "days to exam", "день до экзамена", "дня до экзамена", "дней до экзамена"))
+        }
+        days == 0 -> Meta(l.label("Exam today", "Экзамен сегодня"), color = c.ink)
+        else -> Meta(l.label("Exam date passed", "Дата экзамена прошла"))
+    }
+}
+
+@Composable
+private fun QuickRow(s: StudyUiState, vm: StudyViewModel, timed: () -> Unit, choose: () -> Unit, modifier: Modifier = Modifier, openIntensive: () -> Unit) {
     val l = s.language
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         QuickTile(Glyph.Today, l.label("Practice", "Практика"), l.label("Choose focus", "Выбор темы"), Modifier.weight(1f), choose)
-        QuickTile(Glyph.Clock, l.label("Timed", "На время"), l.label("Fresh items", "Новые задания"), Modifier.weight(1f)) { begin(ContentSplit.ASSESSMENT, null) }
+        QuickTile(Glyph.Clock, l.label("Timed", "На время"), l.label("Fresh items", "Новые задания"), Modifier.weight(1f), timed)
         if (s.plan?.mode == PlanMode.INTENSIVE) QuickTile(Glyph.Calendar, l.label("Course", "Курс"), l.label("Daily route", "Каждый день"), Modifier.weight(1f)) { vm.makePlan() }
         else QuickTile(Glyph.Bolt, l.label("Intensive", "Интенсив"), l.label("2, 4 or 6 h", "2, 4 или 6 ч"), Modifier.weight(1f), onClick = openIntensive)
     }
@@ -296,7 +363,7 @@ private fun QuickTile(glyph: Glyph, title: String, detail: String, modifier: Mod
 @Composable
 fun SectionLabel(title: String, modifier: Modifier = Modifier, trailing: String? = null) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Meta(title, color = Study.colors.ink)
+        Meta(title, Modifier.semantics { heading() }, color = Study.colors.ink)
         Spacer(Modifier.weight(1f))
         trailing?.let { Meta(it) }
     }

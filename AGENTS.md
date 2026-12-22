@@ -28,4 +28,4 @@ Read README.md and docs/DEVELOPMENT.md first. Inspect current source, keep chang
 
 ## Required checks
 
-Create build/, run `python3 tools/release/check_repository.py`, `python3 tools/content/validate_bank.py --report build/content-validation.json`, and `./gradlew :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease` for release work. Keep existing assertions and immutable fixtures. Runtime instrumentation requires model setup; run deterministic data tests separately. Report exact variant/device and evidence limits.
+Create build/, run `python3 tools/release/check_repository.py`, `python3 -m unittest discover -s tools/release/tests`, `python3 tools/content/validate_bank.py --report build/content-validation.json`, and `./gradlew :app:testReleaseUnitTest :app:lintRelease :storage:lintRelease :app:assembleRelease` for release work. Keep existing assertions and immutable fixtures. Runtime instrumentation requires model setup; run deterministic data tests separately. Report exact variant/device and evidence limits.

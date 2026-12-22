@@ -2,21 +2,25 @@ package com.tomilov.stylishsat.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -35,18 +39,7 @@ import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyType
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-
-/** The exact version a saved response answered. Null while an archived package is still being read. */
-@Composable
-fun rememberExercise(s: StudyUiState, vm: StudyViewModel, exam: Exam, id: String, version: Int): Exercise? {
-    val local = s.pack?.exercises?.firstOrNull { it.exam == exam && it.id == id && it.version == version }
-    val found by produceState(local, exam, id, version) {
-        if (value == null) value = try { vm.findExercise(exam, id, version) } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
-    }
-    return local ?: found
-}
 
 private enum class RevisionTab { Check, Revise, Compare }
 
@@ -58,7 +51,8 @@ fun RevisionScreen(s: StudyUiState, vm: StudyViewModel, workId: String, close: (
     val thread = remember(s.revisions, workId) { Revisions.thread(s.revisions.values, workId) }
     val first = thread.firstOrNull()
     if (first == null) { LaunchedEffect(workId) { close() }; return }
-    val exercise = rememberExercise(s, vm, first.exam, first.exerciseId, first.exerciseVersion)
+    val task = rememberSavedExercise(s, vm, first.exam, first.exerciseId, first.exerciseVersion)
+    val exercise = (task as? SavedExercise.Found)?.exercise
     val checklist = remember(exercise, s.pack) { exercise?.let { Revisions.checklist(it, s.pack?.exercises.orEmpty()) }.orEmpty() }
     val saved = thread.filter { it.saved }
     val draft = thread.lastOrNull { !it.saved }
@@ -66,30 +60,33 @@ fun RevisionScreen(s: StudyUiState, vm: StudyViewModel, workId: String, close: (
     var selectedValue by rememberSaveable(workId) { mutableIntStateOf(saved.lastOrNull()?.number ?: 1) }
     val selected = saved.firstOrNull { it.number == selectedValue } ?: saved.lastOrNull() ?: first
     Column(Modifier.fillMaxSize().background(c.paper).statusBarsPadding().imePadding()) {
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphButton(Glyph.Close, l.label("Close", "Закрыть"), close)
             Column(Modifier.weight(1f).padding(horizontal = 6.dp)) {
-                Text(l.label("Check and revise", "Проверка и доработка"), style = StudyType.Strong, color = c.ink)
-                Meta(l.label("${saved.size} saved version(s)", "сохранённых версий: ${saved.size}") + if (draft != null) l.label(", draft open", ", есть черновик") else "", maxLines = 1)
+                Text(l.label("Check and revise", "Проверка и доработка"), Modifier.semantics { heading() }, style = StudyType.Strong, color = c.ink)
+                Meta(l.plural(saved.size, "saved version", "saved versions", "сохранённая версия", "сохранённые версии", "сохранённых версий") + if (draft != null) l.label(", draft open", ", есть черновик") else "", maxLines = 1)
             }
         }
         Segmented(listOf(RevisionTab.Check to l.label("Check", "Проверка"), RevisionTab.Revise to l.label("Revise", "Правка"), RevisionTab.Compare to l.label("Compare", "Сравнение")),
-            tabValue, { tabValue = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), fill = true)
+            tabValue, { tabValue = it }, Modifier.padding(horizontal = 16.dp).contentWidth(), fill = true)
         when (tabValue) {
-            RevisionTab.Check -> CheckTab(s, vm, exercise, checklist, saved, selected, draft, { selectedValue = it }) { vm.review.startNextVersion(workId); tabValue = RevisionTab.Revise }
-            RevisionTab.Revise -> ReviseTab(s, vm, exercise, checklist, saved, draft, workId) { selectedValue = it; tabValue = RevisionTab.Check }
+            RevisionTab.Check -> CheckTab(s, vm, task, checklist, saved, selected, draft, { selectedValue = it }) { vm.review.startNextVersion(workId); tabValue = RevisionTab.Revise }
+            RevisionTab.Revise -> ReviseTab(s, vm, task, checklist, saved, draft, workId) { selectedValue = it; tabValue = RevisionTab.Check }
             RevisionTab.Compare -> CompareTab(s, checklist, saved)
         }
     }
 }
 
 @Composable
-private fun TaskSummary(exercise: Exercise?, l: Language) {
+private fun TaskSummary(task: SavedExercise, l: Language) {
     val c = Study.colors
-    if (exercise == null) {
-        Text(l.label("Loading the task version you answered…", "Загружается версия задания, на которую вы отвечали…"), style = StudyType.Small, color = c.inkSoft)
+    if (task !is SavedExercise.Found) {
+        Text(if (task == SavedExercise.Loading) l.label("Loading the task version you answered…", "Загружается версия задания, на которую вы отвечали…")
+            else l.label("This version of the task is no longer on this device. Your versions are kept and you can keep revising.",
+                "Этой версии задания больше нет на устройстве. Ваши версии сохранены, их можно дорабатывать."), style = StudyType.Small, color = c.inkSoft)
         return
     }
+    val exercise = task.exercise
     Disclosure(l.label("Task", "Задание"), "v${exercise.version}") {
         SelectionContainer { Text(exercise.prompt.studyText(), style = StudyType.Reading.copy(fontSize = 16.sp, lineHeight = 25.sp), color = c.ink) }
         exercise.chart?.let { Chart(it, l) }
@@ -101,28 +98,30 @@ private fun TaskSummary(exercise: Exercise?, l: Language) {
 private fun LengthLine(exercise: Exercise?, text: String, l: Language) {
     val words = AnswerChecker.wordCount(text)
     val target = exercise?.minWords
-    Meta(if (target == null) l.label("$words words", "$words слов") else l.label("$words words, the task asks for at least $target", "$words слов, по заданию нужно не меньше $target"),
+    Meta(if (target == null) l.words(words) else l.words(words) + l.label(", the task asks for at least $target", ", по заданию нужно не меньше $target"),
         color = if (target != null && words < target) Study.colors.warn else Study.colors.inkSoft)
 }
 
 @Composable
 private fun ColumnScope.CheckTab(
-    s: StudyUiState, vm: StudyViewModel, exercise: Exercise?, checklist: List<TaskCheck>, saved: List<WritingRevision>, selected: WritingRevision,
+    s: StudyUiState, vm: StudyViewModel, task: SavedExercise, checklist: List<TaskCheck>, saved: List<WritingRevision>, selected: WritingRevision,
     draft: WritingRevision?, select: (Int) -> Unit, revise: () -> Unit,
 ) {
     val l = s.language
     val c = Study.colors
-    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 24.dp),
+    val exercise = (task as? SavedExercise.Found)?.exercise
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 24.dp).contentWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TaskSummary(exercise, l)
+        TaskSummary(task, l)
         Text(if (!s.exam.isExam) l.label("Read your reply as if you had just received it. Is the message clear and the tone right?",
             "Представьте, что вы получили такой ответ. Понятен ли смысл и подходит ли тон?")
             else l.label("Check your own response against this task first. A missing view, position, comparison or figure is something grammar edits cannot fix.",
             "Сначала сверьте свой ответ с заданием. Пропущенную точку зрения, позицию, сравнение или данные не исправить правкой грамматики."),
             style = StudyType.Small, color = c.inkSoft)
         VersionChips(saved, selected.number, l, select)
-        Disclosure(l.label("Version ${selected.number}", "Версия ${selected.number}"), "${AnswerChecker.wordCount(selected.text)}") {
+        Disclosure(l.label("Version ${selected.number}", "Версия ${selected.number}"), l.words(AnswerChecker.wordCount(selected.text))) {
             SelectionContainer { Text(selected.text, style = StudyType.Reading.copy(fontSize = 16.sp, lineHeight = 25.sp), color = c.ink) }
+            CopyButton(selected.text, l)
         }
         LengthLine(exercise, selected.text, l)
         if (checklist.isEmpty() && exercise != null) Text(l.label("This task has no checklist yet. Compare your response with the prompt line by line.",
@@ -144,7 +143,7 @@ private fun ColumnScope.CheckTab(
         Text(l.label("Use these marks to guide your next draft. Your writing stays ungraded.",
             "Используйте эти отметки для следующей версии. Приложение не оценивает письменные ответы."), style = StudyType.Small, color = c.inkSoft)
     }
-    Column(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).contentWidth()) {
         val next = (saved.lastOrNull()?.number ?: 1) + 1
         StudyButton(if (draft != null) l.label("Continue version $next", "Продолжить версию $next") else l.label("Write version $next", "Написать версию $next"),
             revise, Modifier.fillMaxWidth(), arrow = true)
@@ -153,14 +152,9 @@ private fun ColumnScope.CheckTab(
 
 @Composable
 private fun VersionChips(saved: List<WritingRevision>, selected: Int, l: Language, select: (Int) -> Unit) {
-    val c = Study.colors
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ChipRow {
         saved.forEach { version ->
-            val on = version.number == selected
-            Text(if (version.number == 1) l.label("V1 (submitted)", "V1 (отправлено)") else "V${version.number}",
-                Modifier.tapSurface(RoundedCornerShape(50), if (on) c.ink else c.sunken, role = Role.Tab) { select(version.number) }
-                    .semantics { this.selected = on }.padding(horizontal = 14.dp, vertical = 9.dp),
-                style = StudyType.Button.copy(fontSize = 14.sp), color = if (on) c.paper else c.ink)
+            ChoiceChip(if (version.number == 1) l.label("V1 (submitted)", "V1 (отправлено)") else "V${version.number}", version.number == selected, role = Role.Tab) { select(version.number) }
         }
     }
 }
@@ -168,7 +162,7 @@ private fun VersionChips(saved: List<WritingRevision>, selected: Int, l: Languag
 @Composable
 internal fun MarkChips(mark: CheckMark?, l: Language, choose: (CheckMark?) -> Unit) {
     val c = Study.colors
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(CheckMark.YES to l.label("Yes", "Да"), CheckMark.PARTLY to l.label("Partly", "Частично"), CheckMark.NO to l.label("No", "Нет")).forEach { (value, text) ->
             val on = mark == value
             val fill = when {
@@ -198,11 +192,13 @@ fun checkKindLabel(kind: CheckKind, l: Language): String = when (kind) {
 
 @Composable
 private fun ColumnScope.ReviseTab(
-    s: StudyUiState, vm: StudyViewModel, exercise: Exercise?, checklist: List<TaskCheck>, saved: List<WritingRevision>, draft: WritingRevision?,
+    s: StudyUiState, vm: StudyViewModel, task: SavedExercise, checklist: List<TaskCheck>, saved: List<WritingRevision>, draft: WritingRevision?,
     workId: String, afterSave: (Int) -> Unit,
 ) {
     val l = s.language
     val c = Study.colors
+    val exercise = (task as? SavedExercise.Found)?.exercise
+    var undoingValue by remember(draft?.id) { mutableStateOf(false) }
     val latest = saved.lastOrNull()
     val editor = draft?.let { key(it.id) { rememberTextFieldState(it.text) } }
     if (draft != null) {
@@ -211,9 +207,9 @@ private fun ColumnScope.ReviseTab(
             lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { delay(1000); vm.review.revisionTick(workId, draft.number) } }
         }
     }
-    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 24.dp),
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 24.dp).contentWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TaskSummary(exercise, l)
+        TaskSummary(task, l)
         val focus = latest?.let { Revisions.focus(checklist, it.checks) }.orEmpty()
         if (latest != null && (focus.isNotEmpty() || latest.plan.isNotBlank())) MarginNote {
             Meta(l.label("What to fix first in V${latest.number}", "Что исправить в первую очередь в V${latest.number}"))
@@ -234,9 +230,18 @@ private fun ColumnScope.ReviseTab(
             LengthLine(exercise, editor.text.toString(), l)
             Text(l.label("Saved on this device as you type. Version ${latest?.number ?: 1} stays unchanged.",
                 "Сохраняется на устройстве при вводе. Версия ${latest?.number ?: 1} остаётся без изменений."), style = StudyType.Small, color = c.inkSoft)
+            if (latest != null && editor.text.toString() != latest.text)
+                StudyButton(l.label("Undo all changes", "Отменить все изменения"), { undoingValue = true }, tone = Tone.Quiet, compact = true)
+            if (latest != null && undoingValue) AlertDialog(onDismissRequest = { undoingValue = false }, containerColor = c.paper,
+                title = { Text(l.label("Undo all changes?", "Отменить все изменения?"), style = StudyType.Title, color = c.ink) },
+                text = { Text(l.label("Version ${draft.number} goes back to the text of version ${latest.number}. What you changed since then is removed.",
+                    "Текст версии ${draft.number} снова станет таким, как в версии ${latest.number}. Всё, что вы изменили после неё, удалится."), style = StudyType.Body, color = c.ink) },
+                confirmButton = { TextButton(onClick = { editor.setTextAndPlaceCursorAtEnd(latest.text); undoingValue = false }) {
+                    Text(l.label("Undo changes", "Отменить изменения"), style = StudyType.Button, color = c.bad) } },
+                dismissButton = { TextButton(onClick = { undoingValue = false }) { Text(l.label("Keep editing", "Продолжить правку"), style = StudyType.Button, color = c.ink) } })
         }
     }
-    if (draft != null && editor != null) Column(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+    if (draft != null && editor != null) Column(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).contentWidth()) {
         StudyButton(l.label("Save version ${draft.number}", "Сохранить версию ${draft.number}"), { if (vm.review.saveVersion(workId, draft.number, editor.text.toString())) afterSave(draft.number) },
             Modifier.fillMaxWidth(), enabled = editor.text.isNotBlank() && editor.text.toString() != latest?.text, arrow = true)
     }
@@ -250,7 +255,7 @@ private fun ColumnScope.CompareTab(s: StudyUiState, checklist: List<TaskCheck>, 
     var toValue by rememberSaveable { mutableIntStateOf(saved.lastOrNull()?.number ?: 1) }
     val before = saved.firstOrNull { it.number == fromValue } ?: saved.firstOrNull()
     val after = saved.firstOrNull { it.number == toValue } ?: saved.lastOrNull()
-    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 24.dp),
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 24.dp).contentWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (saved.size < 2 || before == null || after == null) {
             Text(l.label("Save a revised version to compare it with the one you submitted.", "Сохраните исправленную версию, чтобы сравнить её с отправленной."),
@@ -264,7 +269,7 @@ private fun ColumnScope.CompareTab(s: StudyUiState, checklist: List<TaskCheck>, 
         val parts = remember(before.text, after.text) { TextDiff.words(before.text, after.text) }
         val (added, removed) = TextDiff.changedWords(parts)
         Row(Modifier.fillMaxWidth()) {
-            Stat("${AnswerChecker.wordCount(before.text)} → ${AnswerChecker.wordCount(after.text)}", l.label("words", "слов"))
+            Stat("${AnswerChecker.wordCount(before.text)} → ${AnswerChecker.wordCount(after.text)}", l.form(AnswerChecker.wordCount(after.text), "word", "words", "слово", "слова", "слов"))
             Stat("+$added / −$removed", l.label("changed", "изменено"))
         }
         if (checklist.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

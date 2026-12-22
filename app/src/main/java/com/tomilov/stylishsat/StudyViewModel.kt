@@ -9,6 +9,8 @@ import com.tomilov.stylishsat.data.*
 import com.tomilov.stylishsat.domain.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import com.tomilov.stylishsat.curriculum.District
 import com.tomilov.stylishsat.curriculum.RoamFocus
 import kotlinx.coroutines.flow.first
@@ -22,29 +24,38 @@ import java.time.LocalDate
 import java.time.Clock
 import java.util.UUID
 
-class StudyViewModel @JvmOverloads constructor(application: Application, databaseOverride: StudyDatabase? = null, settingsOverride: SettingsStore? = null, clockOverride: Clock? = null) : AndroidViewModel(application) {
+class StudyViewModel @JvmOverloads constructor(application: Application, databaseOverride: StudyDatabase? = null, settingsOverride: SettingsStore? = null, private val clockOverride: Clock? = null) : AndroidViewModel(application) {
     val runtime = com.tomilov.stylishsat.ai.RuntimeServices.get(application)
     val database = databaseOverride ?: StudyDatabase.get(application)
     val contentRepository = ContentRepository(application, database)
     private val settings: SettingsStore = settingsOverride ?: UserSettings(application)
-    private val clock = clockOverride ?: Clock.systemDefaultZone()
+    /** Read again each time, so a flight to another time zone moves the day at once. */
+    private val clock get() = clockOverride ?: Clock.systemDefaultZone()
     private fun today(): Long = LocalDate.now(clock).toEpochDay()
     private fun now(): Long = clock.millis()
     private val mutableState = MutableStateFlow(StudyUiState(today = today()))
     val state = mutableState.asStateFlow()
-    internal val writer = StudyWriter(viewModelScope, database, mutableState)
+    private val damaged = DamagedDatabase.of(application)
+    internal val writer = StudyWriter(viewModelScope, database, mutableState) { damaged.found }
     private val plans = StudyPlans(mutableState, database, writer, ::today, ::finishForNow)
-    val sittings = PaperSessions(mutableState, database, writer, ::now, ::today, ::finishForNow)
+    val sittings = PaperSessions(mutableState, database, writer, ::now, ::today, ::finishForNow) { plans.refreshStoredCourse(it, force = true) }
     val calculator = CalculatorController()
     val review = StudyReview(mutableState, writer, ::now)
-    val backups = StudyBackups(application, database, writer, ::now, state) { restored, before ->
-        loadAll(restored, before)
-        LearningMode.exams.forEach { plans.refreshStoredCourse(it) }
+    private val unreadableRecords = UnreadableRecords(java.io.File(application.noBackupFilesDir, "unreadable"))
+    val backups = StudyBackups(application, database, writer, viewModelScope, ::now, state, unreadableRecords, ::exported, ::restored) { restored, before ->
+        if (before.history.exams == null) loadAll() else loadAll(restored, before)
+        // A restored exam date or course changes the days ahead.
+        LearningMode.exams.forEach { plans.refreshStoredCourse(it, force = "profile:$it" in restored || "course_progress:$it" in restored) }
     }
+    val assist = StudyAssist(viewModelScope, state, runtime.tutorEngine, runtime.speechTranscriber,
+        lessons = { contentRepository.contextFor(it.skillId, it.prompt, it.exam) },
+        saveFeedback = { text, step -> saveFeedback(text, LOCAL_AI, step) }, applyTranscript = ::applyTranscript)
     private var resumingDraftKey: String? = null
+    private val clockWrites = ClockWrites()
 
     init { retryLoad() }
 
+    /** Also called when an answer or a session ends, so work after midnight and the shown day agree. */
     fun refreshDay() {
         val current = today()
         if (state.value.loading || state.value.today == current) return
@@ -52,38 +63,66 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         LearningMode.exams.forEach { plans.refreshStoredCourse(it) }
     }
 
+    /** Milliseconds left of the current day where the learner is. */
+    internal fun untilTomorrow(): Long = clock.let { LocalDate.now(it).plusDays(1).atStartOfDay(it.zone).toInstant().toEpochMilli() - it.millis() }
+
     fun retryLoad() {
         if (state.value.history.exams != null) return
-        mutableState.update { it.copy(loading = true, error = null) }
+        mutableState.update { it.copy(loading = true, loadTrouble = null) }
         viewModelScope.launch {
             try {
+                backups.clearLeftovers()
                 loadAll()
                 LearningMode.exams.forEach { plans.refreshStoredCourse(it) }
                 mutableState.update { it.copy(loading = false) }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (e: Exception) {
-                mutableState.update { it.copy(loading = false, error = e.message ?: "Content could not be loaded") }
+                val trouble = StorageTrouble.of(e, withContext(Dispatchers.IO) { damaged.found })
+                mutableState.update { it.copy(loading = false, loadTrouble = trouble) }
             }
         }
     }
 
     private suspend fun loadAll(restored: Set<String>? = null, before: StudyUiState? = null) {
-        val settings = settings.flow.first()
-        val pack = contentRepository.initialize()
-        val curriculum = contentRepository.curriculum()
-        val records = database.dao().records()
-        val loaded = withContext(Dispatchers.Default) {
-            StudyRecords.decode(pack, curriculum, settings, records).also { it.journal }
+        val stored = settings.flow.first()
+        val first = !stored.languageChosen && !stored.onboarded
+        // If the rest cannot be opened, the page that says so already uses the learner's language and theme.
+        if (state.value.history.exams == null) mutableState.update { it.copy(settings = if (first) stored.copy(language = deviceLanguage()) else stored) }
+        val (pack, curriculum, records) = coroutineScope {
+            val pack = async { contentRepository.initialize() }
+            val curriculum = async { contentRepository.curriculum() }
+            val records = async { database.dao().records() }
+            Triple(pack.await(), curriculum.await(), records.await())
         }
-        mutableState.update { StudyRecords.merge(it, loaded, restored, before).copy(today = today()) }
+        // A first launch follows the device. Anyone who already studied keeps the language they were using.
+        val settings = if (first && records.isEmpty()) stored.copy(language = deviceLanguage()) else stored
+        val loaded = withContext(Dispatchers.Default) {
+            StudyRecords.decode(pack, curriculum, settings, records).also { it.state.journal }
+        }
+        // From here on the app may write under any key, so rows it could not read need their copy first.
+        val (found, lost) = withContext(Dispatchers.IO) { unreadableRecords.keep(loaded.unreadable) to damaged.found }
+        mutableState.update { StudyRecords.merge(it, loaded.state, restored, before).copy(today = today(), unreadable = loaded.unreadable.size,
+            databaseLost = lost, loadTrouble = null) }
+        if (found > 0) notify(unreadableText(found, Language.EN), unreadableText(found, Language.RU))
+    }
+
+    /** The learner has read that the database was replaced; the copy itself stays. */
+    fun databaseLossSeen() {
+        mutableState.update { it.copy(databaseLost = false) }
+        viewModelScope.launch(Dispatchers.IO) { damaged.told() }
     }
 
     fun stopRecording() { runtime.recorder.requestStop() }
     fun clearError() { mutableState.update { it.copy(error = null) } }
+    fun notify(en: String, ru: String, actionLabel: String? = null, onAction: (() -> Unit)? = null) {
+        mutableState.update { it.copy(notice = Notice(if (it.language == Language.RU) ru else en, actionLabel, onAction)) }
+    }
+    /** Only the notice that was shown is dismissed; a newer one stays. */
+    fun dismissNotice(shown: Notice) { mutableState.update { if (it.notice === shown) it.copy(notice = null) else it } }
     fun selectExam(exam: Exam) {
         if (resumingDraftKey != null) return
         mutableState.update { it.copy(settings = it.settings.copy(exam = exam)) }
-        writer.enqueue { settings.exam(exam) }
+        writer.setting { settings.exam(exam) }
     }
     fun prepareLocalAcceleration() {
         viewModelScope.launch { runtime.acceleration.prepare() }
@@ -91,19 +130,39 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
 
     fun selectLanguage(language: Language) {
         mutableState.update { it.copy(settings = it.settings.copy(language = language)) }
-        writer.enqueue { settings.language(language) }
+        writer.setting { settings.language(language) }
     }
     fun setReduceMotion(value: Boolean) {
         mutableState.update { it.copy(settings = it.settings.copy(reduceMotion = value)) }
-        writer.enqueue { settings.reduceMotion(value) }
+        writer.setting { settings.reduceMotion(value) }
     }
-    /** Ends first-run setup. Exam and language were applied live; minutes go through the normal profile save. */
-    fun finishOnboarding(dailyMinutes: Int? = null) {
+    /** Presentation preferences other than mode and language. */
+    fun changeSettings(change: (Settings) -> Settings) {
+        mutableState.update { it.copy(settings = change(it.settings)) }
+        writer.setting { settings.update(change) }
+    }
+    private fun exported(status: BackupStatus.Exported, at: Long, announce: Boolean) {
+        changeSettings { it.copy(lastExportAt = at, lastExportAnswers = status.answers) }
+        if (announce) notify("Copy saved: ${Language.EN.answers(status.answers)}.", "Копия сохранена: ${Language.RU.answers(status.answers)}.")
+    }
+    fun closeExportHint() { val closed = now(); changeSettings { it.copy(exportHintClosedAt = closed) } }
+    private fun restored(before: StudyUiState, status: BackupStatus.Restored) {
+        // The learner has just used a copy, so the reminder to make one can wait.
+        closeExportHint()
+        if (before.history.exams == null || before.settings.onboarded || before.studied) return
+        // Restored from the first page: open the mode that was practised last instead of asking for one.
+        state.value.attempts.maxByOrNull { it.timestampEpochMillis }?.let { selectExam(it.exam) }
+        finishOnboarding()
+        status.text(Language.EN)?.let { notify(it, status.text(Language.RU).orEmpty()) }
+    }
+    /** Ends first-run setup. Exam and language were applied live; minutes and the exam date go through the normal profile save. */
+    fun finishOnboarding(dailyMinutes: Int? = null, examDate: Long? = null) {
         val s = state.value
         if (s.loading) return
-        if (dailyMinutes != null && dailyMinutes != s.profile.dailyMinutes) saveProfile(s.profile.copy(dailyMinutes = dailyMinutes))
+        val profile = s.profile.copy(dailyMinutes = dailyMinutes ?: s.profile.dailyMinutes, examDateEpochDay = examDate ?: s.profile.examDateEpochDay)
+        if (profile != s.profile) saveProfile(profile)
         mutableState.update { it.copy(settings = it.settings.copy(onboarded = true)) }
-        writer.enqueue { settings.onboarded(true) }
+        writer.setting { settings.language(s.language); settings.onboarded(true) }
     }
     fun saveProfile(profile: ExamProfile) {
         mutableState.update { it.copy(profiles = it.profiles + (profile.exam to profile)) }
@@ -111,9 +170,17 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         plans.refreshStoredCourse(profile.exam, force = true)
     }
     fun makePlan(hours: Int? = null) = plans.makePlan(hours)
+    fun nextRoute() = plans.nextRoute()
     fun recalculate(minutes: Int) = plans.recalculate(minutes)
     fun completeBlock(id: String) = plans.completeBlock(id)
 
+    /** Seconds added since this response was last saved belong to today; earlier days keep their share. */
+    private fun bookedTime(session: StudySession): Map<Long, Int> {
+        val exercise = session.exercise ?: return emptyMap()
+        val saved = state.value.drafts[StudyDraft(session.exam, exercise.id, exercise.version, "", session.workId).key]
+        return StudyRhythm.book(saved?.secondsByDay.orEmpty(),
+            session.previousWorkSeconds + session.activeSeconds - (saved?.elapsedSeconds ?: session.previousWorkSeconds), today())
+    }
     private fun snapshotDraft(session: StudySession): StudyDraft? {
         val exercise = session.exercise
         return if (exercise != null && session.result == null && session.activity?.isLesson != true) StudyDraft(
@@ -122,11 +189,12 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             recordingPaths = (session.recordingPaths + listOfNotNull(session.recordingPath)).distinct(),
             timeLimitSeconds = session.timeLimitSeconds, continuedWithoutTimeLimit = session.continuedWithoutTimeLimit,
             reviewGuidanceViewed = session.reviewGuidanceViewed,
-            eliminated = session.eliminated, highlights = session.highlights, note = session.note,
+            eliminated = session.eliminated, highlights = session.highlights, note = session.note, secondsByDay = bookedTime(session),
         ) else null
     }
-    private fun saveSession(session: StudySession, editorStep: String? = null) {
-        val draft = if (session.lessonSeen && !session.finished) snapshotDraft(session) else null
+    /** [submitted] is the closed draft of this step when only its scratch note changed. */
+    private fun saveSession(session: StudySession, editorStep: String? = null, submitted: StudyDraft? = null) {
+        val draft = submitted ?: if (session.lessonSeen && !session.finished) snapshotDraft(session) else null
         val drafts = draftUpdates(session, draft)
         mutableState.update { it.copy(sessions = it.sessions + (session.exam to session), drafts = it.drafts + drafts.associateBy { item -> item.key }) }
         writer.enqueue(editorStep?.let { "editor:$it" }.takeIf { drafts.size <= 1 }) {
@@ -183,11 +251,18 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
 
     /** Stops a batch without grading its current response. Course work is carried by
      * the same remaining-minutes/snapshot contract as an ordinary checkpoint. */
-    fun finishForNow(): Boolean {
+    fun finishForNow(): Boolean = stopRound(dismiss = false)
+
+    /** Also takes the unsubmitted answer off the lists of open work. Nothing is deleted: the same question brings it back.
+     * Course work is always carried to the next day, so it cannot be dismissed. */
+    fun dismissDraft(): Boolean = state.value.session?.courseDay == null && stopRound(dismiss = true)
+
+    private fun stopRound(dismiss: Boolean): Boolean {
+        refreshDay()
         val s = state.value
         val session = s.session ?: return false
         if (s.loading || session.finished || recordingBlocksStop()) return false
-        val draft = snapshotDraft(session)
+        val draft = snapshotDraft(session)?.let { if (dismiss) it.copy(dismissedAt = now()) else it }
         val activities = if (session.courseDay != null && session.activities.isEmpty()) {
             // Older saved days listed exercises without activity records. Give their
             // already stable step/work IDs the same explicit carry representation.
@@ -284,7 +359,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
                 previousWorkSeconds = draft.elapsedSeconds, manualWorkId = workId, resumingDraft = true, startedAt = now(),
                 timeLimitSeconds = draft.timeLimitSeconds, continuedWithoutTimeLimit = draft.continuedWithoutTimeLimit,
                 reviewGuidanceViewed = draft.reviewGuidanceViewed, eliminated = draft.eliminated, highlights = draft.highlights, note = draft.note)
-            val migrated = draft.copy(workId = workId)
+            val migrated = draft.copy(workId = workId, dismissedAt = null)
             val updates = listOfNotNull(draft.takeIf { it.workId == null }?.copy(supersededByWorkId = workId), migrated)
             database.withTransaction {
                 updates.forEach { database.dao().put(StoredRecord("draft:${it.key}", "draft", exam.name, storageJson.encodeToString(it))) }
@@ -342,12 +417,17 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         }
         val pack = s.availablePack ?: return
         val priorities = s.priorities
+        if (mode == ContentSplit.PRACTICE && skillId != null && priorities?.contains(skillId) == false) {
+            mutableState.update { it.copy(error = if (it.language == Language.RU)
+                "В интенсиве другие темы. Вернитесь к ежедневному курсу, чтобы отработать эту."
+            else "The intensive covers other skills. Return to the daily course to practise this one.") }
+            return
+        }
         val exercises = when (mode) {
             ContentSplit.DIAGNOSTIC -> if (shortDiagnostic) ExamPractice.diagnosticSlice(pack, s.exam, s.examAttempts)
                 else StudyPlanner.remainingDiagnostic(pack, s.exam, s.examAttempts).take(16)
             ContentSplit.PRACTICE -> ExamPractice.adaptive(pack, s.journal ?: return, today(), skillId, priorities)
-            ContentSplit.ASSESSMENT -> StudyPlanner.assessment(pack, s.exam, s.examAttempts, limit = 64)
-                .filter { priorities == null || it.skillId in priorities }.take(8)
+            ContentSplit.ASSESSMENT -> s.timedCheck()
         }
         if (exercises.isEmpty()) {
             if (s.paper != null) return reservedMessage()
@@ -357,7 +437,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             return
         }
         val lessons = if (mode == ContentSplit.PRACTICE) exercises.distinctBy { it.skillId }.mapNotNull { item ->
-            ExamPractice.lessonFor(pack.lessons, item, s.journal?.bySkill?.get(item.skillId).orEmpty().size)
+            ExamPractice.lessonFor(pack.lessons, item, ExamPractice.visits(s.journal?.bySkill?.get(item.skillId).orEmpty()))
         } else emptyList()
         saveSession(restoreStep(StudySession(exam = s.exam, mode = mode, exercises = exercises,
             lessonSnapshots = lessons, lessonSeen = mode != ContentSplit.PRACTICE, startedAt = now())))
@@ -414,6 +494,11 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         if (expectedStep != null && session.stepKey != expectedStep) return
         if (state.value.loading || !session.lessonSeen || session.result != null || session.finished || session.answerLockedByTimeLimit) return
         val next = session.copy(activeSeconds = session.activeSeconds + 1)
+        // The screen's own ticks reach Room every few seconds. Nothing but the clock can wait here.
+        if (expectedStep != null && !next.answerLockedByTimeLimit && !clockWrites.due(session, next)) {
+            mutableState.update { it.copy(sessions = it.sessions + (next.exam to next)) }
+            return
+        }
         // Freeze the latest editor text at expiry and recreate its local text state once.
         // A callback from before an applied transcript must never overwrite that revision.
         saveSession(if (next.answerLockedByTimeLimit) next.copy(
@@ -421,6 +506,8 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             draftRevision = next.draftRevision + 1,
         ) else next, editorStep = expectedStep?.takeUnless { next.answerLockedByTimeLimit })
     }
+    /** Writes the seconds that are only on screen: when the app stops and when the learner leaves the session. */
+    fun saveClock() = clockWrites.unsaved(state.value.sessions).forEach { saveSession(it, editorStep = it.stepKey) }
     fun continueWithoutTimeLimit(expectedStep: String) {
         val session = state.value.session ?: return
         if (state.value.loading || session.finished || session.result != null || session.stepKey != expectedStep || !session.answerLockedByTimeLimit) return
@@ -468,11 +555,19 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         if (session.finished || session.result != null || expectedStep != null && expectedStep != session.stepKey) return
         saveSession(session.copy(recordingPath = path, recordingPaths = (session.recordingPaths + listOfNotNull(session.recordingPath) + path).distinct()))
     }
+    /** A take without any sound is not kept as an answer. The latest earlier take is selected again. */
+    fun detachRecording(path: String, expectedStep: String) {
+        val session = state.value.session ?: return
+        if (session.finished || session.result != null || session.stepKey != expectedStep) return
+        val left = session.recordingPaths - path
+        saveSession(session.copy(recordingPaths = left, recordingPath = if (session.recordingPath == path) left.lastOrNull() else session.recordingPath))
+    }
     fun submit(skip: Boolean = false, expectedStep: String? = null) {
         submitChecked(skip, expectedStep, verifiedTake = null)
     }
 
     private fun submitChecked(skip: Boolean, expectedStep: String?, verifiedTake: String?) {
+        refreshDay()
         val s = state.value
         val session = s.session ?: return
         val exercise = session.exercise ?: return
@@ -498,7 +593,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         }
         val result = when {
             skip -> AnswerResult(AnswerStatus.NEEDS_REVIEW, null,
-                LocalizedText("Skipped. You can revisit this later.", "Пропущено. К заданию можно вернуться позже."), "SKIPPED")
+                LocalizedText("Skipped. You can find it in the mistake notebook.", "Пропущено. Задание есть в тетради ошибок."), "SKIPPED")
             exercise.type == ExerciseType.SPEAKING && session.recordingPath != null && session.draft.isBlank() ->
                 AnswerResult(AnswerStatus.NEEDS_REVIEW, null, LocalizedText(
                     "Take saved. Listen once for meaning and once for rhythm.", "Запись сохранена. Сначала проверьте смысл, затем ритм."))
@@ -508,16 +603,17 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             mutableState.update { it.copy(error = result.message.text(s.language)) }; return
         }
         val now = now()
+        val booked = bookedTime(session)
         val attempt = Attempt(
             id = UUID.randomUUID().toString(), exerciseId = exercise.id, exerciseVersion = exercise.version,
             exam = exercise.exam, skillId = exercise.skillId, answer = session.draft, correct = result.correct,
             timestampEpochMillis = now, elapsedSeconds = session.previousWorkSeconds + session.activeSeconds,
             hintsUsed = session.hintsUsed + if (session.reviewGuidanceViewed) 1 else 0,
-            isRepeat = StudyPlanner.isFamiliar(exercise, s.pack!!, s.attempts),
+            isRepeat = StudyPlanner.isFamiliar(exercise, s.pack!!, s.attempts) || exercise in s.exposure,
             errorType = if (skip) "SKIPPED" else result.errorType,
             difficulty = exercise.difficulty, split = exercise.split, expectedSeconds = exercise.expectedSeconds, familyId = exercise.familyId, sourceId = exercise.sourceId, recordingPath = session.recordingPath, localDateEpochDay = today(), workId = session.workId,
             recordingPaths = session.recordingPaths.ifEmpty { listOfNotNull(session.recordingPath) },
-            timeLimitSeconds = session.timeLimitSeconds, continuedWithoutTimeLimit = session.continuedWithoutTimeLimit,
+            timeLimitSeconds = session.timeLimitSeconds, continuedWithoutTimeLimit = session.continuedWithoutTimeLimit, secondsByDay = booked,
         )
         val completedActivity = session.activity?.copy(remainingMinutes = 0)
         val savedSession = session.copy(result = result,
@@ -528,7 +624,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         val draft = StudyDraft(s.exam, exercise.id, exercise.version, session.draft, session.workId,
             session.previousWorkSeconds + session.activeSeconds, session.hintsUsed, session.recordingPath, submitted = true, updatedAt = now(), recordingPaths = session.recordingPaths.ifEmpty { listOfNotNull(session.recordingPath) },
             timeLimitSeconds = session.timeLimitSeconds, continuedWithoutTimeLimit = session.continuedWithoutTimeLimit,
-            reviewGuidanceViewed = session.reviewGuidanceViewed, eliminated = session.eliminated, highlights = session.highlights, note = session.note)
+            reviewGuidanceViewed = session.reviewGuidanceViewed, eliminated = session.eliminated, highlights = session.highlights, note = session.note, secondsByDay = booked)
         mutableState.update { it.copy(history = it.history.plus(listOf(attempt)), sessions = it.sessions + (s.exam to savedSession), drafts = it.drafts + (draft.key to draft)) }
         writer.enqueue {
             database.withTransaction {
@@ -552,6 +648,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
     }
 
     private fun advanceSession(insert: Exercise? = null) {
+        refreshDay()
         val s = state.value
         val current = s.session ?: return
         if (current.finished) return
@@ -566,18 +663,21 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         }
         plans.completeSession(session.copy(finished = true))
     }
-    fun saveFeedback(text: String, source: String = "EXTERNAL_CHATGPT", expectedStep: String? = null) {
+    fun saveFeedback(text: String, source: String = EXTERNAL_FEEDBACK, expectedStep: String? = null) {
         val s = state.value
         if (s.loading) return
         val session = s.session ?: return
         if (expectedStep != null && session.stepKey != expectedStep) return
         val exercise = session.exercise ?: return
         if (text.isBlank()) return
-        val attempt = s.attempts.lastOrNull { it.exerciseId == exercise.id && it.exerciseVersion == exercise.version && it.exam == s.exam }
-        val feedback = Feedback(UUID.randomUUID().toString(), exercise.id, text, source, now(), exerciseVersion = exercise.version, attemptId = attempt?.id, exam = s.exam)
-        mutableState.update { it.copy(feedback = it.feedback + feedback) }
-        writer.persist("feedback:${feedback.id}", "feedback", s.exam, feedback)
-        saveSession(session.copy(externalFeedback = text))
+        val attempt = s.lastAttempt(exercise)
+        if (!s.feedback.hasFeedback(attempt?.id, exercise, source, text)) {
+            val feedback = Feedback(UUID.randomUUID().toString(), exercise.id, text, source, now(), exerciseVersion = exercise.version, attemptId = attempt?.id, exam = s.exam)
+            mutableState.update { it.copy(feedback = it.feedback + feedback) }
+            writer.persist("feedback:${feedback.id}", "feedback", s.exam, feedback)
+        }
+        // The field for feedback from elsewhere comes back as the learner left it. A local answer never goes there.
+        if (source != LOCAL_AI) saveSession(session.copy(externalFeedback = text))
     }
 
     /** A new exam package may have revised or retired a follow-up. Never substitute a different key. */
@@ -629,10 +729,15 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         saveSession(session.copy(highlights = if (sentence in session.highlights) session.highlights - sentence else session.highlights + sentence))
     }
 
-    /** Scratch notes follow the editor; they are kept with the draft, not with the answer. */
+    /** Scratch notes follow the editor; they are kept with the draft, not with the answer. Once the answer is checked,
+     * its submitted draft takes the new note and nothing else. */
     fun sessionNote(text: String, expectedStep: String) {
-        val session = state.value.session?.takeIf { !it.finished && it.stepKey == expectedStep } ?: return
-        if (session.note != text) saveSession(session.copy(note = text), editorStep = expectedStep)
+        val s = state.value
+        val session = s.session?.takeIf { !it.finished && it.stepKey == expectedStep } ?: return
+        if (session.note == text) return
+        val submitted = if (session.result == null) null else s.drafts.values.firstOrNull {
+            it.submitted && it.exam == session.exam && it.workId == session.workId && it.exerciseId == session.exercise?.id }
+        saveSession(session.copy(note = text), editorStep = expectedStep, submitted = submitted?.copy(note = text))
     }
 
     /** Marks a question for later review in the notebook, whatever its result. */
@@ -648,13 +753,13 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         writer.enqueue {
             try {
                 val raw = withContext(Dispatchers.IO) {
-                    getApplication<Application>().contentResolver.openInputStream(uri)!!.use { stream ->
+                    (getApplication<Application>().contentResolver.openInputStream(uri) ?: throw java.io.FileNotFoundException()).use { stream ->
                         val output = java.io.ByteArrayOutputStream()
                         val buffer = ByteArray(8192)
                         while (true) {
                             val size = stream.read(buffer)
                             if (size < 0) break
-                            require(output.size() + size <= 16 * 1024 * 1024) { "Package exceeds 16 MB" }
+                            ImportCheck.size(output.size() + size)
                             output.write(buffer, 0, size)
                         }
                         output.toString("UTF-8")
@@ -662,12 +767,15 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
                 }
                 val pack = contentRepository.importPack(raw)
                 mutableState.update { current ->
-                    StudyRecords.reconcile(current.copy(history = current.history.copy(exams = pack),
-                        error = if (current.language == Language.RU) "Пакет обновлён. История сохранена." else "Package updated. History preserved."))
+                    StudyRecords.reconcile(current.copy(history = current.history.copy(exams = pack)))
                 }
+                notify("Package updated. History preserved.", "Пакет обновлён. История сохранена.")
                 LearningMode.exams.forEach { plans.refreshStoredCourse(it, force = true) }
             } catch (cancelled: CancellationException) { throw cancelled
-            } catch (e: Exception) { mutableState.update { it.copy(error = e.message ?: "Invalid package") } }
+            } catch (e: Exception) { mutableState.update { it.copy(error = importProblem(e, it.language)) } }
         }
     }
 }
+
+private fun deviceLanguage(): Language =
+    if (java.util.Locale.getDefault().language == "ru") Language.RU else Language.EN

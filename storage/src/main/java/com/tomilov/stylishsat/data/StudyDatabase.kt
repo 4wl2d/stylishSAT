@@ -18,6 +18,9 @@ data class RecordStart(val key: String, val kind: String, val exam: String, val 
 data class PackHeader(val id: String, val version: Int, val payloadLength: Int)
 
 private const val PAYLOAD_SLICE_CHARACTERS = 65_536
+/** SQLite walks the text from its start for every slice, and a package is millions of characters long. Even at four bytes a
+ * character this stays below Android's 2 MB cursor window. */
+private const val PACK_SLICE_CHARACTERS = 400_000
 
 @Fts4(tokenizer = FtsOptions.TOKENIZER_UNICODE61)
 @Entity(tableName = "lesson_search")
@@ -59,25 +62,15 @@ interface StudyDao {
     @Query("SELECT substr(payload, :start, :characters) FROM content_packs WHERE id = :id AND version = :version")
     suspend fun packPayloadSlice(id: String, version: Int, start: Int, characters: Int): String
     @Transaction
-    suspend fun pack(id: String, version: Int): StoredPack? {
-        val row = packHeader(id, version) ?: return null
-        val payload = buildString {
-            for (offset in 0 until row.payloadLength step PAYLOAD_SLICE_CHARACTERS) {
-                append(packPayloadSlice(row.id, row.version, offset + 1, PAYLOAD_SLICE_CHARACTERS))
-            }
+    suspend fun pack(id: String, version: Int): StoredPack? = packHeader(id, version)?.let { StoredPack(id, version, packPayload(it)) }
+    suspend fun packPayload(row: PackHeader): String = buildString {
+        for (offset in 0 until row.payloadLength step PACK_SLICE_CHARACTERS) {
+            append(packPayloadSlice(row.id, row.version, offset + 1, PACK_SLICE_CHARACTERS))
         }
-        return StoredPack(row.id, row.version, payload)
     }
     /** Avoid Android CursorWindow's per-row limit without rewriting or compressing existing data. */
     @Transaction
-    suspend fun packs(): List<StoredPack> = packHeaders().map { row ->
-        val payload = buildString {
-            for (offset in 0 until row.payloadLength step PAYLOAD_SLICE_CHARACTERS) {
-                append(packPayloadSlice(row.id, row.version, offset + 1, PAYLOAD_SLICE_CHARACTERS))
-            }
-        }
-        StoredPack(row.id, row.version, payload)
-    }
+    suspend fun packs(): List<StoredPack> = packHeaders().map { StoredPack(it.id, it.version, packPayload(it)) }
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertPack(pack: StoredPack)
     @Query("DELETE FROM lesson_search") suspend fun clearSearch()
     @Insert suspend fun addSearch(rows: List<LessonSearch>)
@@ -102,6 +95,7 @@ abstract class StudyDatabase : RoomDatabase() {
         @Volatile private var instance: StudyDatabase? = null
         fun get(context: Context): StudyDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, StudyDatabase::class.java, "stylishsat.db")
+                .openHelperFactory(DamagedDatabase.keeping(context.applicationContext))
                 .addMigrations(MIGRATION_1_2).build().also { instance = it }
         }
     }

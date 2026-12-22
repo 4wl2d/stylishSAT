@@ -1,0 +1,27 @@
+Libraries in this app under the Apache License 2.0
+
+The full license text follows this list.
+
+AndroidX, Jetpack Compose, Room and DataStore
+Copyright The Android Open Source Project
+https://android.googlesource.com/platform/frameworks/support/
+
+Kotlin, kotlinx.coroutines and kotlinx.serialization
+Copyright JetBrains s.r.o. and Kotlin contributors
+https://github.com/JetBrains/kotlin
+https://github.com/Kotlin/kotlinx.coroutines
+https://github.com/Kotlin/kotlinx.serialization
+
+LiteRT-LM and LiteRT
+Copyright Google LLC and contributors
+https://github.com/google-ai-edge/LiteRT-LM
+https://github.com/google-ai-edge/LiteRT
+
+Guava and Gson, used by LiteRT and LiteRT-LM
+Copyright The Guava Authors and Google Inc.
+https://github.com/google/guava
+https://github.com/google/gson
+
+Okio, used by DataStore
+Copyright Square, Inc.
+https://github.com/square/okio

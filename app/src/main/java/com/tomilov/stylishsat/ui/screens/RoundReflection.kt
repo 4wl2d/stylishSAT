@@ -89,7 +89,7 @@ internal fun RoundTakeaway(s: StudyUiState, session: StudySession, attempts: Lis
     }
     if (session.mode == ContentSplit.DIAGNOSTIC && !s.profile.diagnosticCompleted) {
         val remaining = s.pack?.let { StudyPlanner.remainingDiagnostic(it, s.exam, s.examAttempts) }.orEmpty()
-        Text(l.label("Diagnostic in progress. ${remaining.size} questions left. Your answers are saved.",
+        Text(l.label("Diagnostic in progress. ${l.questions(remaining.size)} left. Your answers are saved.",
             "Диагностика продолжается. Осталось заданий: ${remaining.size}. Ответы сохранены."), style = StudyType.Body, color = c.ink)
     } else next?.let {
         val skill = skills[it.exercises.first().skillId] ?: return@let
@@ -124,7 +124,7 @@ internal fun WritingReflection(
         Text(l.label("Check your draft", "Проверьте черновик"), style = StudyType.Title, color = c.ink)
         if (target != null) {
             if (wordCount < target) {
-                Text(l.label("$wordCount words so far. The task asks for at least $target.",
+                Text(l.label("${l.words(wordCount)} so far. The task asks for at least $target.",
                     "Сейчас слов: $wordCount. По заданию нужно не меньше $target."), color = c.warn, style = StudyType.Strong)
                 Text(if (item.figure != null || item.chart != null) l.label(
                     "Look for a contrast, a stage or a change that your overview needs to explain.",
@@ -132,7 +132,7 @@ internal fun WritingReflection(
                     else l.label("Which point still needs a reason or a concrete example?",
                         "Какую мысль ещё нужно подкрепить доводом или примером?"),
                     color = c.ink, style = StudyType.Body)
-            } else Meta(l.label("$wordCount words, minimum $target", "Слов: $wordCount, минимум $target"))
+            } else Meta(l.label("${l.words(wordCount)}, minimum $target", "Слов: $wordCount, минимум $target"))
         }
         checklist.getOrNull(indexValue)?.let { check ->
             Meta(l.label("Self-check", "Самопроверка") + ": ${indexValue + 1}/${checklist.size}")

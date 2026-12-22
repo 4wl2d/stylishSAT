@@ -8,6 +8,7 @@ import android.util.AtomicFile
 import android.util.Log
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.tomilov.stylishsat.BuildConfig
 import com.tomilov.stylishsat.data.ContentRepository
 import com.tomilov.stylishsat.data.StudyDatabase
 import androidx.test.platform.app.InstrumentationRegistry
@@ -175,7 +176,7 @@ class BackendLatencyBenchmarkTest {
                     val row = BackendLatencyResult(runId, backendName, input.name, repeat, request.excerpts.map { it.sourceId }, prompt.omittedExcerpts, status, failedPhase, failure,
                         appSha, sha(bankBytes), bank.version, exercise.id, exercise.version, sha(answer.toByteArray()),
                         answer, prompt.system, prompt.text, requestSha, ModelCatalog.gemma.sha256,
-                        model.length(), model.lastModified(), "LiteRT-LM0.16.1", Build.FINGERPRINT, Process.myPid(),
+                        model.length(), model.lastModified(), "LiteRT-LM ${BuildConfig.LITERT_LM_VERSION}", Build.FINGERPRINT, Process.myPid(),
                         4096, 512, 512, 32, true, cache.absolutePath,
                         "Fresh Engine per trial; existing disk/OS caches retained. Trial1 is first Engine in this process; no physical-cache-cold claim.",
                         initMillis, (System.nanoTime() - initStart) / 1_000_000, conversationMillis, firstMillis,

@@ -24,14 +24,11 @@ internal class StudyPlans(
         val pack = s.history.exams ?: return
         val selectedPlan = s.plans[exam]
         val old = selectedPlan?.takeIf { it.mode == PlanMode.COURSE } ?: s.dailyPlans[exam] ?: return
-        // A dated route is re-planned once per calendar day so the remaining days always end at the exam.
-        val dated = old.route?.let { it.examDateEpochDay != null && it.computedOnEpochDay != today() } == true
-        if (!force && !dated && old.contentVersion == pack.version && old.plannerVersion == StudyPlanner.CURRENT_PLANNER_VERSION) return
+        // Open days are dated from today, so every course is planned again once per calendar day.
+        val current = old.route?.computedOnEpochDay == today()
+        if (!force && current && old.contentVersion == pack.version && old.plannerVersion == StudyPlanner.CURRENT_PLANNER_VERSION) return
         if (s.sessions[exam]?.let { !it.finished && it.courseDay != null } == true) return
-        val progress = s.courseProgress[exam]?.takeIf { it.planId == old.id }
-        val completed = old.days.filter { it.dayNumber in progress?.completedDays.orEmpty() }
-        val refreshed = StudyPlanner.course(pack, exam, s.history.journal(exam)?.states?.values.orEmpty().toList(), s.attempts, old.createdEpochDay,
-            s.profiles.getValue(exam).dailyMinutes, completed, s.profiles.getValue(exam), today())
+        val refreshed = course(s, exam, pack, old)
         val updateSelected = selectedPlan?.mode == PlanMode.COURSE
         mutableState.update { it.copy(dailyPlans = it.dailyPlans + (exam to refreshed),
             plans = if (updateSelected) it.plans + (exam to refreshed) else it.plans) }
@@ -41,6 +38,19 @@ internal class StudyPlans(
                 if (updateSelected) database.dao().put(StoredRecord("plan:$exam", "plan", exam.name, storageJson.encodeToString(refreshed)))
             }
         }
+    }
+    /** Completed days go in exactly as saved; the route keeps its anchor and continues after the day last closed. */
+    private fun course(s: StudyUiState, exam: Exam, pack: ContentPack, old: StudyPlan?, progress: CourseProgress? = s.courseProgress[exam]): StudyPlan {
+        val profile = s.profiles.getValue(exam)
+        val own = progress?.takeIf { it.planId == old?.id }
+        return StudyPlanner.course(pack, exam, s.history.journal(exam)?.states?.values.orEmpty().toList(), s.attempts, old?.createdEpochDay ?: today(),
+            profile.dailyMinutes, old?.days?.filter { it.dayNumber in own?.completedDays.orEmpty() }.orEmpty(), profile, today(), old?.route, own?.lastClosedOn)
+    }
+    /** A planned day counts as studied when it was not stopped early and holds a lesson, an answer or a saved start. */
+    private fun worked(session: StudySession, s: StudyUiState): Boolean {
+        val work = session.completedWorkIds.values + session.activities.map { it.workId }
+        return !session.stoppedEarly && (session.activities.any { it.isLesson } ||
+            s.attempts.any { it.workId in work && it.errorType != "SKIPPED" } || s.drafts.values.any { it.workId in work && !it.submitted && it.hasWork })
     }
     fun completeSession(finished: StudySession, savedDrafts: List<StudyDraft> = emptyList()) {
         val s = mutableState.value
@@ -69,8 +79,10 @@ internal class StudyPlans(
         } ?: currentCourse
         val progress = session.courseDay?.let { day ->
             oldCourse?.let { course ->
-                val previous = s.courseProgress[s.exam]?.takeIf { it.planId == course.id } ?: CourseProgress(s.exam, course.id)
-                previous.copy(completedDays = (previous.completedDays + day).distinct())
+                val saved = s.courseProgress[s.exam]
+                val previous = saved?.takeIf { it.planId == course.id } ?: CourseProgress(s.exam, course.id, studiedOn = saved?.studiedOn.orEmpty())
+                previous.copy(completedDays = (previous.completedDays + day).distinct(), lastClosedOn = today(),
+                    studiedOn = if (worked(session, s)) (previous.studiedOn + today()).distinct() else previous.studiedOn)
             }
         } ?: s.courseProgress[s.exam]
         val plan = if (s.plan?.mode == PlanMode.INTENSIVE) {
@@ -83,8 +95,7 @@ internal class StudyPlans(
                 ) })
             } else intensive
         } else {
-            val fresh = StudyPlanner.course(s.pack!!, s.exam, s.skillStates, s.attempts, oldCourse?.createdEpochDay ?: today(), profile.dailyMinutes, completedDays = oldCourse?.days?.filter { progress?.planId == oldCourse.id && it.dayNumber in progress.completedDays }.orEmpty(),
-                profile = profile, todayEpochDay = today())
+            val fresh = course(s, s.exam, s.pack!!, oldCourse, progress)
             fresh.copy(days = fresh.days.map { day ->
                 if (progress?.planId == fresh.id && day.dayNumber in progress.completedDays) oldCourse?.days?.find { it.dayNumber == day.dayNumber } ?: day else day
             })
@@ -124,9 +135,7 @@ internal class StudyPlans(
             s = mutableState.value
         }
         val oldCourse = s.plan?.takeIf { it.mode == PlanMode.COURSE } ?: s.dailyPlans[s.exam]
-        val completion = s.courseProgress[s.exam]?.takeIf { it.planId == oldCourse?.id }
-        val plan = if (hours == null) StudyPlanner.course(pack, s.exam, s.skillStates, s.attempts, oldCourse?.createdEpochDay ?: today(), s.profile.dailyMinutes, completedDays = oldCourse?.days?.filter { it.dayNumber in completion?.completedDays.orEmpty() }.orEmpty(),
-            profile = s.profile, todayEpochDay = today())
+        val plan = if (hours == null) course(s, s.exam, pack, oldCourse)
         else StudyPlanner.intensive(pack, s.exam, s.skillStates, today(), hours).let { intensive ->
             if (!s.profile.diagnosticCompleted) intensive
             else {
@@ -146,6 +155,23 @@ internal class StudyPlans(
             database.withTransaction {
                 if (plan.mode == PlanMode.COURSE) database.dao().put(StoredRecord("course_plan:${s.exam}", "course_plan", s.exam.name, json))
                 database.dao().put(StoredRecord("plan:${s.exam}", "plan", s.exam.name, json))
+            }
+        }
+    }
+    /** Another 28 days after a finished route. Answers, drafts and levels carry over; only the day count starts again. */
+    fun nextRoute() {
+        val s = mutableState.value
+        if (s.loading || !s.nextRouteReady) return
+        val plan = course(s, s.exam, s.pack ?: return, old = null)
+        val progress = CourseProgress(s.exam, plan.id, studiedOn = s.courseProgress[s.exam]?.studiedOn.orEmpty())
+        mutableState.update { it.copy(dailyPlans = it.dailyPlans + (s.exam to plan), plans = it.plans + (s.exam to plan),
+            courseProgress = it.courseProgress + (s.exam to progress)) }
+        writer.enqueue {
+            val json = withContext(Dispatchers.Default) { storageJson.encodeToString(plan) }
+            database.withTransaction {
+                database.dao().put(StoredRecord("course_plan:${s.exam}", "course_plan", s.exam.name, json))
+                database.dao().put(StoredRecord("plan:${s.exam}", "plan", s.exam.name, json))
+                database.dao().put(StoredRecord("course_progress:${s.exam}", "course_progress", s.exam.name, storageJson.encodeToString(progress)))
             }
         }
     }

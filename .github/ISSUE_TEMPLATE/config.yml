@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installation and updates
+    url: https://github.com/4wl2d/stylishSAT/blob/main/docs/INSTALL.md
+    about: How to install the APK, update without losing progress and move your data to another device
+  - name: Security problem
+    url: https://github.com/4wl2d/stylishSAT/security/advisories/new
+    about: Report a vulnerability privately

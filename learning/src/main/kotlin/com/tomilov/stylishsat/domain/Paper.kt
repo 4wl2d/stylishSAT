@@ -62,7 +62,7 @@ data class PaperRun(
     val abandoned: Boolean = false,
     val sourceSkillId: String? = null,
     val sourceId: String? = null,
-    /** Current question in a one-at-a-time module. */
+    /** Current question in a one-at-a-time module; in a sheet, a question of the passage or recording that is open. */
     val itemIndex: Int = 0,
     /** Questions marked for review, by [Exercise.versionKey]. */
     val flagged: List<String> = emptyList(),
@@ -75,19 +75,37 @@ data class PaperRun(
     val eliminated: Map<String, List<String>> = emptyMap(),
     val highlights: Map<String, List<Int>> = emptyMap(),
     val notes: Map<String, String> = emptyMap(),
+    /** When the open break began; null outside a break and in sittings saved before breaks followed the wall clock. */
+    val breakStartedAt: Long? = null,
+    /** SAT stages left out because no question remained for them. */
+    val skippedStages: List<String> = emptyList(),
+    /** Seconds each module question was on screen, by [Exercise.versionKey], without the review page. Absent for sheets and older sittings. */
+    val itemSeconds: Map<String, Int> = emptyMap(),
+    /** Seconds each passage or recording of a sheet was open, by [Exercise.sourceId]. */
+    val sourceSeconds: Map<String, Int> = emptyMap(),
 ) {
     val part: PaperPart? get() = parts.getOrNull(partIndex)
+    /** The passage or recording to show when a sheet is reopened. */
+    val openSourceId: String? get() = part?.let { it.exercises.getOrNull(itemIndex) ?: it.exercises.firstOrNull() }?.sourceId
+    /** Every stage this paper set out to have, including those left out. */
+    val stages: List<String> get() = parts.mapNotNull { it.stage } + plannedStages + skippedStages
     val finished: Boolean get() = finishedAt != null
     val active: Boolean get() = !finished && !abandoned
     val exercises: List<Exercise> get() = parts.flatMap { it.exercises }
     fun elapsed(part: PaperPart): Int = elapsedSeconds[part.id] ?: 0
     fun transferElapsed(part: PaperPart): Int = transferElapsedSeconds[part.id] ?: 0
-    /** Seconds left on the part's clock, negative once over; null when the part is untimed. */
-    fun remaining(part: PaperPart): Int? = when {
-        phase == PaperPhase.BREAK -> parts.getOrNull(partIndex - 1)?.breakAfterSeconds?.let { it - breakElapsedSeconds }
-        phase == PaperPhase.TRANSFER && part.transferSeconds > 0 -> part.transferSeconds - transferElapsed(part)
-        else -> part.timeLimitSeconds?.let { it - elapsed(part) }
+    /** Length of the clock that is running now: the break, the check time or the part itself; null when the part is untimed. */
+    fun limit(part: PaperPart): Int? = when {
+        phase == PaperPhase.BREAK -> parts.getOrNull(partIndex - 1)?.breakAfterSeconds
+        phase == PaperPhase.TRANSFER && part.transferSeconds > 0 -> part.transferSeconds
+        else -> part.timeLimitSeconds
     }
+    /** Seconds left on that clock, negative once over. */
+    fun remaining(part: PaperPart): Int? = limit(part)?.let { it - when {
+        phase == PaperPhase.BREAK -> breakElapsedSeconds
+        phase == PaperPhase.TRANSFER && part.transferSeconds > 0 -> transferElapsed(part)
+        else -> elapsed(part)
+    } }
     fun timeUp(part: PaperPart): Boolean = phase != PaperPhase.BREAK && remaining(part)?.let { it <= 0 } == true && part.id !in overtimeParts
     fun answered(part: PaperPart): Int = part.exercises.count { answers[it.versionKey].orEmpty().isNotBlank() }
 }
@@ -98,21 +116,40 @@ data class PaperPartsRecord(val runId: String, val parts: List<PaperPart>)
 
 /** Marking stays with [AnswerChecker]; a sitting only adds how blanks and malformed entries are recorded. */
 object PaperScoring {
-    data class Outcome(val exercise: Exercise, val answer: String, val correct: Boolean?, val errorType: String?, val status: AnswerStatus)
+    /** [attempt] is the saved record this outcome was read from; null while a part is being marked. */
+    data class Outcome(val exercise: Exercise, val answer: String, val correct: Boolean?, val errorType: String?, val status: AnswerStatus,
+        val attempt: Attempt? = null)
 
     data class Raw(val correct: Int, val closed: Int, val answered: Int, val open: Int) {
         val incorrect: Int get() = closed - correct
     }
 
-    fun score(part: PaperPart, answers: Map<String, String>): List<Outcome> = part.exercises.map { exercise ->
-        val answer = answers[exercise.versionKey].orEmpty()
-        if (answer.isBlank()) {
-            // A blank is not evidence of a skill either way, but it is not a correct answer in the raw count.
-            Outcome(exercise, answer, null, "SKIPPED", AnswerStatus.NEEDS_REVIEW)
-        } else {
-            val result = AnswerChecker.check(exercise, answer)
-            if (result.status == AnswerStatus.INVALID) Outcome(exercise, answer, false, result.errorType ?: "INVALID", AnswerStatus.INCORRECT)
+    fun score(part: PaperPart, answers: Map<String, String>): List<Outcome> = part.exercises.map { mark(it, answers[it.versionKey].orEmpty()) }
+
+    private fun mark(exercise: Exercise, answer: String): Outcome {
+        // A blank is not evidence of a skill either way, but it is not a correct answer in the raw count.
+        if (answer.isBlank()) return Outcome(exercise, answer, null, "SKIPPED", AnswerStatus.NEEDS_REVIEW)
+        val result = AnswerChecker.check(exercise, answer)
+        return if (result.status == AnswerStatus.INVALID) Outcome(exercise, answer, false, result.errorType ?: "INVALID", AnswerStatus.INCORRECT)
             else Outcome(exercise, answer, result.correct, result.errorType, result.status)
+    }
+
+    /**
+     * Submitted parts as they were marked at the time. The checker may read more spellings today, but a finished paper keeps
+     * its raw score and agrees with Progress. Only a question without a saved attempt is marked again.
+     */
+    fun recorded(run: PaperRun, history: List<Attempt>): Map<PaperPart, List<Outcome>> {
+        val saved = history.filter { it.runId == run.id }.associateBy { it.exerciseId to it.exerciseVersion }
+        return run.parts.filter { it.id in run.submittedParts }.associateWith { part ->
+            part.exercises.map { exercise ->
+                saved[exercise.id to exercise.version]?.let { attempt ->
+                    Outcome(exercise, attempt.answer, attempt.correct, attempt.errorType, when (attempt.correct) {
+                        true -> AnswerStatus.CORRECT
+                        false -> AnswerStatus.INCORRECT
+                        null -> AnswerStatus.NEEDS_REVIEW
+                    }, attempt)
+                } ?: mark(exercise, run.answers[exercise.versionKey].orEmpty())
+            }
         }
     }
 
@@ -128,12 +165,20 @@ object PaperScoring {
         return List(count) { index -> safe / count + if (index < safe % count) 1 else 0 }
     }
 
+    /** Seconds per question, adding up to the part's clock. Time that belongs to no single question is shared out evenly. */
+    fun seconds(run: PaperRun, part: PaperPart): List<Int> {
+        val total = run.elapsed(part) + run.transferElapsed(part)
+        val measured = part.exercises.map { item -> run.itemSeconds[item.versionKey]?.takeIf { part.oneAtATime } ?: 0 }
+        val rest = total - measured.sum()
+        return if (rest < 0) apportion(total, measured.size) else apportion(rest, measured.size).zip(measured) { share, own -> share + own }
+    }
+
     /** One attempt per question. Familiarity ignores the sitting's own answers, so a fresh passage stays independent evidence. */
     fun attempts(
         run: PaperRun, part: PaperPart, outcomes: List<Outcome>, pack: ContentPack, history: List<Attempt>,
-        now: Long, today: Long, newId: () -> String,
+        now: Long, today: Long, exposure: PaperExposure = PaperExposure.NONE, newId: () -> String,
     ): List<Attempt> {
-        val seconds = apportion(run.elapsed(part) + run.transferElapsed(part), outcomes.size)
+        val seconds = seconds(run, part)
         val limits = part.timeLimitSeconds?.let { apportion(it, outcomes.size) }
         val firstIndex = run.parts.take(run.partIndex).sumOf { it.exercises.size }
         val prior = history.filter { it.runId != run.id }
@@ -142,7 +187,7 @@ object PaperScoring {
             Attempt(
                 id = newId(), exerciseId = exercise.id, exerciseVersion = exercise.version, exam = exercise.exam,
                 skillId = exercise.skillId, answer = outcome.answer, correct = outcome.correct, timestampEpochMillis = now,
-                elapsedSeconds = seconds[index], hintsUsed = 0, isRepeat = StudyPlanner.isFamiliar(exercise, pack, prior),
+                elapsedSeconds = seconds[index], hintsUsed = 0, isRepeat = StudyPlanner.isFamiliar(exercise, pack, prior) || exercise in exposure,
                 errorType = outcome.errorType, difficulty = exercise.difficulty, split = exercise.split,
                 familyId = exercise.familyId, sourceId = exercise.sourceId, expectedSeconds = exercise.expectedSeconds,
                 localDateEpochDay = today, workId = "${run.id}:${exercise.versionKey}", runId = run.id,

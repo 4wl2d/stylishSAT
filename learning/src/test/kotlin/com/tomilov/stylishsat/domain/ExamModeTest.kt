@@ -91,6 +91,20 @@ class ExamModeTest {
         assertTrue(next.exercises.size >= 40)
     }
 
+    @Test fun everyReadingPaperKeepsToFortyQuestionsWhileThePassagesAllowIt() {
+        val seen = mutableListOf<Attempt>()
+        val sizes = mutableListOf<Int>()
+        while (true) {
+            val paper = ExamPapers.ieltsReading(pack, seen) ?: break
+            sizes += paper.exercises.size
+            assertTrue(paper.sourceIds.size <= 4)
+            assertEquals((40 - paper.exercises.size).coerceAtLeast(0), paper.shortfall)
+            seen += paper.exercises.map { Attempt("${sizes.size}-${it.id}", it.id, it.version, Exam.IELTS, it.skillId, "x", false, sizes.size.toLong(),
+                familyId = it.familyId, sourceId = it.sourceId) }
+        }
+        assertEquals(listOf(40, 40, 40, 40, 40, 40, 37), sizes)
+    }
+
     @Test fun ieltsListeningPlaysFourUnseenRecordingsThenGivesTenMinutesToTransfer() {
         val listening = requireNotNull(ExamPapers.ieltsListening(pack, emptyList()))
         assertEquals(4, listening.audioPaths.size); assertEquals(40, listening.exercises.size)

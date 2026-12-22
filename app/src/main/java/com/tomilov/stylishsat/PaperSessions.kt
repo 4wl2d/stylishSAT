@@ -18,6 +18,7 @@ class PaperSessions internal constructor(
     private val now: () -> Long,
     private val today: () -> Long,
     private val finishForNow: () -> Boolean,
+    private val refreshCourse: (Exam) -> Unit,
 ) {
     private val savedParts = mutableSetOf<String>()
 
@@ -52,10 +53,7 @@ class PaperSessions internal constructor(
             s = mutableState.value
         }
         val section = Sections.of(pack, s.exam, skillId = skillId).firstOrNull { it.sourceId == sourceId } ?: return null
-        val part = PaperPart(section.sourceId, section.title, section.exercises,
-            timeLimitSeconds = if (strict) Sections.strictSeconds(section) else null,
-            transferSeconds = if (strict && section.listening) Sections.LISTENING_CHECK_SECONDS else 0)
-        val run = PaperRun(UUID.randomUUID().toString(), s.exam, PaperKind.SECTION, strict, listOf(part), startedAt = now(),
+        val run = PaperRun(UUID.randomUUID().toString(), s.exam, PaperKind.SECTION, strict, listOf(Sections.part(section, strict)), startedAt = now(),
             sourceSkillId = skillId, sourceId = sourceId)
         savePaper(run)
         return run.id
@@ -78,19 +76,13 @@ class PaperSessions internal constructor(
             if (!finishForNow()) return null
             s = mutableState.value
         }
-        val stages = if (kind == PaperKind.SAT) ExamPapers.satStages(satSections) else emptyList()
-        val parts = when (kind) {
-            PaperKind.SAT -> listOf(ExamPapers.satModule(pack, s.attempts, stages.first(), null))
-            PaperKind.IELTS_READING -> listOfNotNull(ExamPapers.ieltsReading(pack, s.attempts))
-            PaperKind.IELTS_LISTENING -> listOfNotNull(ExamPapers.ieltsListening(pack, s.attempts))
-            PaperKind.IELTS_WRITING -> ExamPapers.ieltsWriting(pack, s.attempts)
-            PaperKind.SECTION -> emptyList()
-        }.filter { it.exercises.isNotEmpty() }
-        if (parts.isEmpty()) {
+        val built = ExamPapers.open(kind, satSections, pack, s.attempts, s.exposure)
+        if (built.parts.isEmpty()) {
             mutableState.update { it.copy(error = if (it.language == Language.RU) "Для этой части не осталось новых заданий." else "No unseen items remain for this paper.") }
             return null
         }
-        val run = PaperRun(UUID.randomUUID().toString(), exam, kind, strict = true, parts = parts, startedAt = now(), plannedStages = stages.drop(1))
+        val run = PaperRun(UUID.randomUUID().toString(), exam, kind, strict = true, parts = built.parts, startedAt = now(),
+            plannedStages = built.planned, skippedStages = built.skipped)
         savePaper(run)
         return run.id
     }
@@ -115,12 +107,22 @@ class PaperSessions internal constructor(
     }
 
     /** Ends a break early or after its clock; the next module starts with its own clock. */
-    fun endBreak(runId: String) {
-        val run = livePaper(runId)?.takeIf { it.phase == PaperPhase.BREAK } ?: return
-        savePaper(run.copy(phase = PaperPhase.WORKING))
-    }
+    fun endBreak(runId: String) = change(runId) { endBreak() }
+
+    /** Remembers which passage or recording of a sheet is open, for reopening it and for the time spent on it. */
+    fun paperOpenSource(runId: String, sourceId: String) = change(runId) { openSource(sourceId) }
+
+    /** Call when the learner starts a recording: its questions open. The end of a recording moves nobody. */
+    fun paperStartRecording(runId: String, path: String) = change(runId) { startRecording(path) }
 
     private fun livePaper(runId: String): PaperRun? = mutableState.value.papers[runId]?.takeIf { it.active && it.exam == mutableState.value.exam && !mutableState.value.loading }
+
+    /** Applies one transition from the learning module; an unchanged sitting is not written again. */
+    private fun change(runId: String, transition: PaperRun.() -> PaperRun) {
+        val run = livePaper(runId) ?: return
+        val next = run.transition()
+        if (next !== run) savePaper(next)
+    }
 
     fun paperAnswer(runId: String, versionKey: String, text: String) {
         val run = livePaper(runId) ?: return
@@ -129,69 +131,23 @@ class PaperSessions internal constructor(
         savePaper(run.copy(answers = run.answers + (versionKey to text)))
     }
 
-    fun paperTick(runId: String, partId: String) {
-        val run = livePaper(runId) ?: return
-        val part = run.part?.takeIf { it.id == partId } ?: return
-        if (run.phase == PaperPhase.BREAK) {
-            if ((run.remaining(part) ?: 0) > 0) savePaper(run.copy(breakElapsedSeconds = run.breakElapsedSeconds + 1))
-            return
-        }
-        if (run.timeUp(part)) return
-        val next = when (run.phase) {
-            PaperPhase.WORKING -> run.copy(elapsedSeconds = run.elapsedSeconds + (part.id to run.elapsed(part) + 1))
-            PaperPhase.TRANSFER -> run.copy(transferElapsedSeconds = run.transferElapsedSeconds + (part.id to run.transferElapsed(part) + 1))
-            PaperPhase.BREAK, PaperPhase.FINISHED -> return
-        }
-        savePaper(next)
-    }
+    fun paperTick(runId: String, partId: String) = change(runId) { tick(partId, now()) }
 
     /** Keep working after the clock. The extra time is recorded; the answers remain ordinary evidence. */
-    fun paperOvertime(runId: String) {
-        val run = livePaper(runId) ?: return
-        val part = run.part ?: return
-        if (part.id !in run.overtimeParts) savePaper(run.copy(overtimeParts = run.overtimeParts + part.id))
-    }
+    fun paperOvertime(runId: String) = change(runId) { workOvertime() }
 
-    /** One playback position per recording. Under exam conditions a finished recording cannot restart; after the last one the check time begins. */
-    fun paperAudio(runId: String, path: String, positionMs: Long, completed: Boolean) {
-        val run = livePaper(runId) ?: return
-        val part = run.part ?: return
-        if (path !in part.audioPaths) return
-        val previous = run.audio[path] ?: AudioProgress()
-        if (run.strict && previous.completed) return
-        val progress = AudioProgress(positionMs.coerceAtLeast(0), previous.completed || completed, true)
-        if (progress == previous) return
-        val audio = run.audio + (path to progress)
-        val allPlayed = part.audioPaths.all { audio[it]?.completed == true }
-        val phase = if (run.strict && allPlayed && run.phase == PaperPhase.WORKING && part.transferSeconds > 0) PaperPhase.TRANSFER else run.phase
-        savePaper(run.copy(audio = audio, phase = phase))
-    }
+    /** One playback position per recording. [playing] marks a report from a clip that is still running, which practice saves less often. */
+    fun paperAudio(runId: String, path: String, positionMs: Long, completed: Boolean, playing: Boolean = false) =
+        change(runId) { heard(path, positionMs, completed, playing) }
 
-    /** Marks the current part, saves one attempt per question and moves on; the last part finishes the sitting. */
-    fun submitPaperPart(runId: String) {
+    /** Marks the named part, saves one attempt per question and moves on; the last part finishes the sitting. */
+    fun submitPaperPart(runId: String, partId: String) {
         val s = mutableState.value
         val run = livePaper(runId) ?: return
-        val pack = s.pack ?: return
-        val part = run.part ?: return
-        if (part.id in run.submittedParts) return
-        val outcomes = PaperScoring.score(part, run.answers)
-        val attempts = PaperScoring.attempts(run, part, outcomes, pack, s.attempts, now(), today()) { UUID.randomUUID().toString() }
-        // A SAT second module is assembled only now, from the first module's raw result.
-        val stage = run.plannedStages.firstOrNull()
-        val built = stage?.let {
-            val route = if (it.endsWith("2")) ExamPapers.route(outcomes) else null
-            ExamPapers.satModule(pack, s.attempts + attempts, it, route, run.exercises).takeIf { module -> module.exercises.isNotEmpty() }
-        }
-        val parts = run.parts + listOfNotNull(built)
-        val last = run.partIndex + 1 >= parts.size
-        val next = run.copy(parts = parts, plannedStages = if (built != null) run.plannedStages.drop(1) else emptyList(),
-            submittedParts = run.submittedParts + part.id,
-            partIndex = if (last) run.partIndex else run.partIndex + 1,
-            phase = when { last -> PaperPhase.FINISHED; part.breakAfterSeconds > 0 -> PaperPhase.BREAK; else -> PaperPhase.WORKING },
-            itemIndex = 0, reviewing = false, breakElapsedSeconds = 0,
-            finishedAt = if (last) now() else null)
+        val time = now()
+        val (next, attempts) = run.submit(partId, s.pack ?: return, s.attempts, s.exposure, time, today()) { UUID.randomUUID().toString() } ?: return
         // Questions marked for review in this part stay marked in the notebook after the sitting.
-        val newMarks = part.exercises.filter { it.versionKey in run.flagged }.map { ReviewMark("${run.id}:${it.versionKey}", run.exam, true, now()) }
+        val newMarks = run.part?.exercises.orEmpty().filter { it.versionKey in run.flagged }.map { ReviewMark("${run.id}:${it.versionKey}", run.exam, true, time) }
         mutableState.update { it.copy(history = it.history.plus(attempts), papers = it.papers + (next.id to next), marks = it.marks + newMarks.associateBy { mark -> mark.workId }) }
         writer.enqueue {
             val records = withContext(Dispatchers.Default) {
@@ -202,12 +158,14 @@ class PaperSessions internal constructor(
             }
             database.withTransaction { records.forEach { database.dao().put(it) } }
         }
+        if (next.finished) refreshCourse(run.exam)
     }
 
     /** Leaves an unsubmitted sitting without marking it. Its typed answers stay in the saved record. */
     fun abandonPaper(runId: String) {
         val run = livePaper(runId) ?: return
-        savePaper(run.copy(abandoned = true))
+        savePaper(run.abandon())
+        if (run.submittedParts.isNotEmpty()) refreshCourse(run.exam)
     }
 
     fun paperEliminate(runId: String, versionKey: String, option: String) {

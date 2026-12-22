@@ -1,0 +1,37 @@
+name: Android SDK
+description: Install the exact platform, build tools, NDK and CMake that the project builds with
+inputs:
+  packages:
+    description: More sdkmanager packages to install, separated by spaces
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Set up Android SDK command-line tools
+      uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      with:
+        cmdline-tools-version: '14742923'
+        packages: ''
+        log-accepted-android-sdk-licenses: false
+    # The runner image already has the platform and build tools, but neither of these.
+    - name: Restore NDK and CMake
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
+          ${{ env.ANDROID_HOME }}/cmake/3.22.1
+        key: ${{ runner.os }}-ndk-28.2.13676358-cmake-3.22.1
+    - name: Install pinned Android components
+      shell: bash
+      env:
+        MORE_PACKAGES: ${{ inputs.packages }}
+      run: |
+        read -ra more <<< "$MORE_PACKAGES"
+        for attempt in 1 2 3; do
+          if sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1' "${more[@]}"; then
+            exit 0
+          fi
+          echo "::warning::Android SDK installation failed on attempt $attempt of 3"
+          sleep $((attempt * 10))
+        done
+        exit 1

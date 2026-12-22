@@ -18,6 +18,7 @@ internal object DurationCoursePlanner {
     fun create(
         pack: ContentPack, exam: Exam, states: List<SkillState>, attempts: List<Attempt>,
         start: Long, budget: Int, completed: List<PlanDay>, profile: ExamProfile? = null, today: Long = start,
+        previous: CourseRoute? = null, lastFinished: Long? = null,
     ): StudyPlan {
         require(budget in 5..360)
         require(completed.all { it.dayNumber > 0 } && completed.map { it.dayNumber }.distinct().size == completed.size)
@@ -25,10 +26,17 @@ internal object DurationCoursePlanner {
         val frozen = completed.associateBy { it.dayNumber }
         val byId = pack.exercises.associateBy { it.id }
         val byState = states.associateBy { it.skillId }
-        val ranked = StudyPlanner.rankedSkills(pack, exam, states, start)
+        val completedThrough = completed.maxOfOrNull { it.dayNumber } ?: 0
+        // Open days continue after the last finished one and never lie in the past, so a break moves them to today and later.
+        // A day closed while the clock was ahead counts as closed today once the clock is right again.
+        val next = maxOf(today, (lastFinished?.coerceAtMost(today) ?: completed.maxOfOrNull { it.epochDay })?.plus(1) ?: start)
+        fun date(day: Int) = next + day - completedThrough
+        val ranked = StudyPlanner.rankedSkills(pack, exam, states, next)
         // Length, phases and focus follow the exam date, goal and known result; without a future date this is the original 28 days.
-        val route = CourseRoutes.of(exam, profile, start, today, completed.maxOfOrNull { it.dayNumber } ?: 0, ranked)
+        val route = CourseRoutes.of(exam, profile, start, today, next, completedThrough, ranked, previous)
         val courseDays = route.days
+        // Work that does not fit before a known exam is not planned after it. Its draft stays with the learner.
+        val lastDay = if (route.pace == RoutePace.OPEN) Int.MAX_VALUE else courseDays
         val newTopics = if (route.focusSkillIds.isEmpty()) ranked else ranked.filter { it.id in route.focusSkillIds }
         var phase: RoutePhaseKind? = null
         val lessons = pack.lessons.groupBy { it.skillId }
@@ -59,7 +67,7 @@ internal object DurationCoursePlanner {
         val remainingSkills = ranked.filter { it.id !in coveredCheckSkills }
         val freshChecks = StudyPlanner.assessment(pack.copy(skills = remainingSkills), exam, attempts, remainingSkills.size).associateBy { it.skillId }
         val checks = remainingSkills.mapNotNull { skill -> pendingChecks[skill.id]?.exerciseSnapshot ?: freshChecks[skill.id] }
-        val checkDays = requiredCheckDays(checks, budget, pendingChecks.mapValues { it.value.remainingMinutes }).coerceIn(1, courseDays)
+        val checkDays = requiredCheckDays(checks, budget, pendingChecks.mapValues { it.value.remainingMinutes }).coerceIn(1, courseDays.coerceAtLeast(1))
         val startedCheckDay = completed.filter { day -> day.activities.any { it.kind == ActivityKind.ASSESSMENT } }.minOfOrNull { it.dayNumber - 1 }
         // Final checks belong just before the exam; when the exam is beyond the planning horizon they are not placed yet.
         val assessmentStart = if (route.capped) startedCheckDay ?: courseDays else minOf(courseDays - checkDays, startedCheckDay ?: courseDays)
@@ -90,7 +98,7 @@ internal object DurationCoursePlanner {
                 var reviewTopics = 0
                 if (future > day) {
                     ranked.filter { skill -> skill.id != item.skillId &&
-                        (due[skill.id] ?: byState[skill.id]?.nextReviewEpochDay)?.let { it <= start + future } == true
+                        (due[skill.id] ?: byState[skill.id]?.nextReviewEpochDay)?.let { it <= date(future) } == true
                     }.take(3).forEach { skill ->
                         val reviewItem = source(skill.id, emptySet()) ?: return@forEach
                         val reviewLesson = if (open(reviewItem)) lessons[skill.id].orEmpty().firstOrNull() else null
@@ -100,7 +108,7 @@ internal object DurationCoursePlanner {
                             reviewTopics++
                             val stage = ((stages[skill.id] ?: byState[skill.id]?.reviewStep ?: 0) + 1).coerceAtMost(3)
                             stages[skill.id] = stage
-                            due[skill.id] = start + future + StudyPlanner.reviewIntervalsDays[stage]
+                            due[skill.id] = date(future) + StudyPlanner.reviewIntervalsDays[stage]
                         }
                     }
                 }
@@ -151,10 +159,10 @@ internal object DurationCoursePlanner {
                 last.kind == ActivityKind.LESSON && last.workId !in completedWork ||
                 last.kind == ActivityKind.REVIEW && last.remainingMinutes > 0
         }
-        val minimumDays = maxOf(courseDays, (completed.maxOfOrNull { it.dayNumber } ?: 0) + if (unresolvedWork || checks.isNotEmpty()) 1 else 0)
+        val minimumDays = maxOf(courseDays, completedThrough + if (unresolvedWork || checks.isNotEmpty()) 1 else 0)
         val result = mutableListOf<PlanDay>()
         var day = 0
-        while (day < minimumDays || queue.isNotEmpty()) {
+        while (day < lastDay && (day < minimumDays || queue.isNotEmpty())) {
             phase = route.phaseOn(day + 1)
             val plannedDay = run {
             frozen[day + 1]?.let { old ->
@@ -203,14 +211,14 @@ internal object DurationCoursePlanner {
                     if (work.kind == ActivityKind.LESSON) work.lessonId?.let(taught::add)
                     if (work.kind == ActivityKind.PRACTICE) {
                         if (introduced.add(work.exercise.skillId) && work.exercise.skillId !in reviewDue) {
-                            reviewDue[work.exercise.skillId] = start + day + 1
+                            reviewDue[work.exercise.skillId] = date(day) + 1
                             reviewStage[work.exercise.skillId] = 0
                         }
                     }
                     if (work.kind == ActivityKind.REVIEW || work.id.contains("/review-")) {
                         val stage = ((reviewStage[work.exercise.skillId] ?: byState[work.exercise.skillId]?.reviewStep ?: 0) + 1).coerceAtMost(3)
                         reviewStage[work.exercise.skillId] = stage
-                        reviewDue[work.exercise.skillId] = start + day + StudyPlanner.reviewIntervalsDays[stage]
+                        reviewDue[work.exercise.skillId] = date(day) + StudyPlanner.reviewIntervalsDays[stage]
                     }
                 }
             }
@@ -219,7 +227,7 @@ internal object DurationCoursePlanner {
                 // do not create a new answer attempt or inflate mastery.
                 ranked.filter { skill ->
                     val due = reviewDue[skill.id] ?: byState[skill.id]?.nextReviewEpochDay
-                    due != null && due <= start + day && queue.none { it.exercise.skillId == skill.id }
+                    due != null && due <= date(day) && queue.none { it.exercise.skillId == skill.id }
                 }.take(3).forEach { skill ->
                     val item = source(skill.id, dayItems) ?: return@forEach
                     val lesson = if (open(item)) lessons[skill.id].orEmpty().firstOrNull() else null
@@ -265,7 +273,7 @@ internal object DurationCoursePlanner {
                     if (available > 0) allocate(Work("$id/final-review-${item.id}-$day", item, ActivityKind.REVIEW, minOf(5, available)), minOf(5, available))
                 }
             }
-            PlanDay(day + 1, start + day, budget, daySkills.toList(), activities.map { it.exerciseId }.distinct(),
+            PlanDay(day + 1, date(day), budget, daySkills.toList(), activities.map { it.exerciseId }.distinct(),
                 activities.any { it.kind == ActivityKind.REVIEW }, activities, activities.isEmpty())
             }
             result += plannedDay
