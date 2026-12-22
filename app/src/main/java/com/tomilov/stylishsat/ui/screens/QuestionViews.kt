@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,15 +86,20 @@ fun QuestionNumber(number: Int, state: Mark = Mark.Todo) {
     }
 }
 
-/** Pick one key from the group's list, or one fixed label such as NOT GIVEN. */
+/**
+ * Pick one key from the group's list, or one fixed label such as NOT GIVEN. With a [clearLabel] the chosen key can be tapped again
+ * to go back to a blank, which is recorded differently from a wrong answer.
+ */
 @Composable
-fun KeyChips(exercise: Exercise, selected: String, enabled: Boolean, modifier: Modifier = Modifier, keys: List<String> = exercise.options, onPick: (String) -> Unit) {
+fun KeyChips(exercise: Exercise, selected: String, enabled: Boolean, modifier: Modifier = Modifier, keys: List<String> = exercise.options,
+    clearLabel: String? = null, onPick: (String) -> Unit) {
     val c = Study.colors
     FlowRow(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         keys.forEach { option ->
             val on = option == selected
             Box(Modifier.heightIn(min = 44.dp).widthIn(min = 44.dp)
-                .tapSurface(RoundedCornerShape(12.dp), if (on) c.ink else c.raised, enabled, BorderStroke(1.dp, if (on) c.ink else c.line), role = Role.RadioButton) { onPick(option) }
+                .tapSurface(RoundedCornerShape(12.dp), if (on) c.ink else c.raised, enabled, BorderStroke(1.dp, if (on) c.ink else c.line), role = Role.RadioButton,
+                    onClickLabel = clearLabel.takeIf { on }) { onPick(if (on && clearLabel != null) "" else option) }
                 .semantics { this.selected = on; contentDescription = optionLabel(exercise, option) }
                 .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                 Text(option, style = StudyType.Mono.copy(fontSize = 15.sp), color = if (on) c.paper else c.ink)
@@ -102,26 +108,32 @@ fun KeyChips(exercise: Exercise, selected: String, enabled: Boolean, modifier: M
     }
 }
 
-/** Compact option rows for ordinary multiple choice inside a section or module; options can be struck out while thinking. */
+/** Compact option rows for ordinary multiple choice in a paper. Options can be struck out while thinking, and a second tap clears the choice. */
 @Composable
-fun ChoiceList(exercise: Exercise, selected: String, enabled: Boolean, eliminated: List<String> = emptyList(), eliminating: Boolean = false,
+fun ChoiceList(exercise: Exercise, selected: String, enabled: Boolean, l: Language, eliminated: List<String> = emptyList(), eliminating: Boolean = false,
     eliminate: (String) -> Unit = {}, onPick: (String) -> Unit) {
     val c = Study.colors
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val clearLabel = l.label("Clear answer", "Снять ответ")
+    val struckLabel = l.label("Eliminated", "Вычеркнуто")
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         exercise.options.forEachIndexed { index, option ->
             val on = option == selected
             val struck = option in eliminated
+            val letter = 'A' + index
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .tapSurface(RoundedCornerShape(14.dp), if (on) c.sunken else c.raised, enabled, BorderStroke(if (on) 2.dp else 1.dp, if (on) c.ink else c.line), role = Role.RadioButton) {
-                    if (struck) eliminate(option)
-                    onPick(option)
+                .tapSurface(RoundedCornerShape(14.dp), if (on) c.sunken else c.raised, enabled, BorderStroke(if (on) 2.dp else 1.dp, if (on) c.ink else c.line), role = Role.RadioButton,
+                    onClickLabel = clearLabel.takeIf { on }) {
+                    if (struck && !on) eliminate(option)
+                    onPick(if (on) "" else option)
                 }
-                .semantics { this.selected = on }
+                .semantics { this.selected = on; if (struck) stateDescription = struckLabel }
                 .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${'A' + index}", Modifier.width(26.dp), style = StudyType.Mono, color = c.inkSoft)
+                Text("$letter", Modifier.width(26.dp), style = StudyType.Mono, color = c.inkSoft)
                 Text(option.studyText(), Modifier.weight(1f), style = if (struck) StudyType.Body.copy(textDecoration = TextDecoration.LineThrough) else StudyType.Body,
                     color = if (struck) c.inkFaint else c.ink)
-                if (eliminating && enabled) GlyphButton(Glyph.Strike, "${'A' + index}", { eliminate(option) }, tint = if (struck) c.ink else c.inkSoft, size = 40.dp)
+                if (eliminating && enabled) GlyphButton(Glyph.Strike,
+                    if (struck) l.label("Restore choice $letter", "Вернуть вариант $letter") else l.label("Eliminate choice $letter", "Вычеркнуть вариант $letter"),
+                    { eliminate(option) }, tint = if (struck) c.ink else c.inkSoft)
             }
         }
     }
