@@ -8,7 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -290,13 +292,13 @@ private fun PaperQuestion(run: PaperRun, exercise: Exercise, number: Int, enable
 /** Choice rows, a key grid for shared lists, a one-line field or an essay editor. The editor owns its text. */
 @Composable
 private fun AnswerInput(exercise: Exercise, saved: String, enabled: Boolean, number: Int, l: Language, open: Boolean,
-    eliminated: List<String> = emptyList(), eliminating: Boolean = false, eliminate: (String) -> Unit = {}, answer: (String) -> Unit) {
+    eliminated: List<String> = emptyList(), eliminating: Boolean = false, eliminate: (String) -> Unit = {}, editor: TextFieldState? = null, answer: (String) -> Unit) {
     when {
         exercise.usesGroupList() -> KeyChips(exercise, saved, enabled, onPick = answer)
         exercise.labelChoices.isNotEmpty() -> KeyChips(exercise, saved, enabled, keys = exercise.labelChoices, onPick = answer)
         exercise.type == ExerciseType.MULTIPLE_CHOICE -> ChoiceList(exercise, saved, enabled, eliminated, eliminating, eliminate, answer)
         else -> {
-            val state = rememberTextFieldState(initialText = saved)
+            val state = editor ?: rememberTextFieldState(initialText = saved)
             LaunchedEffect(state) { snapshotFlow { state.text.toString() }.collect { answer(it) } }
             val unreadable = AnswerChecker.unreadable(exercise, state.text.toString())
             if (exercise.type == ExerciseType.NUMERIC && enabled) NumberKeys(state, l, Modifier.padding(bottom = 6.dp))
@@ -330,12 +332,15 @@ private fun ColumnScope.ModuleView(run: PaperRun, part: PaperPart, vm: StudyView
     val index = run.itemIndex.coerceIn(0, total - 1)
     val exercise = part.exercises[index]
     val flagged = exercise.versionKey in run.flagged
-    var toolValue by remember(exercise.versionKey) { mutableStateOf<WorkTool?>(null) }
+    var toolValue by rememberSaveable(exercise.versionKey) { mutableStateOf<WorkTool?>(null) }
     var eliminatingValue by rememberSaveable(run.id) { mutableStateOf(false) }
     var highlightingValue by rememberSaveable(run.id) { mutableStateOf(false) }
+    // Shared with the calculator, which can put its result into the field.
+    val editor = key(run.id, exercise.versionKey) { rememberTextFieldState(initialText = run.answers[exercise.versionKey].orEmpty()) }
     when (toolValue) {
-        WorkTool.Calculator -> CalculatorSheet(vm, l) { toolValue = null }
-        WorkTool.Reference -> ReferenceSheet(l) { toolValue = null }
+        WorkTool.Calculator -> CalculatorSheet(vm, l, exercise.prompt.studyText(), { PaperClock(run, part) },
+            if (exercise.type == ExerciseType.NUMERIC && !timeUp) { result -> editor.setTextAndPlaceCursorAtEnd(result); toolValue = null } else null) { toolValue = null }
+        WorkTool.Reference -> ReferenceSheet(l, exercise.prompt.studyText(), { PaperClock(run, part) }) { toolValue = null }
         WorkTool.Note -> NoteSheet(run.id + exercise.versionKey, run.notes[exercise.versionKey].orEmpty(), l, { vm.sittings.paperNote(run.id, exercise.versionKey, it) }) { toolValue = null }
         null -> Unit
     }
@@ -376,7 +381,7 @@ private fun ColumnScope.ModuleView(run: PaperRun, part: PaperPart, vm: StudyView
         Text(exercise.prompt.studyText(), style = StudyType.Question.copy(fontSize = 19.sp, lineHeight = 28.sp), color = c.ink)
         key(run.id, exercise.versionKey) {
             AnswerInput(exercise, run.answers[exercise.versionKey].orEmpty(), !timeUp, index + 1, l, false,
-                run.eliminated[exercise.versionKey].orEmpty(), eliminatingValue, { vm.sittings.paperEliminate(run.id, exercise.versionKey, it) }) { vm.sittings.paperAnswer(run.id, exercise.versionKey, it) }
+                run.eliminated[exercise.versionKey].orEmpty(), eliminatingValue, { vm.sittings.paperEliminate(run.id, exercise.versionKey, it) }, editor) { vm.sittings.paperAnswer(run.id, exercise.versionKey, it) }
         }
     }
     Row(Modifier.fillMaxWidth().background(c.paper).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
