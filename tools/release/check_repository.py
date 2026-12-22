@@ -65,6 +65,8 @@ def main():
             errors.append(f'Prohibited U+00B7: {relative}:{line}')
         if relative in {'README.md', 'docs/README.ru.md'} and re.search(r'\b[vV]?\d+\.\d+\.\d+\b', text):
             errors.append('Keep release numbers out of ' + relative)
+        if relative == 'docs/INSTALL.md' and re.search(r'\b\d+\.\d+\.\d+ (?:APK|source build)\b', text):
+            errors.append('Describe the latest release without its number in ' + relative)
         if p.suffix in {'.md', '.kt', '.kts', '.py', '.json', '.yml', '.yaml', '.xml', '.properties'}:
             if re.search(r'/(?:Users|home)/[A-Za-z0-9_.-]+/', text):
                 errors.append('Machine-specific home path: ' + relative)
@@ -84,13 +86,15 @@ def main():
     if not re.search(r'^## ' + re.escape(name) + r' — \d{4}-\d{2}-\d{2}$', (ROOT / 'CHANGELOG.md').read_text(), re.M):
         errors.append('Changelog lacks the exact release version/date heading')
     ref = os.environ.get('GITHUB_REF', '')
-    if ref.startswith('refs/tags/') and ref != 'refs/tags/v' + name:
+    on_tag = ref.startswith('refs/tags/')
+    if on_tag and ref != 'refs/tags/v' + name:
         errors.append('Tag does not match version.properties')
-    if ref.startswith('refs/tags/') and git('cat-file', '-t', ref) != 'tag':
+    if on_tag and git('cat-file', '-t', ref) != 'tag':
         errors.append('Release tags must be annotated')
+    history = set(git('tag', '--merged', 'HEAD', '--list', 'v*').splitlines())
     for tag in git('tag', '--list', 'v*').splitlines():
         if git('rev-list', '-n', '1', tag) == git('rev-parse', 'HEAD'):
-            if tag != 'v' + name and ref.startswith('refs/tags/'):
+            if tag != 'v' + name and on_tag:
                 errors.append('HEAD has a different release tag: ' + tag)
             continue
         try:
@@ -98,8 +102,10 @@ def main():
         except (subprocess.CalledProcessError, ValueError, KeyError):
             errors.append('Cannot validate prior release version: ' + tag)
             continue
-        strict = ref.startswith('refs/tags/') or '--release' in sys.argv
-        if previous_code > code or (strict and (previous_name == name or previous_code == code)):
+        # Checking an older tag again is fine once later releases exist. Reusing a name or code never is.
+        behind = previous_code > code and (tag in history or not on_tag)
+        reused = (on_tag or '--release' in sys.argv) and (previous_name == name or previous_code == code)
+        if behind or reused:
             errors.append('Version/name must advance beyond ' + tag)
     if errors:
         print('\n'.join(errors), file=sys.stderr)

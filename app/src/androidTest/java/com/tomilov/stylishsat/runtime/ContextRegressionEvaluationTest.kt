@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.tomilov.stylishsat.BuildConfig
 import com.tomilov.stylishsat.ai.ModelCatalog
 import com.tomilov.stylishsat.ai.LiteRtTutorEngine
 import com.tomilov.stylishsat.ai.PromptResult
@@ -186,7 +187,7 @@ class ContextRegressionEvaluationTest {
             put("appApkSha256", buildJsonObject { appHashes.forEach { (path, value) -> put(path, value) } })
             put("testApkSha256", buildJsonObject { testHashes.forEach { (path, value) -> put(path, value) } })
             put("device", Build.MODEL); put("api", Build.VERSION.SDK_INT)
-            put("runtime", "LiteRT-LM 0.16.1"); put("requestedBackend", REQUIRED_BACKEND)
+            put("runtime", "LiteRT-LM ${BuildConfig.LITERT_LM_VERSION}"); put("requestedBackend", REQUIRED_BACKEND)
             put("contextTokens", TutorPromptBuilder.CONTEXT_TOKENS); put("maxOutputTokens", TutorPromptBuilder.OUTPUT_TOKENS)
             put("systemOverride", false); put("runtimePolicy", "Production LiteRtTutorEngine with acceleration=null; explicit CPU isolation")
             put("humanAcceptance", JsonNull)
