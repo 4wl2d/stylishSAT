@@ -9,6 +9,8 @@ import com.tomilov.stylishsat.data.*
 import com.tomilov.stylishsat.domain.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import com.tomilov.stylishsat.curriculum.District
 import com.tomilov.stylishsat.curriculum.RoamFocus
 import kotlinx.coroutines.flow.first
@@ -32,14 +34,17 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
     private fun now(): Long = clock.millis()
     private val mutableState = MutableStateFlow(StudyUiState(today = today()))
     val state = mutableState.asStateFlow()
-    internal val writer = StudyWriter(viewModelScope, database, mutableState)
+    private val damaged = DamagedDatabase.of(application)
+    internal val writer = StudyWriter(viewModelScope, database, mutableState) { damaged.found }
     private val plans = StudyPlans(mutableState, database, writer, ::today, ::finishForNow)
     val sittings = PaperSessions(mutableState, database, writer, ::now, ::today, ::finishForNow)
     val calculator = CalculatorController()
     val review = StudyReview(mutableState, writer, ::now)
-    val backups = StudyBackups(application, database, writer, ::now, state) { restored, before ->
-        loadAll(restored, before)
-        LearningMode.exams.forEach { plans.refreshStoredCourse(it) }
+    private val unreadableRecords = UnreadableRecords(java.io.File(application.noBackupFilesDir, "unreadable"))
+    val backups = StudyBackups(application, database, writer, viewModelScope, ::now, state, unreadableRecords, ::exported, ::restored) { restored, before ->
+        if (before.history.exams == null) loadAll() else loadAll(restored, before)
+        // A restored exam date or course changes the days ahead.
+        LearningMode.exams.forEach { plans.refreshStoredCourse(it, force = "profile:$it" in restored || "course_progress:$it" in restored) }
     }
     private var resumingDraftKey: String? = null
 
@@ -54,30 +59,48 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
 
     fun retryLoad() {
         if (state.value.history.exams != null) return
-        mutableState.update { it.copy(loading = true, error = null) }
+        mutableState.update { it.copy(loading = true, loadTrouble = null) }
         viewModelScope.launch {
             try {
+                backups.clearLeftovers()
                 loadAll()
                 LearningMode.exams.forEach { plans.refreshStoredCourse(it) }
                 mutableState.update { it.copy(loading = false) }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (e: Exception) {
-                mutableState.update { it.copy(loading = false, error = e.message ?: "Content could not be loaded") }
+                val trouble = StorageTrouble.of(e, withContext(Dispatchers.IO) { damaged.found })
+                mutableState.update { it.copy(loading = false, loadTrouble = trouble) }
             }
         }
     }
 
     private suspend fun loadAll(restored: Set<String>? = null, before: StudyUiState? = null) {
         val stored = settings.flow.first()
-        val pack = contentRepository.initialize()
-        val curriculum = contentRepository.curriculum()
-        val records = database.dao().records()
-        // A first launch follows the device. Anyone who already studied keeps the language they were using.
-        val settings = if (!stored.languageChosen && !stored.onboarded && records.isEmpty()) stored.copy(language = deviceLanguage()) else stored
-        val loaded = withContext(Dispatchers.Default) {
-            StudyRecords.decode(pack, curriculum, settings, records).also { it.journal }
+        val first = !stored.languageChosen && !stored.onboarded
+        // If the rest cannot be opened, the page that says so already uses the learner's language and theme.
+        if (state.value.history.exams == null) mutableState.update { it.copy(settings = if (first) stored.copy(language = deviceLanguage()) else stored) }
+        val (pack, curriculum, records) = coroutineScope {
+            val pack = async { contentRepository.initialize() }
+            val curriculum = async { contentRepository.curriculum() }
+            val records = async { database.dao().records() }
+            Triple(pack.await(), curriculum.await(), records.await())
         }
-        mutableState.update { StudyRecords.merge(it, loaded, restored, before).copy(today = today()) }
+        // A first launch follows the device. Anyone who already studied keeps the language they were using.
+        val settings = if (first && records.isEmpty()) stored.copy(language = deviceLanguage()) else stored
+        val loaded = withContext(Dispatchers.Default) {
+            StudyRecords.decode(pack, curriculum, settings, records).also { it.state.journal }
+        }
+        // From here on the app may write under any key, so rows it could not read need their copy first.
+        val (found, lost) = withContext(Dispatchers.IO) { unreadableRecords.keep(loaded.unreadable) to damaged.found }
+        mutableState.update { StudyRecords.merge(it, loaded.state, restored, before).copy(today = today(), unreadable = loaded.unreadable.size,
+            databaseLost = lost, loadTrouble = null) }
+        if (found > 0) notify(unreadableText(found, Language.EN), unreadableText(found, Language.RU))
+    }
+
+    /** The learner has read that the database was replaced; the copy itself stays. */
+    fun databaseLossSeen() {
+        mutableState.update { it.copy(databaseLost = false) }
+        viewModelScope.launch(Dispatchers.IO) { damaged.told() }
     }
 
     fun stopRecording() { runtime.recorder.requestStop() }
@@ -90,7 +113,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
     fun selectExam(exam: Exam) {
         if (resumingDraftKey != null) return
         mutableState.update { it.copy(settings = it.settings.copy(exam = exam)) }
-        writer.enqueue { settings.exam(exam) }
+        writer.setting { settings.exam(exam) }
     }
     fun prepareLocalAcceleration() {
         viewModelScope.launch { runtime.acceleration.prepare() }
@@ -98,24 +121,39 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
 
     fun selectLanguage(language: Language) {
         mutableState.update { it.copy(settings = it.settings.copy(language = language)) }
-        writer.enqueue { settings.language(language) }
+        writer.setting { settings.language(language) }
     }
     fun setReduceMotion(value: Boolean) {
         mutableState.update { it.copy(settings = it.settings.copy(reduceMotion = value)) }
-        writer.enqueue { settings.reduceMotion(value) }
+        writer.setting { settings.reduceMotion(value) }
     }
     /** Presentation preferences other than mode and language. */
     fun changeSettings(change: (Settings) -> Settings) {
         mutableState.update { it.copy(settings = change(it.settings)) }
-        writer.enqueue { settings.update(change) }
+        writer.setting { settings.update(change) }
     }
-    /** Ends first-run setup. Exam and language were applied live; minutes go through the normal profile save. */
-    fun finishOnboarding(dailyMinutes: Int? = null) {
+    private fun exported(status: BackupStatus.Exported, at: Long, announce: Boolean) {
+        changeSettings { it.copy(lastExportAt = at, lastExportAnswers = status.answers) }
+        if (announce) notify("Copy saved: ${Language.EN.answers(status.answers)}.", "Копия сохранена: ${Language.RU.answers(status.answers)}.")
+    }
+    fun closeExportHint() { val closed = now(); changeSettings { it.copy(exportHintClosedAt = closed) } }
+    private fun restored(before: StudyUiState, status: BackupStatus.Restored) {
+        // The learner has just used a copy, so the reminder to make one can wait.
+        closeExportHint()
+        if (before.history.exams == null || before.settings.onboarded || before.studied) return
+        // Restored from the first page: open the mode that was practised last instead of asking for one.
+        state.value.attempts.maxByOrNull { it.timestampEpochMillis }?.let { selectExam(it.exam) }
+        finishOnboarding()
+        status.text(Language.EN)?.let { notify(it, status.text(Language.RU).orEmpty()) }
+    }
+    /** Ends first-run setup. Exam and language were applied live; minutes and the exam date go through the normal profile save. */
+    fun finishOnboarding(dailyMinutes: Int? = null, examDate: Long? = null) {
         val s = state.value
         if (s.loading) return
-        if (dailyMinutes != null && dailyMinutes != s.profile.dailyMinutes) saveProfile(s.profile.copy(dailyMinutes = dailyMinutes))
+        val profile = s.profile.copy(dailyMinutes = dailyMinutes ?: s.profile.dailyMinutes, examDateEpochDay = examDate ?: s.profile.examDateEpochDay)
+        if (profile != s.profile) saveProfile(profile)
         mutableState.update { it.copy(settings = it.settings.copy(onboarded = true)) }
-        writer.enqueue { settings.language(s.language); settings.onboarded(true) }
+        writer.setting { settings.language(s.language); settings.onboarded(true) }
     }
     fun saveProfile(profile: ExamProfile) {
         mutableState.update { it.copy(profiles = it.profiles + (profile.exam to profile)) }
@@ -660,13 +698,13 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         writer.enqueue {
             try {
                 val raw = withContext(Dispatchers.IO) {
-                    getApplication<Application>().contentResolver.openInputStream(uri)!!.use { stream ->
+                    (getApplication<Application>().contentResolver.openInputStream(uri) ?: throw java.io.FileNotFoundException()).use { stream ->
                         val output = java.io.ByteArrayOutputStream()
                         val buffer = ByteArray(8192)
                         while (true) {
                             val size = stream.read(buffer)
                             if (size < 0) break
-                            require(output.size() + size <= 16 * 1024 * 1024) { "Package exceeds 16 MB" }
+                            ImportCheck.size(output.size() + size)
                             output.write(buffer, 0, size)
                         }
                         output.toString("UTF-8")
@@ -679,7 +717,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
                 notify("Package updated. History preserved.", "Пакет обновлён. История сохранена.")
                 LearningMode.exams.forEach { plans.refreshStoredCourse(it, force = true) }
             } catch (cancelled: CancellationException) { throw cancelled
-            } catch (e: Exception) { mutableState.update { it.copy(error = e.message ?: "Invalid package") } }
+            } catch (e: Exception) { mutableState.update { it.copy(error = importProblem(e, it.language)) } }
         }
     }
 }

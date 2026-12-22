@@ -61,6 +61,7 @@ fun TodayScreen(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, Strin
         Drafts(s, vm, resume, Modifier.rise(4))
         RevisionDrafts(s, continueRevision)
         FollowUps(s, followUps)
+        ExportHint(s, vm)
         if (plan?.mode == PlanMode.INTENSIVE) {
             Column(Modifier.rise(5), verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 IntensiveTimeline(s, vm, plan)

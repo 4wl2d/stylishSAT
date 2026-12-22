@@ -24,8 +24,10 @@ internal class StudyWriter(
     private val scope: CoroutineScope,
     private val database: StudyDatabase,
     private val state: MutableStateFlow<StudyUiState>,
+    private val databaseDamaged: () -> Boolean = { false },
 ) {
-    private class Pending(val editor: String?, var save: suspend () -> Unit)
+    /** [tries] is set for preferences only: answers are repeated until they are saved. */
+    private class Pending(val editor: String?, var save: suspend () -> Unit, val tries: Int? = null)
     private val queue = ArrayDeque<Pending>()
     private val signal = Channel<Unit>(Channel.CONFLATED)
     private var lastError: String? = null
@@ -64,13 +66,21 @@ internal class StudyWriter(
             tail.save = save
             return
         }
-        queue.addLast(Pending(editor, save))
+        add(Pending(editor, save))
+    }
+
+    /** Preferences keep their place among the commands, but a settings file that cannot be written must not hold answers back. */
+    fun setting(save: suspend () -> Unit) { if (scope.isActive) add(Pending(null, save, tries = SETTING_TRIES)) }
+
+    private fun add(operation: Pending) {
+        queue.addLast(operation)
         state.update { it.copy(pendingWrites = it.pendingWrites + 1) }
         signal.trySend(Unit)
     }
 
     private suspend fun commit(operation: Pending) {
-        var retryDelay = 1_000L
+        var retryDelay = if (operation.tries == null) 1_000L else 200L
+        var failures = 0
         while (true) {
             try {
                 operation.save()
@@ -78,14 +88,21 @@ internal class StudyWriter(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                val message = (if (state.value.language == Language.RU)
-                    "Не удалось сохранить данные. Освободите место и оставьте приложение открытым. Сохранение повторяется."
-                else "Local save failed. Free storage and keep the app open while saving retries.") + " " + error.message.orEmpty()
-                lastError = message
-                state.update { it.copy(error = message) }
+                failures++
+                val l = state.value.language
+                if (operation.tries == null) {
+                    val message = StorageTrouble.of(error, databaseDamaged()).saving(l) + l.technical(error.message.orEmpty())
+                    lastError = message
+                    state.update { it.copy(error = message) }
+                } else if (failures == operation.tries) {
+                    state.update { it.copy(notice = Notice(settingNotSaved(l))) }
+                    return
+                }
                 delay(retryDelay)
                 retryDelay = (retryDelay * 2).coerceAtMost(30_000)
             }
         }
     }
+
+    private companion object { const val SETTING_TRIES = 3 }
 }

@@ -74,6 +74,7 @@ internal fun RoamToday(
             item { Drafts(s, vm, resume) }
         if (s.revisions.values.any { it.exam == s.exam && !it.saved }) item { RevisionDrafts(s, revision) }
         if (Notebook.pending(s.notebook.values, s.attempts, s.exam).isNotEmpty()) item { FollowUps(s, followUps) }
+        if (exportHintDue(s)) item { ExportHint(s, vm) }
         item { WeekStrip(rhythm, l) }
     }
 }

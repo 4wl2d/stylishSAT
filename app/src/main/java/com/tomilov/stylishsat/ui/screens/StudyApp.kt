@@ -186,12 +186,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
                 pages.SaveableStateProvider(pageKey(shownPage)) { when (target) {
                     Screen.Splash -> Splash()
-                    Screen.Failed -> Box(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {
-                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Text(s.error ?: l.label("Content unavailable", "Материалы недоступны"), style = StudyType.Body, color = c.ink)
-                            StudyButton(l.label("Try again", "Попробовать снова"), vm::retryLoad)
-                        }
-                    }
+                    Screen.Failed -> LoadFailedScreen(s, vm)
                     Screen.Onboarding -> OnboardingScreen(s, vm) { short ->
                         when {
                             !s.exam.isExam -> visit(RoamTarget())
@@ -252,6 +247,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
         NoticeBar(s.notice, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding()
             .padding(bottom = if (screen == Screen.Tabs) 68.dp else if (screen == Screen.Settings) 0.dp else 76.dp), vm::dismissNotice)
     }
+    BackupHost(s, vm)
     pendingSwitchValue?.let { next ->
         val day = s.session?.courseDay
         AlertDialog(onDismissRequest = { pendingSwitchValue = null }, containerColor = c.paper,
