@@ -1,9 +1,15 @@
 package com.tomilov.stylishsat.ui
 
+import android.os.SystemClock
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.Modifier
@@ -41,6 +47,8 @@ abstract class StudyUiTest {
     protected lateinit var vm: StudyViewModel
     protected val state get() = vm.state.value
     private var registry = SaveableStateRegistry(null) { true }
+    /** The height of the keyboard now and the height it is moving to. */
+    private var keyboard: () -> Pair<Int, Int> = { 0 to 0 }
 
     protected class MemorySettings(initial: Settings) : SettingsStore {
         override val flow = MutableStateFlow(initial)
@@ -66,9 +74,13 @@ abstract class StudyUiTest {
     }
 
     /** Draws the same view model again, as after a rotation or a change of window. */
+    @OptIn(ExperimentalLayoutApi::class)
     protected fun show(dark: Boolean = false, scale: Float = 1f, size: DpSize? = null) = compose.runOnUiThread {
         compose.activity.setContent {
             val real = LocalWindowInfo.current
+            val ime = WindowInsets.ime to WindowInsets.imeAnimationTarget
+            val pixels = LocalDensity.current
+            SideEffect { keyboard = { ime.first.getBottom(pixels) to ime.second.getBottom(pixels) } }
             val density = if (size == null) LocalDensity.current.density
                 else minOf(real.containerSize.width / size.width.value, real.containerSize.height / size.height.value)
             val window = if (size == null) real else object : WindowInfo by real {
@@ -107,13 +119,27 @@ abstract class StudyUiTest {
         return compose.onAllNodesWithText(label).onFirst()
     }
 
+    /** The keyboard slides in while Compose counts as idle, and carries the buttons above it. A tap waits for it to stop, or it can miss. */
+    private fun keyboardStill() {
+        if (compose.onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isEmpty()) return
+        var last = -1 to -1
+        var since = SystemClock.uptimeMillis()
+        compose.waitUntil(30_000) {
+            val now = compose.runOnUiThread { keyboard() }
+            if (now != last) { last = now; since = SystemClock.uptimeMillis() }
+            now.first == now.second && SystemClock.uptimeMillis() - since >= 300
+        }
+    }
+
     protected fun described(label: String): SemanticsNodeInteraction {
         compose.waitUntil(30_000) { compose.onAllNodesWithContentDescription(label).fetchSemanticsNodes().isNotEmpty() }
+        keyboardStill()
         return compose.onAllNodesWithContentDescription(label).onFirst()
     }
 
     protected fun tap(label: String, scroll: Boolean = false) {
         val node = text(label)
+        keyboardStill()
         if (scroll) node.performScrollTo()
         node.assertIsDisplayed().performClick()
         compose.waitForIdle()
