@@ -28,13 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.domain.*
-import com.tomilov.stylishsat.speech.RecordingPlayback
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyMotion
 import com.tomilov.stylishsat.ui.theme.StudyType
 import kotlinx.coroutines.delay
-import java.io.File
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -209,17 +207,11 @@ private fun HistoryRow(s: StudyUiState, attempt: Attempt, openRevision: (String)
             StudyButton(l.label("Open question, key and explanation", "Открыть задание, ключ и объяснение"), openAttempt, tone = Tone.Quiet, compact = true, arrow = true)
             if (writing) StudyButton(if (versions > 1) l.label("Revisions: $versions", "Версий: $versions") else l.label("Check and revise", "Проверить и доработать"),
                 { openRevision(attempt.id) }, tone = Tone.Quiet, compact = true, arrow = true)
-            if (recordings.isNotEmpty()) {
-                val player = remember { RecordingPlayback() }
-                StopPlaybackOnLeave(player)
-                recordings.forEachIndexed { index, path ->
-                    StudyButton(l.label("Recording ${index + 1}", "Запись ${index + 1}"), { player.play(File(path)) }, tone = Tone.Quiet, compact = true, glyph = Glyph.Play)
-                }
-            }
+            if (recordings.isNotEmpty()) TakeList(recordings, l)
             feedback.forEach { item ->
                 MarginNote(rule = c.inkSoft) {
                     Meta(if (item.source == "LOCAL_AI") l.label("Local AI feedback for practice only", "Отзыв локального ИИ только для тренировки") else l.label("External feedback", "Внешний отзыв"))
-                    SelectionContainer { Text(item.text, style = StudyType.Small, color = c.ink) }
+                    SelectionContainer { Text(remember(item.text) { formatAnswer(item.text.studyText()) }, style = StudyType.Small, color = c.ink) }
                 }
             }
         } }

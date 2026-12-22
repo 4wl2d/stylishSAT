@@ -201,7 +201,7 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
             if (session.note.isNotBlank()) MarginNote { Text(session.note, style = StudyType.Body, color = c.ink) }
         }
         if (exercise.type == ExerciseType.SPEAKING) {
-            if (result == null || take != null) SpeakingPanel(s, vm)
+            if (result == null) SpeakingPanel(s, vm)
             if (take != null && usableTakeValue == false && result == null) {
                 Text(l.label("This take is empty or unavailable. Record again or type your response.",
                     "Запись пуста или недоступна. Запишите ответ ещё раз или введите текст."),
@@ -308,7 +308,7 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
                 SelectionContainer { Text(exercise.sampleAnswer.orEmpty(), style = StudyType.Reading, color = c.ink) }
                 Explanation(exercise, l)
             }
-            exercise.sampleAudioAssetPath?.let { ListeningPlayer(it, l, sample = true) }
+            if (exercise.type == ExerciseType.SPEAKING) SpokenAnswer(session, exercise, l)
             if (result.errorType != "SKIPPED" && (!spoken || session.draft.isNotBlank())) FeedbackPanel(s, vm)
         }
         if (session.exam.isExam) Text("v${exercise.version}, ${exercise.author}", style = StudyType.Small.copy(fontSize = 11.sp, lineHeight = 15.sp), color = c.inkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)

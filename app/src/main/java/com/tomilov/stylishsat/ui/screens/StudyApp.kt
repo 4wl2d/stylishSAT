@@ -75,7 +75,8 @@ private data class Page(val screen: Screen, val id: String = "")
 fun StudyApp(vm: StudyViewModel) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshDay() }
     val s by vm.state.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalReducedMotion provides (LocalReducedMotion.current || s.settings.reduceMotion)) { StudyShell(s, vm) }
+    val speed = remember(vm, s.settings.playbackSpeed) { PracticeSpeed(s.settings.playbackSpeed) { value -> vm.changeSettings { it.copy(playbackSpeed = value) } } }
+    CompositionLocalProvider(LocalReducedMotion provides (LocalReducedMotion.current || s.settings.reduceMotion), LocalPracticeSpeed provides speed) { StudyShell(s, vm) }
 }
 
 @Composable
@@ -146,9 +147,10 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
         reviewAttemptValue?.let { id -> s.attempts.any { it.exam == s.exam && it.id == id } } == true && !(practice && activeSession()) -> Screen.Review
         paperIdValue?.let { s.papers[it]?.exam == s.exam } == true && !s.loading -> Screen.Paper
         notebookOpen && !practice -> Screen.Notebook
+        // Settings can open over a session to download a model, and close back to it.
+        settingsOpen && !onboarding -> Screen.Settings
         practice && s.session != null && !s.loading -> Screen.Session
         onboarding -> Screen.Onboarding
-        settingsOpen -> Screen.Settings
         else -> Screen.Tabs
     }
     val page = Page(screen, when (screen) {
@@ -199,7 +201,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                             else -> begin(ContentSplit.DIAGNOSTIC, null)
                         }
                     }
-                    Screen.Session -> StudyText(s.settings.textSize) { SessionScreen(s, vm, Modifier.fillMaxSize(), openRevision, openAttempt,
+                    Screen.Session -> CompositionLocalProvider(LocalOpenSettings provides { settingsOpen = true }) { StudyText(s.settings.textSize) { SessionScreen(s, vm, Modifier.fillMaxSize(), openRevision, openAttempt,
                         // Closing returns to the page the round was started from.
                         close = { practice = false },
                         again = {
@@ -211,7 +213,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                                 else -> vm.startShortPractice()
                             }
                             practice = activeSession()
-                        }) }
+                        }) } }
                     Screen.Revision -> StudyText(s.settings.textSize) { RevisionScreen(s, vm, shownPage.id) { revisionWorkValue = null } }
                     Screen.Review -> StudyText(s.settings.textSize) { AttemptReviewScreen(s, vm, shownPage.id, reviewListValue, { reviewAttemptValue = it }, openRevision) { reviewAttemptValue = null } }
                     Screen.Notebook -> NotebookScreen(s, vm, openAttempt, followUps) { closeNotebook() }
@@ -284,18 +286,18 @@ private fun AnimatedContentTransitionScope<Page>.screenTransition(from: Screen, 
     if (reduced || from == Screen.Splash || from == Screen.Failed || to == Screen.Failed)
         return fadeIn(StudyMotion.fade(200)) togetherWith fadeOut(StudyMotion.fade(120))
     return when {
-        to == Screen.Session ->
-            (slideInVertically(StudyMotion.page) { it / 6 } + fadeIn(StudyMotion.fade(140)) + scaleIn(StudyMotion.settle(), 0.97f)) togetherWith
-                (fadeOut(StudyMotion.fade(180)) + scaleOut(StudyMotion.settle(), 0.94f))
-        from == Screen.Session ->
-            ((fadeIn(StudyMotion.fade(200)) + scaleIn(StudyMotion.settle(), 0.94f)) togetherWith
-                (slideOutVertically(StudyMotion.page) { it / 5 } + fadeOut(StudyMotion.fade(160)))).apply { targetContentZIndex = -1f }
         to == Screen.Settings ->
             slideInHorizontally(StudyMotion.page) { side * it } togetherWith
                 (slideOutHorizontally(StudyMotion.page) { -side * it / 5 } + fadeOut(StudyMotion.fade(220)))
         from == Screen.Settings ->
             ((slideInHorizontally(StudyMotion.page) { -side * it / 5 } + fadeIn(StudyMotion.fade(160))) togetherWith
                 slideOutHorizontally(StudyMotion.page) { side * it }).apply { targetContentZIndex = -1f }
+        to == Screen.Session ->
+            (slideInVertically(StudyMotion.page) { it / 6 } + fadeIn(StudyMotion.fade(140)) + scaleIn(StudyMotion.settle(), 0.97f)) togetherWith
+                (fadeOut(StudyMotion.fade(180)) + scaleOut(StudyMotion.settle(), 0.94f))
+        from == Screen.Session ->
+            ((fadeIn(StudyMotion.fade(200)) + scaleIn(StudyMotion.settle(), 0.94f)) togetherWith
+                (slideOutVertically(StudyMotion.page) { it / 5 } + fadeOut(StudyMotion.fade(160)))).apply { targetContentZIndex = -1f }
         else -> (fadeIn(StudyMotion.fade(220, 60)) + scaleIn(StudyMotion.settle(), 0.97f)) togetherWith fadeOut(StudyMotion.fade(90))
     }
 }
