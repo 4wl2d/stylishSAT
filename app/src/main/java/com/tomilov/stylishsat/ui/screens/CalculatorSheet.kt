@@ -177,7 +177,8 @@ private fun History(calc: CalculatorState, controller: CalculatorController, l: 
     if (calc.history.isEmpty()) return
     val c = Study.colors
     Column {
-        Meta(l.label("Recent: tap an expression to edit it or a result to insert it", "Недавние: нажмите выражение, чтобы изменить его, или результат, чтобы вставить"), maxLines = 4)
+        Text(l.label("Recent: tap an expression to edit it or a result to insert it.", "Недавние: нажмите выражение, чтобы изменить его, или результат, чтобы вставить."),
+            style = StudyType.Small, color = c.inkSoft)
         calc.history.forEach { line ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val style = StudyType.Mono.copy(fontSize = 13.sp)
