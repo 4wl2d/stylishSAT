@@ -49,6 +49,7 @@ class NavigationDeviceTest : StudyUiTest() {
         tap("Exam")
         compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Start"))
         tap("Start")
+        tap("Start now", scroll = true)
         text("Switch activities?").assertIsDisplayed()
         assertNull(state.paper)
         tap("Continue current session")
