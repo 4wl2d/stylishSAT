@@ -48,6 +48,7 @@ The app exposes the catalog's LiteRT-LM version as `BuildConfig.LITERT_LM_VERSIO
 - `StudyViewModel` coordinates session commands. `StudySession` stores the exact items, position, live work identity and editor revision. `StudyRecords` decodes and merges saved state.
 - `StudyWriter` orders persistence on the ViewModel lifecycle. Only adjacent pending snapshots of the same editor can be combined. Attempts, completion and backup operations impose ordering boundaries. A failed write stays ahead of later writes.
 - `StudyPlans`, `PaperSessions`, `StudyBackups` and `CalculatorController` own their respective operations. Only deterministic domain logic changes results and review spacing. `LearningJournal` observes that replay and does not create a second source of scores.
+- The platform package holds what Android calls into: the daily reminder, launcher shortcuts and the per-app language. Reminders and shortcuts read saved state and never change study records.
 - `StudyReview` saves notebook entries and writing revisions. The root of the Compose UI is `StudyApp`. Look in ui/screens for navigation, individual study steps, feedback, exam sections, saved work, and Free Roam's Today, Explore and Phrases pages.
 - The [content guide](CONTENT.md) describes the immutable exam bank and the independently versioned supplementary material. Use the same checked-in files in app and host tests.
 

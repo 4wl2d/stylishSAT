@@ -5,7 +5,7 @@ The latest APK includes Free Roam, SAT and IELTS Academic.
 1. Open [the latest release](https://github.com/4wl2d/stylishSAT/releases/latest).
 2. Download `stylishsat-VERSION.apk` to an Android 10+ ARM64 or x86_64 device.
 3. Open the APK and allow installation from your browser/file manager when Android asks.
-4. Choose your language, learning mode and daily minutes. You can change them later. An exam date is optional.
+4. Choose your language, learning mode and daily minutes. You can change them later. An exam date is optional. If you have a backup file from another device, restore it on the first page.
 5. Choose Free Roam to start a scene. For exam practice, start the diagnostic or browse lessons. Bundled practice, explanations and audio work without AI models.
 
 The universal APK contains both architectures. The source ZIP is for developers and cannot be installed as an Android app. To build the app yourself, follow the [development guide](DEVELOPMENT.md).
