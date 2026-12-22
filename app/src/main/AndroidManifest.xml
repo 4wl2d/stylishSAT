@@ -24,10 +24,11 @@
         android:theme="@style/Theme.StylishSAT">
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
-        <!-- Compose redraws in place after a language change, so open work and playback are not interrupted. -->
+        <!-- Compose redraws in place after a language change, so open work and playback are not interrupted. Android can report
+             a new screen layout together with the language. A turn also changes the screen size and still starts the screen anew. -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="locale|layoutDirection"
+            android:configChanges="locale|layoutDirection|screenLayout"
             android:launchMode="singleTop"
             android:exported="true"
             android:theme="@style/Theme.StylishSAT"

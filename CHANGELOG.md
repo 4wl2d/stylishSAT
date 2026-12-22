@@ -79,7 +79,7 @@ Versions follow the [version policy](docs/VERSIONING.md).
 - Model downloads continue by themselves after a short loss of connection. Local AI answers show bold text, lists and simple formulas instead of raw symbols.
 - You can keep answering while a backup is written, and the file is checked before the app says it is saved. Restore keeps the newer version of drafts, revisions, notebook entries and marks, and brings back your exam date, goal and finished course days on a new phone.
 - Exam profile changes are saved as you make them. The exam date calendar follows the app language and does not accept past dates.
-- Tapping the open tab returns you to its top, and the Library keeps your search and place. On tablets and in landscape the tabs move to the side.
+- Tapping the open tab closes the pages above it and then returns to its top. The Library keeps your search and place. On tablets and in landscape the tabs move to the side.
 - Short messages with **Undo** replace several dialogs. Messages about storage, backups, recording and downloads say what happened and what you can do, fully in English or Russian.
 - Bars in charts are numbered to match the legend and can be read as a table. Labels in process diagrams and maps stay inside their shapes when you enlarge text.
 - Screen readers announce headings, groups of choices, the state of each question, the time left and real chart values. Long Russian labels are no longer cut on narrow phones or with large text.

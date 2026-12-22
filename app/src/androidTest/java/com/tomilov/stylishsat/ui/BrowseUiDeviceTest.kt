@@ -77,8 +77,11 @@ class BrowseUiDeviceTest : StudyUiTest() {
         reachAndTap("Geometry and Trigonometry")
         described("Back").assertExists()
         tap("Library")
-        field.assertIsDisplayed()
         compose.onAllNodesWithContentDescription("Back").assertCountEquals(0)
+        // The list is back at the place it was left; one more tap goes to its top.
+        text("Geometry and Trigonometry").assertIsDisplayed()
+        tap("Library")
+        field.assertIsDisplayed()
         tap("Progress")
         reach("Geometry and Trigonometry")
         tap("Progress")
@@ -305,7 +308,9 @@ class BrowseUiDeviceTest : StudyUiTest() {
     private fun fits(label: String) {
         val layouts = mutableListOf<TextLayoutResult>()
         compose.onAllNodesWithText(label, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        assertFalse(label, layouts.single().hasVisualOverflow)
+        val layout = layouts.single()
+        // hasVisualOverflow also compares the offered width with the used one, which differ for a short label.
+        assertFalse(label, layout.didOverflowHeight || (0 until layout.lineCount).any(layout::isLineEllipsized))
     }
 
     @Test fun russianLabelsAreNotCutOnANarrowPhone() {
@@ -319,6 +324,7 @@ class BrowseUiDeviceTest : StudyUiTest() {
             reachAndTap("Тетрадь ошибок")
             reach("Разобраны")
             listOf("Открытые", "Разобраны", "Все").forEach(::fits)
+            described("Назад").performClick()
         }
     }
 
