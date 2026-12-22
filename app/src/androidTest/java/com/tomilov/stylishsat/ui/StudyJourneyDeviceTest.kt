@@ -26,6 +26,7 @@ import org.junit.Test
 /** Full Compose screen tree with the production VM and isolated Room. No permission grants or user data resets. */
 class StudyJourneyDeviceTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val keyboard by lazy { KeyboardWait(compose) }
     private lateinit var db: StudyDatabase
     private lateinit var vm: StudyViewModel
     private val state get() = vm.state.value
@@ -44,6 +45,7 @@ class StudyJourneyDeviceTest {
             db = Room.inMemoryDatabaseBuilder(app, StudyDatabase::class.java).build()
             vm = StudyViewModel(app, db, TestSettings(settings))
             compose.activity.setContent {
+                keyboard.Follow()
                 val density = LocalDensity.current.density
                 CompositionLocalProvider(LocalDensity provides Density(density, scale)) {
                     StylishSATTheme(dark) { StudyApp(vm) }
@@ -69,6 +71,7 @@ class StudyJourneyDeviceTest {
 
     private fun tap(label: String, scroll: Boolean = false) {
         val node = text(label)
+        keyboard.still()
         if (scroll) node.performScrollTo()
         node.assertIsDisplayed().performClick()
         compose.waitForIdle()
