@@ -1,5 +1,6 @@
 package com.tomilov.stylishsat.data
 
+import android.annotation.SuppressLint
 import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
@@ -36,6 +37,7 @@ object BackupExport {
      * Returns true when the saved document was read back and matches. [progress] gets the percentage of the current stage; it may
      * throw to stop, and everything is cleaned up as after a failure.
      */
+    @SuppressLint("UsableSpace") // Also runs in plain JVM tests, and a full disk is reported before anything is written.
     fun run(contents: ExportContents, passphrase: CharArray, scratch: File, target: ExportTarget, iterations: Int = BackupCrypto.ITERATIONS,
             freeSpace: () -> Long = { scratch.absoluteFile.parentFile?.usableSpace ?: Long.MAX_VALUE }, progress: (ExportStage, Int) -> Unit): Boolean {
         val wasEmpty = try { target.isEmpty() } catch (_: Exception) { false }

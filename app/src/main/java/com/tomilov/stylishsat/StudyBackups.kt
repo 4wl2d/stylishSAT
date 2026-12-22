@@ -1,5 +1,6 @@
 package com.tomilov.stylishsat
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -175,6 +176,7 @@ class StudyBackups internal constructor(
         }
     }
 
+    @SuppressLint("UsableSpace") // Other apps' caches are not worth clearing for a restore that can be repeated.
     private suspend fun merge(uri: Uri, passphrase: CharArray, scratch: File): Pair<BackupMerge.Result, Int> {
         // The archive holds the recordings nearly at full size, so its own length shows whether they will fit.
         val size = runCatching { app.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } }.getOrNull() ?: 0

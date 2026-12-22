@@ -1,5 +1,6 @@
 package com.tomilov.stylishsat.ui.screens
 
+import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.view.ContextThemeWrapper
 import androidx.compose.foundation.layout.Column
@@ -70,6 +71,7 @@ private fun rememberExamDateState(l: Language, selected: Long?, today: Long, yea
 }
 
 /** Built-in Compose texts follow the phone's language. Inside [content] they follow the app's. */
+@SuppressLint("AppBundleLocaleChanges") // Released as one APK that holds both languages.
 @Composable
 private fun InLanguage(l: Language, content: @Composable () -> Unit) {
     val context = LocalContext.current
