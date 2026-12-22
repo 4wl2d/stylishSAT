@@ -6,15 +6,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 // One at a time, so an older set of shortcuts can never replace a newer one.
 private val shortcutPublisher = Dispatchers.Default.limitedParallelism(1)
 
-/** Keeps what Android shows outside the app's window in step with saved study data: shortcuts and language. */
+/** Keeps what Android shows outside the app's window in step with saved study data: reminder, shortcuts and language. */
 @Composable
 internal fun AndroidIntegration(s: StudyUiState, vm: StudyViewModel) {
     // Before the first load the state holds defaults, not the learner's choices.
@@ -29,6 +31,12 @@ internal fun AndroidIntegration(s: StudyUiState, vm: StudyViewModel) {
         LaunchedEffect(settings.language, LocalConfiguration.current.locales) {
             link.compare(vm.state.value.settings, vm::selectLanguage) { vm.changeSettings { it.copy(languageShared = true) } }
         }
+    }
+    LaunchedEffect(settings.reminderMinute, settings.language) { Reminder.schedule(context, settings) }
+    LifecycleResumeEffect(Unit) { Reminder.dismiss(context); onPauseOrDispose {} }
+    LaunchedEffect(s.attempts, s.today) {
+        val day = lastStudyDay(s.attempts, s.today, ZoneId.systemDefault())
+        if (day != null && day != settings.lastStudyDay) vm.changeSettings { it.copy(lastStudyDay = day) }
     }
     LaunchedEffect(settings.language, started, open) {
         withContext(shortcutPublisher) { publishShortcuts(context, settings.language, StudyShortcut.offered(started, open)) }

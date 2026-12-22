@@ -51,6 +51,7 @@ fun SettingsScreen(s: StudyUiState, vm: StudyViewModel, back: () -> Unit) {
                 Segmented(Language.entries.map { it to if (it == Language.RU) "Русский" else "English" }, l, vm::selectLanguage, Modifier.fillMaxWidth(), fill = true)
                 SettingsHint(l.label("Menus and explanations follow this choice. Tasks stay in English.", "Язык меняется для меню и объяснений. Задания остаются на английском."))
             }
+            ReminderSection(s, vm, Modifier.rise(2))
             AppearanceSection(s, vm, Modifier.rise(2))
             ModelsSection(s, vm, Modifier.rise(3))
             ContentSection(s, vm, Modifier.rise(4))
