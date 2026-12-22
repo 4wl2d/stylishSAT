@@ -43,7 +43,7 @@ class IsolatedApplication(base: Context) : Application() {
     init { attachBaseContext(base) }
     override fun getNoBackupFilesDir(): File = privateFiles
     override fun getContentResolver(): ContentResolver = resolver
-    fun delete() { folder.deleteRecursively() }
+    fun delete() { documents.settle(); folder.deleteRecursively() }
 }
 
 /** Documents that can be slow or refuse to be written, as a full or distant drive would. */
@@ -57,6 +57,9 @@ class TestDocuments(private val folder: File) : ContentProvider() {
     fun file(name: String) = File(folder, name)
     /** What the system picker leaves for a new name. */
     fun create(name: String, content: ByteArray = ByteArray(0)): Uri { file(name).writeBytes(content); return uri(name) }
+
+    /** Lets the last document take in what was sent to it. Its folder must outlive that thread. */
+    fun settle() { receiving?.join() }
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val file = file(uri.lastPathSegment!!)
