@@ -7,6 +7,7 @@ import com.tomilov.stylishsat.ui.screens.dayLine
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Test
+import java.io.File
 import java.time.ZoneOffset
 
 class TodayStateTest {
@@ -56,6 +57,18 @@ class TodayStateTest {
         assertFalse(s(28, date = today + 5).nextRouteReady)
         assertFalse("a route made today cannot be followed by the same one", s(28, plan = course(28, start = today)).nextRouteReady)
         assertFalse(s(28, plan = course(28).copy(mode = PlanMode.INTENSIVE)).nextRouteReady)
+    }
+
+    @Test fun aTimedCheckTakesEightFreshItemsAndFollowsAnIntensive() {
+        val pack = ContentPackCodec.decode(listOf(File("src/main/assets/content/seed-v1.json"), File("app/src/main/assets/content/seed-v1.json")).first { it.isFile }.readText())
+        for (exam in LearningMode.exams) {
+            val s = StudyUiState(today = today, settings = Settings(exam), history = StudyHistory(exams = pack))
+            val items = s.timedCheck()
+            assertEquals(8, items.size)
+            assertTrue(items.all { it.exam == exam && it.split == ContentSplit.ASSESSMENT })
+            val intensive = StudyPlanner.intensive(pack, exam, emptyList(), today, 2)
+            assertTrue(s.copy(plans = mapOf(exam to intensive)).timedCheck().all { it.skillId in intensive.prioritySkillIds })
+        }
     }
 
     @Test fun daysToTheExamAreCalendarDaysOfAnExamMode() {

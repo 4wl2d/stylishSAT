@@ -172,6 +172,46 @@ class LivedRouteTest {
         assertEquals(learner.plan.days, learner.completed)
     }
 
+    @Test fun aSteadyMonthKeepsItsLengthAndItsDoneDays() {
+        for (exam in LearningMode.exams) {
+            val learner = Learner(exam, null, minutes = 15)
+            repeat(28) { index ->
+                learner.morning()
+                assertEquals("$exam day ${index + 1}", 28, learner.plan.days.size)
+                assertEquals(learner.completed, learner.plan.days.take(index))
+                learner.study()
+                assertEquals("$exam day ${index + 1}", 28, learner.plan.days.size)
+                learner.today++
+            }
+            assertNull(learner.next)
+        }
+    }
+
+    @Test fun anotherMonthAfterAFinishedRouteContinuesFromTheHistory() {
+        for (exam in LearningMode.exams) {
+            val learner = Learner(exam, null)
+            var guard = 0
+            while (learner.next != null && guard++ < 60) { learner.morning(); learner.study(); learner.today++ }
+            learner.morning()
+            assertNull("$exam: a finished route stays finished", learner.next)
+            val next = StudyPlanner.course(pack, exam, learner.states, learner.attempts, learner.today, learner.minutes, profile = learner.profile)
+            assertNotEquals(learner.plan.id, next.id)
+            assertEquals((1..28).toList(), next.days.map { it.dayNumber }.take(28))
+            assertEquals(learner.today, next.days.first().epochDay)
+            // Reviews carry over, and new practice uses items not answered yet while the skill still has one at its level.
+            val due = learner.states.filter { state -> state.nextReviewEpochDay?.let { it <= learner.today } == true }.map { it.skillId }
+            if (due.isNotEmpty()) assertTrue("$exam $due", next.days.first().skillIds.any { it in due })
+            val answered = learner.attempts.map { it.exerciseId }.toSet()
+            val planned = next.days.first().activities.filter { it.kind == ActivityKind.PRACTICE }.map { it.exerciseId }
+            assertTrue("$exam", planned.isNotEmpty())
+            val fresh = pack.exercises.filter { it.exam == exam && it.split == ContentSplit.PRACTICE && it.id !in answered }.groupBy { it.skillId }
+            next.days.first().activities.filter { it.kind == ActivityKind.PRACTICE && it.exerciseId in answered }.forEach { repeated ->
+                val level = learner.states.first { it.skillId == repeated.skillId }.difficulty
+                assertTrue("$exam ${repeated.exerciseId}", fresh[repeated.skillId].orEmpty().none { it.difficulty == level })
+            }
+        }
+    }
+
     @Test fun theIntensiveTimeStartsFromWhatIsLeft() {
         fun left(hours: Int, done: Int) = StudyPlanner.intensive(pack, Exam.SAT, emptyList(), start, hours).let { plan ->
             StudyPlanner.intensiveRemainder(plan.copy(blocks = plan.blocks.mapIndexed { index, block -> block.copy(completed = index < done) }))
