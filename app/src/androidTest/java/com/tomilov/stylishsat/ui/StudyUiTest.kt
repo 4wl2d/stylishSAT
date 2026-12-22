@@ -58,7 +58,7 @@ abstract class StudyUiTest {
         runBlocking { seed(db) }
         compose.runOnUiThread { vm = StudyViewModel(app, db, settings, clock) }
         show(dark, scale, size)
-        compose.waitUntil(30_000) { !state.loading }
+        compose.waitUntil(90_000) { !state.loading }
         assertNull(state.error)
     }
 

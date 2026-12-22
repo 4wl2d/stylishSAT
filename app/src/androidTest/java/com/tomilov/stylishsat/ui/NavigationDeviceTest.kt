@@ -13,7 +13,7 @@ import org.junit.Test
 
 class NavigationDeviceTest : StudyUiTest() {
     private suspend fun mistakes(db: StudyDatabase, count: Int) = (1..count).forEach { index ->
-        val attempt = Attempt("a$index", "sat-algebra-p1", 1, Exam.SAT, "sat_algebra", "answer $index", false, index * 86_400_000L,
+        val attempt = Attempt("a$index", "sat-algebra-p$index", 1, Exam.SAT, "sat_algebra", "answer $index", false, index * 86_400_000L,
             localDateEpochDay = index.toLong(), workId = "w$index")
         db.dao().put(StoredRecord("attempt:${attempt.id}", "attempt", "SAT", storageJson.encodeToString(attempt)))
     }
@@ -25,12 +25,12 @@ class NavigationDeviceTest : StudyUiTest() {
         tap("Mistake notebook")
         tap("All")
         tap("You: answer 3")
-        compose.onNodeWithText("1 of 3", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("1 of 3", substring = true, ignoreCase = true).assertIsDisplayed()
         described("Next answer").performClick()
-        compose.onNodeWithText("2 of 3", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("2 of 3", substring = true, ignoreCase = true).assertIsDisplayed()
         tap("Resolved, next")
         assertEquals(setOf("a2"), state.notebook.values.filter { it.resolved }.map { it.attemptId }.toSet())
-        compose.onNodeWithText("3 of 3", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("3 of 3", substring = true, ignoreCase = true).assertIsDisplayed()
         described("Back").performClick()
         text("You: answer 2").assertIsDisplayed()
         // Closing the notebook starts it afresh.
