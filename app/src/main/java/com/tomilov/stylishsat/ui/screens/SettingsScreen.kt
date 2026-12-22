@@ -56,7 +56,7 @@ fun SettingsScreen(s: StudyUiState, vm: StudyViewModel, back: () -> Unit) {
             ContentSection(s, vm, Modifier.rise(4))
             RecordingsSection(s, vm)
             DataSection(s, vm)
-            AboutSection(s, Modifier.rise(5))
+            AboutSection(s, vm, Modifier.rise(5))
         }
     }
 }
@@ -115,7 +115,8 @@ private fun ContentSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifi
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("${pack.title.text(l)}, v${pack.version}", style = StudyType.Strong, color = c.ink)
-                SettingsHint(l.label("${pack.exercises.size} tasks, ${pack.lessons.size} lessons", "${pack.exercises.size} заданий, ${pack.lessons.size} уроков"))
+                SettingsHint(l.plural(pack.exercises.size, "task", "tasks", "задание", "задания", "заданий") + ", " +
+                    l.plural(pack.lessons.size, "lesson", "lessons", "урок", "урока", "уроков"))
             }
             if (s.exam.isExam) StudyButton(l.label("Import", "Импорт"), { importLauncher.launch(arrayOf("application/json", "text/plain")) }, tone = Tone.Quiet, compact = true)
         }

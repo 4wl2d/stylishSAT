@@ -1,6 +1,8 @@
 package com.tomilov.stylishsat.ui.screens
 
+import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,21 +14,45 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.net.toUri
 import com.tomilov.stylishsat.StudyUiState
-import com.tomilov.stylishsat.ai.*
+import com.tomilov.stylishsat.StudyViewModel
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** The app's own licence first, then its libraries with the text they share, then speech recognition and the lessons. */
+internal val licenceFiles = listOf("StylishSAT-MIT", "components", "Apache-2.0", "whisper-LICENSE", "content-notices").map { "licenses/$it.txt" }
+
+private const val REPOSITORY = "https://github.com/4wl2d/stylishSAT"
+internal const val LATEST_RELEASE = "$REPOSITORY/releases/latest"
+internal const val CHANGELOG = "$REPOSITORY/blob/main/CHANGELOG.md"
+internal const val NEW_ISSUE = "$REPOSITORY/issues/new/choose"
+
+/** What a problem report needs to name the build. Nothing here comes from the learner's records or identifies the device. */
+internal fun appDetails(version: String, code: Long, examPack: Int?, roamPack: Int?, android: String, api: Int, width: Int, height: Int): String = listOf(
+    "StylishSAT $version ($code)",
+    "Content: " + listOfNotNull(examPack?.let { "exams v$it" }, roamPack?.let { "Free Roam v$it" }).joinToString(", ").ifEmpty { "none" },
+    "Android $android (API $api)",
+    "Window: $width × $height dp, " + (if (width < 600) "compact" else if (width < 840) "medium" else "expanded"),
+).joinToString("\n")
 
 @Composable
-internal fun AboutSection(s: StudyUiState, modifier: Modifier = Modifier) {
+internal fun AboutSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifier = Modifier) {
     val l = s.language
     val c = Study.colors
     val context = LocalContext.current
-    var licensesValue by remember { mutableStateOf<String?>(null) }
-    val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() }
+    val window = studyWindow
+    var showLicences by remember { mutableStateOf(false) }
+    var linkFailed by remember { mutableStateOf(false) }
+    val app = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull() }
+    val version = app?.versionName.orEmpty()
+    val code = app?.let(PackageInfoCompat::getLongVersionCode) ?: 0
+    fun open(url: String) { linkFailed = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }.isFailure }
     SettingsSection(l.label("About", "О приложении"), modifier) {
         Text(l.label("Private by default. Answers, drafts, recordings and feedback stay on this device and are excluded from system backup. Text leaves only when you copy or share it, or export an encrypted file.",
             "Данные остаются на устройстве. Ответы, черновики, записи и отзывы исключены из системной резервной копии. Текст передаётся только когда вы копируете его, делитесь им или экспортируете зашифрованный файл."),
@@ -35,28 +61,49 @@ internal fun AboutSection(s: StudyUiState, modifier: Modifier = Modifier) {
             "Уроки и задания — оригинальные ИИ-черновики с машинной проверкой. Экспертная редактура и испытания с учениками ожидаются. Точность здесь — учебная оценка, не официальный SAT score или IELTS band. ИИ и внешние отзывы не меняют ключи, оценки и уровень навыков."),
             style = StudyType.Small, color = c.inkSoft)
         Column {
-            val rows = listOf<Pair<String, () -> Unit>>(
-                l.label("Licenses & content provenance", "Лицензии и происхождение материалов") to {
-                    licensesValue = listOf("licenses/whisper-LICENSE.txt", "licenses/content-notices.txt").joinToString("\n\n") { path -> runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }.getOrDefault(path) }
-                },
-                "SAT: College Board ↗" to { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure".toUri())) }.getOrNull() },
-                "IELTS Academic ↗" to { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, "https://ielts.org/take-a-test/test-types/ielts-academic-test".toUri())) }.getOrNull() },
-            )
-            rows.take(if (s.exam.isExam) rows.size else 1).forEach { (title, action) ->
-                Hairline()
-                Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(12.dp), c.paper, onClick = action).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, Modifier.weight(1f), style = StudyType.Body, color = c.ink)
-                    GlyphIcon(Glyph.ChevronRight, tint = c.inkSoft, size = 18.dp)
-                }
+            AboutRow(l.label("Latest version ↗", "Последняя версия ↗")) { open(LATEST_RELEASE) }
+            AboutRow(l.label("What's new ↗", "Что нового ↗")) { open(CHANGELOG) }
+            AboutRow(l.label("Report a problem ↗", "Сообщить о проблеме ↗")) { open(NEW_ISSUE) }
+            AboutRow(l.label("Licenses & content provenance", "Лицензии и происхождение материалов")) { showLicences = true }
+            if (s.exam.isExam) {
+                AboutRow("SAT: College Board ↗") { open("https://satsuite.collegeboard.org/sat/whats-on-the-test/structure") }
+                AboutRow("IELTS Academic ↗") { open("https://ielts.org/take-a-test/test-types/ielts-academic-test") }
             }
             Hairline()
         }
-        Meta("stylishSAT ${version.orEmpty()}", color = c.inkFaint)
+        if (linkFailed) Text(l.label("The link could not be opened. Check your browser and connection.", "Ссылка не открылась. Проверьте браузер и подключение."),
+            style = StudyType.Small, color = c.bad)
+        SettingsHint(l.label("The app never looks for updates by itself. These links open in your browser.", "Приложение не проверяет обновления само. Ссылки открываются в браузере."))
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).tapSurface(RoundedCornerShape(12.dp), c.paper, onClickLabel = l.label("Copy app details", "Скопировать сведения о приложении")) {
+            val details = appDetails(version, code, s.history.packFor(Exam.SAT)?.version, s.history.packFor(Exam.FREE_ROAM)?.version,
+                Build.VERSION.RELEASE, Build.VERSION.SDK_INT, window.width.value.toInt(), window.height.value.toInt())
+            if (copyText(context, "StylishSAT", details)) vm.notify("App details copied", "Сведения о приложении скопированы")
+        }, verticalAlignment = Alignment.CenterVertically) {
+            Text("StylishSAT $version ($code)", Modifier.weight(1f), style = StudyType.Small, color = c.inkSoft)
+            Text(l.label("Copy details", "Скопировать"), style = StudyType.Button.copy(fontSize = 14.sp), color = c.inkSoft)
+        }
     }
-    licensesValue?.let { text ->
-        AlertDialog(onDismissRequest = { licensesValue = null }, containerColor = c.paper,
-            title = { Text(l.label("Licenses", "Лицензии"), style = StudyType.Title, color = c.ink) },
-            text = { Text(text, Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()), style = StudyType.Mono.copy(fontSize = 12.sp, lineHeight = 17.sp), color = c.ink) },
-            confirmButton = { TextButton(onClick = { licensesValue = null }) { Text("OK", style = StudyType.Button, color = c.ink) } })
+    if (showLicences) LicencesDialog(l, context) { showLicences = false }
+}
+
+@Composable
+private fun AboutRow(title: String, action: () -> Unit) {
+    val c = Study.colors
+    Hairline()
+    Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(12.dp), c.paper, onClick = action).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), style = StudyType.Body, color = c.ink)
+        GlyphIcon(Glyph.ChevronRight, tint = c.inkSoft, size = 18.dp)
     }
+}
+
+@Composable
+private fun LicencesDialog(l: Language, context: Context, close: () -> Unit) {
+    val c = Study.colors
+    val text by produceState("") {
+        value = withContext(Dispatchers.IO) { licenceFiles.joinToString("\n\n\n") { path -> context.assets.open(path).bufferedReader().use { it.readText().trim() } } }
+    }
+    AlertDialog(onDismissRequest = close, containerColor = c.paper,
+        title = { Text(l.label("Licenses", "Лицензии"), style = StudyType.Title, color = c.ink) },
+        text = { Text(text, Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()), style = StudyType.Mono.copy(fontSize = 12.sp, lineHeight = 17.sp), color = c.ink) },
+        confirmButton = { TextButton(onClick = close) { Text(l.label("Close", "Закрыть"), style = StudyType.Button, color = c.ink) } })
 }
