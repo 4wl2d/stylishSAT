@@ -53,6 +53,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 fun Language.label(en: String, ru: String) = if (this == Language.RU) ru else en
@@ -93,6 +94,8 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
     val reduced = LocalReducedMotion.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    var reselectedValue by remember { mutableIntStateOf(0) }
     var pendingSwitchValue by remember(s.exam) { mutableStateOf<(() -> Unit)?>(null) }
     val activeSession = { vm.state.value.session?.finished == false }
     /** Anything that ends the open round asks first. */
@@ -123,7 +126,15 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
     val launchPaper: (() -> String?) -> Unit = { start -> afterCurrentRound { start()?.let(openPaper) } }
     /** Opens one saved answer inside the list it was chosen from. */
     val openAttempt: (String, List<String>) -> Unit = { id, list -> reviewListValue = list; reviewAttemptValue = id }
-    val scope = rememberCoroutineScope()
+    /** The session page opens only once the saved work is back. A draft that cannot open leaves the learner where they were. */
+    val openDraft: (String) -> Unit = { key ->
+        afterCurrentRound {
+            if (vm.resumeDraft(key)) scope.launch {
+                vm.state.first { !it.loading }
+                practice = activeSession()
+            }
+        }
+    }
     val followUps: () -> Unit = {
         launchRound {
             scope.launch {
@@ -217,7 +228,12 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                     Screen.Notebook -> NotebookScreen(s, vm, openAttempt, followUps) { closeNotebook() }
                     Screen.Paper -> StudyText(s.settings.textSize) { PaperScreen(s, vm, shownPage.id, openRevision, openAttempt) { closePaper() } }
                     Screen.Settings -> SettingsScreen(s, vm) { closeSettings() }
-                    Screen.Tabs -> Column(Modifier.fillMaxSize()) {
+                    Screen.Tabs -> TabFrame(tab, l, s.exam.isExam, reselectedValue, { chosen ->
+                        if (chosen == tab) reselectedValue++ else {
+                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            tab = chosen
+                        }
+                    }) {
                         TopBar(s, onStreak = { tab = Tab.Progress }, onSettings = { settingsOpen = true }) { mode ->
                             if (mode != s.exam) { tab = Tab.Today; vm.selectExam(mode) }
                         }
@@ -228,20 +244,16 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                                     when (shown) {
                                         Tab.Today -> if (s.exam.isExam) {
                                             TodayScreen(s, vm, begin, plannedDay, openPaper, continueRevision, followUps,
-                                                shortPractice, shortDiagnostic, focused) { practice = true }
-                                        } else RoamToday(s, vm, visit, { practice = true }, { tab = Tab.Library }, continueRevision, followUps)
-                                        Tab.Library -> if (s.exam.isExam) LibraryScreen(s, begin, startSection, openPaper)
+                                                shortPractice, shortDiagnostic, focused, openDraft) { practice = true }
+                                        } else RoamToday(s, vm, visit, { practice = true }, { tab = Tab.Library }, continueRevision, followUps, openDraft)
+                                        Tab.Library -> if (s.exam.isExam) LibraryScreen(s, vm, begin, startSection, openPaper)
                                             else ExplorePage(s, visit)
                                         Tab.Exam -> if (s.exam.isExam) ExamScreen(s, vm, openPaper, launchPaper)
                                             else PhrasebookPage(s, visit, { tab = Tab.Library })
-                                        Tab.Progress -> ProgressScreen(s, openRevision, openAttempt) { notebookOpen = true }
+                                        Tab.Progress -> ProgressScreen(s, vm, openRevision, openAttempt) { notebookOpen = true }
                                     }
                                 }
                             }
-                        }
-                        BottomBar(tab, l, s.exam.isExam) {
-                            if (it != tab) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                            tab = it
                         }
                     }
                 } }
@@ -250,7 +262,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
         LoadingVeil(s.loading && s.pack != null)
         // Above the tab bar or the session's action buttons, never on top of them.
         NoticeBar(s.notice, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding()
-            .padding(bottom = if (screen == Screen.Tabs) 68.dp else if (screen == Screen.Settings) 0.dp else 76.dp), vm::dismissNotice)
+            .padding(bottom = if (screen == Screen.Tabs) (if (studyWindow.rail) 0.dp else 68.dp) else if (screen == Screen.Settings) 0.dp else 76.dp), vm::dismissNotice)
     }
     pendingSwitchValue?.let { next ->
         val day = s.session?.courseDay

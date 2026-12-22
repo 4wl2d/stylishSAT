@@ -2,7 +2,6 @@ package com.tomilov.stylishsat.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -34,7 +33,7 @@ fun ExamScreen(s: StudyUiState, vm: StudyViewModel, openPaper: (String) -> Unit,
     val options = remember(pack, s.attempts, s.exam, l) { examOptions(pack, s.attempts, s.exam, l) }
     val past = remember(s.papers, s.exam) { s.papers.values.filter { it.exam == s.exam && it.kind != PaperKind.SECTION && (it.finished || it.abandoned) }
         .sortedByDescending { it.finishedAt ?: it.startedAt } }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    PageList(rememberTabList(), spacing = 12.dp) {
         item { ScreenTitle(l.label("Exam mode", "Экзамен")) }
         item {
             Text(l.label("Full papers under exam timing, apart from your daily route. Answers count as ordinary evidence, overtime included. You get raw counts and time — no scaled SAT score and no IELTS band, because nothing here is calibrated.",

@@ -6,8 +6,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,12 +21,22 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import com.tomilov.stylishsat.StudyUiState
+import com.tomilov.stylishsat.StudyViewModel
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.speech.RecordingPlayback
 import com.tomilov.stylishsat.ui.components.*
@@ -37,11 +47,13 @@ import kotlinx.coroutines.delay
 import java.io.File
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.ZoneId
 
 private const val HeatmapWeeks = 17
+private const val RecentAnswers = 12
 
 @Composable
-fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt: (String, List<String>) -> Unit, openNotebook: () -> Unit) {
+fun ProgressScreen(s: StudyUiState, vm: StudyViewModel, openRevision: (String) -> Unit, openAttempt: (String, List<String>) -> Unit, openNotebook: () -> Unit) {
     val l = s.language
     val c = Study.colors
     val pack = s.pack ?: return
@@ -50,13 +62,21 @@ fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt:
     val independent = s.journal?.independent.orEmpty()
     val rhythm = rememberRhythm(s)
     val states = remember(pack, s.attempts) { s.skillStates.associateBy { it.skillId } }
-    val history = remember(attempts) { attempts.sortedByDescending { it.timestampEpochMillis } }
+    val skills = remember(pack, s.exam) { pack.skills.filter { it.exam == s.exam } }
+    var filterValue by rememberSaveable(s.exam) { mutableStateOf(AnswerFilter.ALL) }
+    var skillValue by rememberSaveable(s.exam) { mutableStateOf<String?>(null) }
+    var searchValue by rememberSaveable(s.exam) { mutableStateOf("") }
     var allHistoryValue by rememberSaveable(s.exam) { mutableStateOf(false) }
-    val skills = pack.skills.filter { it.exam == s.exam }
+    var summaryValue by rememberSaveable { mutableStateOf(false) }
+    val history = remember(attempts, skills, filterValue, skillValue, searchValue) {
+        val titles = skills.associate { it.id to "${it.title.en}\n${it.title.ru}" }
+        AnswerHistory.find(attempts, filterValue, skillValue, TextQuery(searchValue)) { titles[it].orEmpty() }
+    }
+    val shownHistory = remember(history, allHistoryValue) { AnswerHistory.byDay(if (allHistoryValue) history else history.take(RecentAnswers), ZoneId.systemDefault()) }
     // Only the first screenful makes an entrance; rows scrolled to later simply appear.
     var entering by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) { delay(600); entering = false }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp)) {
+    PageList(rememberTabList()) {
         item { ScreenTitle(l.label("Progress", "Прогресс"), Modifier.rise(0)) }
         item {
             Column(Modifier.padding(top = 8.dp, bottom = 20.dp).rise(1), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -78,12 +98,13 @@ fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt:
         item {
             Row(Modifier.fillMaxWidth().padding(bottom = 24.dp).rise(2)) {
                 if (checked == 0) Stat("—", l.label("independent", "самостоятельно")) else StatCount(independent.size * 100 / checked, l.label("independent", "самостоятельно")) { "$it%" }
-                StatCount(rhythm.streak, l.label("day streak", "дней подряд"))
-                StatCount(StudyRhythm.minutes(rhythm.secondsByDay.values.sum()), l.label("minutes", "минут"))
+                StatCount(rhythm.streak, l.form(rhythm.streak, "day streak", "day streak", "день подряд", "дня подряд", "дней подряд"))
+                val total = StudyRhythm.minutes(rhythm.secondsByDay.values.sum())
+                StatCount(total, l.form(total, "minute", "minutes", "минута", "минуты", "минут"))
             }
         }
         item { GrowthCard(s, Modifier.padding(bottom = 20.dp).rise(3)) }
-        item { Heatmap(rhythm, l, Modifier.rise(3)) }
+        item { Heatmap(rhythm, attempts, l, Modifier.rise(3)) }
         item { SectionLabel(l.label("Skills", "Навыки"), modifier = Modifier.padding(top = 28.dp, bottom = 4.dp).rise(4, enabled = entering)) }
         val visibleSkills = if (s.exam.isExam) skills else skills.filter { it.id in s.journal?.explored.orEmpty() }
         if (visibleSkills.isEmpty()) item {
@@ -102,7 +123,7 @@ fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt:
                 Meta(listOfNotNull(
                     l.label("level ${state.difficulty}", "уровень ${state.difficulty}"),
                     l.label("${state.attemptsCount} checked", "проверено ${state.attemptsCount}"),
-                    if (state.attemptsCount > 0) l.label("${state.totalElapsedSeconds / state.attemptsCount}s avg", "${state.totalElapsedSeconds / state.attemptsCount} с в ср.") else null,
+                    if (state.attemptsCount > 0) duration((state.totalElapsedSeconds / state.attemptsCount).toInt(), l) + l.label(" on average", " в среднем") else null,
                     state.nextReviewEpochDay?.let { l.label("review ", "повтор ") + shortDate(it, l) },
                 ).joinToString(", "))
             }
@@ -120,29 +141,78 @@ fun ProgressScreen(s: StudyUiState, openRevision: (String) -> Unit, openAttempt:
                 GlyphIcon(Glyph.ChevronRight, tint = c.inkSoft, size = 18.dp)
             }
         }
-        item { SectionLabel(l.label("Recent answers", "Последние ответы"), Modifier.padding(top = 28.dp, bottom = 4.dp), "${history.size}") }
-        if (history.isEmpty()) item { Text(l.label("Nothing yet.", "Пока пусто."), style = StudyType.Body, color = c.inkSoft) }
-        items(if (allHistoryValue) history else history.take(12), key = { it.id }) { attempt -> HistoryRow(s, attempt, openRevision) { openAttempt(attempt.id, history.map { it.id }) } }
-        if (history.size > 12) item {
+        item(key = "history") {
+            Column(Modifier.padding(top = 28.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionLabel(l.label("Recent answers", "Последние ответы"), trailing = "${history.size}")
+                if (attempts.size > RecentAnswers || searchValue.isNotEmpty())
+                    SearchField(searchValue, { searchValue = it }, l.label("Find in answers", "Найти в ответах"), l)
+                val filters = remember(attempts, filterValue) { AnswerFilter.entries.filter { it == AnswerFilter.ALL || it == filterValue || AnswerHistory.find(attempts, it).isNotEmpty() } }
+                val answeredSkills = remember(attempts, skills) { attempts.map { it.skillId }.toSet().let { used -> skills.filter { it.id in used } } }
+                if (filters.size > 1 || answeredSkills.size > 1) ChipRow {
+                    if (filters.size > 1) filters.forEach { filter -> ChoiceChip(filterLabel(filter, l), filter == filterValue) { filterValue = filter } }
+                    if (answeredSkills.size > 1) MenuChip(l.label("All skills", "Все навыки"), answeredSkills.map { it.id to it.title.text(l) }, skillValue) { skillValue = it }
+                }
+            }
+        }
+        if (history.isEmpty()) item { Text(if (attempts.isEmpty()) l.label("Nothing yet.", "Пока пусто.") else l.label("No answers match.", "Подходящих ответов нет."),
+            Modifier.padding(vertical = 12.dp), style = StudyType.Body, color = c.inkSoft) }
+        shownHistory.forEach { (day, answers) ->
+            item(key = "day:$day") {
+                Meta(when (day) { rhythm.today -> l.label("Today", "Сегодня"); rhythm.today - 1 -> l.label("Yesterday", "Вчера"); else -> shortDate(day, l) },
+                    Modifier.padding(top = 18.dp, bottom = 4.dp).semantics { heading() }, color = c.ink)
+            }
+            items(answers, key = { it.id }) { attempt -> HistoryRow(s, attempt, openRevision) { openAttempt(attempt.id, history.map { it.id }) } }
+        }
+        if (history.size > RecentAnswers) item(key = "more") {
             StudyButton(if (allHistoryValue) l.label("Show recent only", "Только последние") else l.label("Show all ${history.size}", "Показать все: ${history.size}"),
                 { allHistoryValue = !allHistoryValue }, Modifier.fillMaxWidth().padding(top = 12.dp), tone = Tone.Quiet, compact = true)
         }
+        val removed = s.removedDrafts()
+        if (removed.isNotEmpty()) item(key = "removed") {
+            StudyButton(l.label("Return removed drafts to Today: ${removed.size}", "Вернуть убранные черновики: ${removed.size}"), {
+                removed.forEach { vm.review.dismissDraft(it.key, false) }
+                vm.notify("The drafts are back on Today.", "Черновики снова на вкладке «Сегодня».")
+            }, Modifier.fillMaxWidth().padding(top = 12.dp), tone = Tone.Quiet, compact = true)
+        }
+        if (attempts.isNotEmpty()) item(key = "summary") {
+            StudyButton(l.label("Share summary", "Поделиться сводкой"), { summaryValue = true }, Modifier.fillMaxWidth().padding(top = 20.dp), tone = Tone.Line, compact = true)
+        }
     }
+    if (summaryValue) ProgressSummarySheet(s) { summaryValue = false }
 }
 
-/** Seventeen weeks of saved answer time; darker cells mean more minutes that day. */
+private fun filterLabel(filter: AnswerFilter, l: Language) = when (filter) {
+    AnswerFilter.ALL -> l.label("All", "Все")
+    AnswerFilter.WRONG -> l.label("Wrong", "Неверные")
+    AnswerFilter.SKIPPED -> l.label("Skipped", "Пропущенные")
+    AnswerFilter.HINTED -> l.label("With hint", "С подсказкой")
+}
+
+/** The day under a tap on the activity grid of [size], or null outside the days drawn. Columns are weeks, rows are weekdays. */
+internal fun heatmapDay(tap: Offset, size: Size, start: Long, today: Long): Long? {
+    if (tap.x < 0 || tap.y < 0 || tap.x >= size.width || tap.y >= size.height) return null
+    val week = (tap.x / size.width * HeatmapWeeks).toInt()
+    val weekday = (tap.y / size.height * 7).toInt()
+    return (start + week * 7 + weekday).takeIf { it <= today }
+}
+
+/** Seventeen weeks of saved answer time; darker cells mean more minutes that day. A tapped day shows what was done. */
 @Composable
-private fun Heatmap(rhythm: Rhythm, l: Language, modifier: Modifier = Modifier) {
+private fun Heatmap(rhythm: Rhythm, attempts: List<Attempt>, l: Language, modifier: Modifier = Modifier) {
     val c = Study.colors
     val today = LocalDate.ofEpochDay(rhythm.today)
     val start = today.with(DayOfWeek.MONDAY).minusWeeks((HeatmapWeeks - 1).toLong()).toEpochDay()
     val studied = rhythm.secondsByDay.keys.count { it in start..rhythm.today }
+    val longest = remember(rhythm) { AnswerHistory.longestRun(rhythm.secondsByDay.keys) }
+    var chosenValue by rememberSaveable(rhythm.today) { mutableLongStateOf(rhythm.today) }
     // Weeks ripple in from the oldest to this week; each cell grows from its centre.
     val wave = rememberGrowth(1f, 900)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(l.label("Activity", "Активность"), trailing = l.label(if (studied == 1) "1 day" else "$studied days", "$studied дн."))
-        Canvas(Modifier.fillMaxWidth().aspectRatio(HeatmapWeeks / 7f).semantics {
-            contentDescription = l.label("Studied on $studied days in the last $HeatmapWeeks weeks", "Занятия в $studied дн. за последние $HeatmapWeeks недель")
+        SectionLabel(l.label("Activity", "Активность"), trailing = l.days(studied))
+        Canvas(Modifier.fillMaxWidth().aspectRatio(HeatmapWeeks / 7f).pointerInput(start, rhythm.today) {
+            detectTapGestures { tap -> heatmapDay(tap, size.toSize(), start, rhythm.today)?.let { chosenValue = it } }
+        }.semantics {
+            contentDescription = l.label("Studied on ${l.days(studied)} in the last $HeatmapWeeks weeks", "За последние $HeatmapWeeks недель: ${l.plural(studied, "", "", "день занятий", "дня занятий", "дней занятий")}")
         }) {
             val gap = 3.dp.toPx()
             val cell = (size.width - gap * (HeatmapWeeks - 1)) / HeatmapWeeks
@@ -163,7 +233,7 @@ private fun Heatmap(rhythm: Rhythm, l: Language, modifier: Modifier = Modifier) 
                     else -> c.good
                 }
                 drawRoundRect(color.copy(alpha = color.alpha * grow), offset, Size(side, side), radius)
-                if (day == rhythm.today) drawRoundRect(c.ink.copy(alpha = grow), offset, Size(side, side), radius, style = Stroke(1.5.dp.toPx()))
+                if (day == chosenValue) drawRoundRect(c.ink.copy(alpha = grow), offset, Size(side, side), radius, style = Stroke(1.5.dp.toPx()))
             }
         }
         Row {
@@ -171,6 +241,22 @@ private fun Heatmap(rhythm: Rhythm, l: Language, modifier: Modifier = Modifier) 
             Spacer(Modifier.weight(1f))
             Meta(l.label("today", "сегодня"))
         }
+        // The cells are small, so the same days can also be walked one by one with full-size buttons.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlyphButton(Glyph.ArrowLeft, l.label("Previous day", "Предыдущий день"), { chosenValue-- }, enabled = chosenValue > start)
+            Column(Modifier.weight(1f).padding(horizontal = 8.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally) {
+                val day = remember(attempts, chosenValue) { AnswerHistory.day(attempts, chosenValue, ZoneId.systemDefault()) }
+                Text(shortDate(chosenValue, l), style = StudyType.Strong, color = c.ink)
+                Text(listOfNotNull(
+                    rhythm.secondsByDay[chosenValue]?.let { minutes(StudyRhythm.minutes(it), l) },
+                    if (day.answers > 0) l.answers(day.answers) else null,
+                    if (day.checked > 0) l.label("${day.correct} of ${day.checked} correct", "верно ${day.correct} из ${day.checked}") else null,
+                    if (day.skipped > 0) l.label("${day.skipped} skipped", "пропущено: ${day.skipped}") else null,
+                ).joinToString(", ").ifEmpty { l.label("No study on this day", "В этот день занятий не было") }, style = StudyType.Small, color = c.inkSoft, textAlign = TextAlign.Center)
+            }
+            GlyphButton(Glyph.ArrowRight, l.label("Next day", "Следующий день"), { chosenValue++ }, enabled = chosenValue < rhythm.today)
+        }
+        if (longest > 1) Text(l.label("Longest run: ", "Самая длинная серия: ") + l.days(longest), style = StudyType.Small, color = c.inkSoft)
     }
 }
 
@@ -187,8 +273,15 @@ private fun HistoryRow(s: StudyUiState, attempt: Attempt, openRevision: (String)
         } == true)
     val versions = remember(s.revisions, attempt.workId) { s.revisions.values.count { it.saved && it.workId == (attempt.workId ?: "attempt:${attempt.id}") } }
     Column {
-        Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(12.dp), c.paper) { openValue = !openValue }.padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically) {
+        val outcome = when (attempt.correct) {
+            true -> l.label("Correct", "Верно")
+            false -> l.label("Not correct", "Неверно")
+            null -> if (attempt.errorType == "SKIPPED") l.label("Skipped", "Пропущено") else l.label("Saved for review", "Сохранено для разбора")
+        }
+        Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(12.dp), c.paper) { openValue = !openValue }.semantics {
+            stateDescription = outcome
+            if (openValue) collapse { openValue = false; true } else expand { openValue = true; true }
+        }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(when (attempt.correct) { true -> Glyph.Check; false -> Glyph.Cross; null -> Glyph.Dot },
                 tint = when (attempt.correct) { true -> c.good; false -> c.bad; null -> c.inkSoft }, size = 20.dp)
             Spacer(Modifier.width(14.dp))
@@ -199,7 +292,7 @@ private fun HistoryRow(s: StudyUiState, attempt: Attempt, openRevision: (String)
             }
             Spacer(Modifier.width(10.dp))
             Column(horizontalAlignment = Alignment.End) {
-                Text("${attempt.elapsedSeconds}s", style = StudyType.Mono.copy(fontSize = 12.sp), color = c.inkSoft)
+                Text(duration(attempt.elapsedSeconds, l), style = StudyType.Mono.copy(fontSize = 12.sp), color = c.inkSoft)
                 val flags = listOfNotNull(if (attempt.hintsUsed > 0) l.label("hint", "подск.") else null, if (attempt.isRepeat) l.label("repeat", "повтор") else null)
                 if (flags.isNotEmpty()) Meta(flags.joinToString(", "), color = c.inkSoft)
             }

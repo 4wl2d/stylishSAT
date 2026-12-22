@@ -62,6 +62,8 @@ fun SavedQuestion(exercise: Exercise, attempt: Attempt, l: Language) {
     SelectionContainer { Text(exercise.prompt.studyText(), style = StudyType.Question.copy(fontSize = 19.sp, lineHeight = 28.sp), color = c.ink) }
     if (exercise.type == ExerciseType.MULTIPLE_CHOICE) SavedOptions(exercise, attempt.answer, l)
     AnswerPair(l.label("You", "Вы"), if (attempt.answer.isBlank()) l.label("(blank)", "(пусто)") else optionLabel(exercise, attempt.answer), wrong = attempt.correct?.not())
+    // A long answer is the learner's own work; short ones are easier to retype than to copy.
+    if (StudyPlanner.openResponse(exercise) && attempt.answer.isNotBlank()) CopyButton(attempt.answer, l)
     if (exercise.acceptedAnswers.isNotEmpty()) AnswerPair(l.label("Key", "Ключ"), exercise.acceptedAnswers.joinToString(" / ") { optionLabel(exercise, it) }, wrong = false)
     Explanation(exercise, l)
     exercise.transcript?.let { transcript ->

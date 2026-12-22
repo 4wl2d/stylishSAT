@@ -12,7 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -44,13 +43,13 @@ import java.time.LocalDate
 @Composable
 fun TodayScreen(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, plannedDay: (Int) -> Unit, openPaper: (String) -> Unit,
     continueRevision: (String) -> Unit, followUps: () -> Unit, shortPractice: () -> Unit,
-    shortDiagnostic: () -> Unit, focused: (ExamFocus) -> Unit, resume: () -> Unit) {
+    shortDiagnostic: () -> Unit, focused: (ExamFocus) -> Unit, openDraft: (String) -> Unit, resume: () -> Unit) {
     val rhythm = rememberRhythm(s)
     var intensiveSheet by rememberSaveable { mutableStateOf(false) }
     var choosePracticeValue by rememberSaveable { mutableStateOf(false) }
     var dayDetail by rememberSaveable { mutableStateOf<Int?>(null) }
     val plan = s.plan
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 32.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberTabScroll()).padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 32.dp).contentWidth(),
         verticalArrangement = Arrangement.spacedBy(24.dp)) {
         WeekStrip(rhythm, s.language)
         heroModel(s, vm, begin, plannedDay, openPaper, shortDiagnostic, resume)?.let { Hero(it, Modifier.rise(1, 28.dp)) }
@@ -58,7 +57,7 @@ fun TodayScreen(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, Strin
         TodayMeter(s, rhythm, Modifier.rise(2))
         s.journal?.let { JournalStrip(it, s.language, rhythm.today) }
         QuickRow(s, vm, begin, { choosePracticeValue = true }, Modifier.rise(3)) { intensiveSheet = true }
-        Drafts(s, vm, resume, Modifier.rise(4))
+        Drafts(s, vm, openDraft, Modifier.rise(4))
         RevisionDrafts(s, continueRevision)
         FollowUps(s, followUps)
         if (plan?.mode == PlanMode.INTENSIVE) {
