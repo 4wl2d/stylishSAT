@@ -39,10 +39,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.Lifecycle
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
+import com.tomilov.stylishsat.openWorkTime
+import com.tomilov.stylishsat.secondsByDay
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.LocalReducedMotion
@@ -73,7 +73,7 @@ private data class Page(val screen: Screen, val id: String = "")
 
 @Composable
 fun StudyApp(vm: StudyViewModel) {
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshDay() }
+    FollowTheDay(vm)
     val s by vm.state.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalReducedMotion provides (LocalReducedMotion.current || s.settings.reduceMotion)) { StudyShell(s, vm) }
 }
@@ -228,8 +228,8 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
                                     when (shown) {
                                         Tab.Today -> if (s.exam.isExam) {
                                             TodayScreen(s, vm, begin, plannedDay, openPaper, continueRevision, followUps,
-                                                shortPractice, shortDiagnostic, focused) { practice = true }
-                                        } else RoamToday(s, vm, visit, { practice = true }, { tab = Tab.Library }, continueRevision, followUps)
+                                                shortPractice, shortDiagnostic, focused, { notebookOpen = true }) { practice = true }
+                                        } else RoamToday(s, vm, visit, { practice = true }, { tab = Tab.Library }, continueRevision, followUps) { notebookOpen = true }
                                         Tab.Library -> if (s.exam.isExam) LibraryScreen(s, begin, startSection, openPaper)
                                             else ExplorePage(s, visit)
                                         Tab.Exam -> if (s.exam.isExam) ExamScreen(s, vm, openPaper, launchPaper)
@@ -330,7 +330,7 @@ private fun LoadingVeil(visible: Boolean) {
     }
 }
 
-/** Streak and minute totals, recomputed only when saved attempts or the exam change. */
+/** Streak and minute totals, recomputed only when saved work or the exam change. */
 data class Rhythm(
     val today: Long,
     val secondsByDay: Map<Long, Int>,
@@ -341,9 +341,9 @@ data class Rhythm(
 @Composable
 fun rememberRhythm(s: StudyUiState): Rhythm {
     val today = s.today
-    return remember(s.attempts, s.exam, today) {
-        val zone = ZoneId.systemDefault()
-        val byDay = StudyRhythm.secondsByDay(s.attempts.filter { it.exam == s.exam }, zone)
+    val open = remember(s.drafts, s.exam) { s.openWorkTime }
+    return remember(s.attempts, s.exam, today, open, s.courseProgress[s.exam]) {
+        val byDay = s.secondsByDay(ZoneId.systemDefault(), open)
         Rhythm(today, byDay, StudyRhythm.streak(byDay.keys, today), StudyRhythm.minutes(byDay[today] ?: 0))
     }
 }

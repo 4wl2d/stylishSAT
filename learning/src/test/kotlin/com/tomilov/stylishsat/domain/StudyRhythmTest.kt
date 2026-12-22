@@ -97,9 +97,10 @@ class StudyRhythmTest {
         val wrong = attempt("wrong", today - 1, 70, evening).copy(correct = false)
         val skipped = attempt("skipped", today - 1, 70, evening).copy(correct = null, errorType = "SKIPPED")
         val legacy = attempt("legacy", null, 30, evening)
-        val history = listOf(saved, wrong, skipped, legacy)
-        assertEquals(mapOf(today - 1 to StudyRhythm.DayTotal(150, 3, 2)), StudyRhythm.totals(history, utc))
-        assertEquals(mapOf(today - 1 to StudyRhythm.DayTotal(120, 2, 1), today to StudyRhythm.DayTotal(30, 1, 1)), StudyRhythm.totals(history, tokyo))
+        val essay = attempt("essay", today - 1, 0, evening).copy(correct = null)
+        val history = listOf(saved, wrong, skipped, legacy, essay)
+        assertEquals(mapOf(today - 1 to StudyRhythm.DayTotal(150, 4, 3, 2)), StudyRhythm.totals(history, utc))
+        assertEquals(mapOf(today - 1 to StudyRhythm.DayTotal(120, 3, 2, 1), today to StudyRhythm.DayTotal(30, 1, 1, 1)), StudyRhythm.totals(history, tokyo))
     }
 
     @Test fun daysAwayCountsFromTheLastStudiedDay() {

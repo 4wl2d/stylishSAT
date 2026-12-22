@@ -15,8 +15,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tomilov.stylishsat.StudyUiState
-import com.tomilov.stylishsat.StudyViewModel
+import com.tomilov.stylishsat.*
 import com.tomilov.stylishsat.curriculum.*
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
@@ -42,6 +41,7 @@ internal fun RoamToday(
     explore: () -> Unit,
     revision: (String) -> Unit,
     followUps: () -> Unit,
+    openNotebook: () -> Unit,
 ) {
     val l = s.language
     val rhythm = rememberRhythm(s)
@@ -49,18 +49,22 @@ internal fun RoamToday(
     val book = s.history.curriculum?.book ?: return
     val active = s.session?.takeUnless { it.finished }
     val round = remember(s.history, rhythm.today) { s.roam(rhythm.today)?.next() } ?: return
+    val mistakes = remember(s.attempts, s.exam, s.marks, s.notebook) { s.openMistakes }
+    val away = active == null && StudyRhythm.daysAway(rhythm.secondsByDay.keys, rhythm.today)?.let { it >= 7 } == true
+    var planSheetValue by rememberSaveable { mutableStateOf(false) }
     val scene = book.bySkill[active?.exercise?.skillId ?: round.exercises.first().skillId] ?: book.scenes.first()
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
+        if (away) item { WelcomeBack(s, { visit(RoamTarget()) }, Modifier.rise(0)) }
         item {
             VisitCard(s, scene, round, Modifier.rise(0)) {
                 if (active == null) visit(RoamTarget()) else resume()
             }
         }
-        item { TodayMeter(s, rhythm, Modifier.rise(1)) }
+        item { TodayMeter(s, rhythm, { planSheetValue = true }, Modifier.rise(1)) }
         item { JournalStrip(journal, l, rhythm.today, Modifier.rise(2)) }
         if (journal.explored.isNotEmpty()) item {
             Row(Modifier.fillMaxWidth().rise(3), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -74,8 +78,10 @@ internal fun RoamToday(
             item { Drafts(s, vm, resume) }
         if (s.revisions.values.any { it.exam == s.exam && !it.saved }) item { RevisionDrafts(s, revision) }
         if (Notebook.pending(s.notebook.values, s.attempts, s.exam).isNotEmpty()) item { FollowUps(s, followUps) }
-        item { WeekStrip(rhythm, l) }
+        if (mistakes > 0) item { MistakesRow(mistakes, l, openNotebook) }
+        item { WeekStrip(s, rhythm) }
     }
+    if (planSheetValue) PlanSheet(s, vm) { planSheetValue = false }
 }
 
 @Composable

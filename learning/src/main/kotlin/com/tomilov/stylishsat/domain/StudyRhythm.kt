@@ -39,14 +39,17 @@ object StudyRhythm {
         return total
     }
 
-    /** One studied day: [answers] and [correct] belong to the day an answer was submitted, [seconds] to the day it was worked on. */
-    data class DayTotal(val seconds: Int = 0, val answers: Int = 0, val correct: Int = 0)
+    /**
+     * One studied day. Answers belong to the day they were submitted, [seconds] to the day they were worked on.
+     * Only [checked] answers have a key; writing and speaking are never counted as right or wrong.
+     */
+    data class DayTotal(val seconds: Int = 0, val answers: Int = 0, val checked: Int = 0, val correct: Int = 0)
 
     fun totals(attempts: List<Attempt>, zone: ZoneId, seconds: Map<Long, Int> = secondsByDay(attempts, zone)): Map<Long, DayTotal> {
         val answered = attempts.filter { it.errorType != "SKIPPED" }.groupBy { day(it, zone) }
         return (seconds.keys + answered.keys).associateWith { day ->
             val items = answered[day].orEmpty()
-            DayTotal(seconds[day] ?: 0, items.size, items.count { it.correct == true })
+            DayTotal(seconds[day] ?: 0, items.size, items.count { it.correct != null }, items.count { it.correct == true })
         }
     }
 

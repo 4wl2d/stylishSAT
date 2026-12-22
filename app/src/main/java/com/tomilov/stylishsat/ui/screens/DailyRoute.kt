@@ -25,7 +25,7 @@ import com.tomilov.stylishsat.ui.theme.StudyType
 import kotlinx.coroutines.flow.map
 
 @Composable
-internal fun Route(s: StudyUiState, plan: StudyPlan, modifier: Modifier = Modifier, openDay: (Int) -> Unit) {
+internal fun Route(s: StudyUiState, plan: StudyPlan, openPlan: () -> Unit, modifier: Modifier = Modifier, openDay: (Int) -> Unit) {
     val l = s.language
     val c = Study.colors
     val done = s.courseProgress[s.exam]?.takeIf { it.planId == plan.id }?.completedDays.orEmpty()
@@ -38,7 +38,7 @@ internal fun Route(s: StudyUiState, plan: StudyPlan, modifier: Modifier = Modifi
     val shown = if (allWeeks || weeks.size <= 5) weeks else weeks.drop(currentWeek).take(5)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionLabel(l.label("Route", "Маршрут"), Modifier.padding(bottom = 4.dp), "${done.size} / ${plan.days.size}")
-        if (route != null) RouteSummary(s, plan, route, next)
+        if (route != null) RouteSummary(s, plan, route, next, openPlan)
         shown.forEachIndexed { row, week ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 week.forEachIndexed { column, day ->
@@ -68,7 +68,7 @@ internal fun Route(s: StudyUiState, plan: StudyPlan, modifier: Modifier = Modifi
             }
         }
         if (shown.size < weeks.size) Text(l.label("Show all ${plan.days.size} days", "Показать все ${plan.days.size} дн."),
-            Modifier.tapSurface(RoundedCornerShape(50), c.paper) { allWeeks = true }.padding(vertical = 8.dp), style = StudyType.Button.copy(fontSize = 14.sp), color = c.ink)
+            Modifier.tapSurface(RoundedCornerShape(50), c.paper) { allWeeks = true }.padding(vertical = 14.dp), style = StudyType.Button.copy(fontSize = 14.sp), color = c.ink)
         val planned = route?.days ?: 28
         if (plan.days.size > planned) Text(l.label("+${plan.days.size - planned} catch-up days keep unfinished work within your daily time.", "+${plan.days.size - planned} доп. дн. сохраняют незавершённую работу в пределах дневного лимита."),
             style = StudyType.Small, color = c.inkSoft)
@@ -77,23 +77,30 @@ internal fun Route(s: StudyUiState, plan: StudyPlan, modifier: Modifier = Modifi
 
 /** What the exam date, goal and known result did to the route, in plain words. Nothing here is a predicted score. */
 @Composable
-private fun RouteSummary(s: StudyUiState, plan: StudyPlan, route: CourseRoute, next: Int?) {
+private fun RouteSummary(s: StudyUiState, plan: StudyPlan, route: CourseRoute, next: Int?, openPlan: () -> Unit) {
     val l = s.language
     val c = Study.colors
     val pack = s.pack ?: return
     val skillName = { id: String -> pack.skills.find { it.id == id }?.title?.text(l) ?: id }
     val checksFrom = plan.days.firstOrNull { day -> day.activities.any { it.kind == ActivityKind.ASSESSMENT } }?.dayNumber
     val unit = if (s.exam == Exam.SAT) l.label("points", "баллов") else l.label("band", "балла")
+    val left = route.daysLeft ?: 0
+    val daysLeft = l.form(left, "$left day left", "$left days left", "Остался $left день", "Осталось $left дня", "Осталось $left дней")
     fun number(value: Double) = if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
     val lines = buildList {
-        when (route.pace) {
-            RoutePace.OPEN -> add(if (route.datePassed) l.label("Your exam date has passed, so this is the standard 28-day course. Set a new date in Settings to plan to it.",
-                "Дата экзамена прошла, поэтому это стандартный курс на 28 дней. Укажите новую дату в настройках.")
-                else l.label("No exam date: the standard 28-day course. Set a date in Settings to fit the route to it.", "Дата экзамена не указана: стандартный курс на 28 дней. Укажите дату в настройках."))
-            RoutePace.SPRINT -> add(l.label("${route.daysLeft} days left: a short route with no separate rules block.", "Осталось ${route.daysLeft} дн.: короткий маршрут без отдельного блока правил."))
-            RoutePace.STEADY -> add(l.label("${route.daysLeft} days left: rules first, then mixed practice, then harder exam practice.", "Осталось ${route.daysLeft} дн.: сначала правила, затем смешанная практика и более трудная экзаменационная."))
-            RoutePace.LONG -> add(l.label("${route.daysLeft} days left: a longer rules-first block, mixed practice, then harder exam practice with regular full sittings.",
-                "Осталось ${route.daysLeft} дн.: длинный блок правил, смешанная практика, затем более трудная практика и регулярные пробные экзамены."))
+        when {
+            route.pace == RoutePace.OPEN -> add(if (route.datePassed) l.label("Your exam date has passed, so this is the standard 28-day course. Set a new date and the route will fit it.",
+                "Дата экзамена прошла, поэтому это стандартный курс на 28 дней. Укажите новую дату, и маршрут подстроится под неё.")
+                else l.label("No exam date: the standard 28-day course.", "Дата экзамена не указана: стандартный курс на 28 дней."))
+            left == 0 -> add(l.label("Your exam is today. Nothing new is planned.", "Экзамен сегодня. Новых заданий в плане нет."))
+            route.pace == RoutePace.SPRINT -> add(l.label("$daysLeft: a short route with no separate rules block.", "$daysLeft: короткий маршрут без отдельного блока правил."))
+            else -> add("$daysLeft.")
+        }
+        // The heading names the current part of the route, so only the next one is announced here.
+        route.phases.firstOrNull { next != null && it.firstDay > next }?.let { ahead ->
+            val day = ahead.firstDay
+            add(if (ahead.kind == RoutePhaseKind.EXAM_PRACTICE) l.label("From day $day: exam practice, one level above your current level.", "С дня $day: экзаменационная практика на уровень выше текущего.")
+                else l.label("From day $day: mixed practice and reviews.", "С дня $day: смешанная практика и повторение."))
         }
         if (route.capped) add(l.label("The next ${CourseRoutes.MAX_DAYS} days are planned; the route extends as you complete days, and harder practice and final checks stay timed to the exam date.",
             "Спланированы ближайшие ${CourseRoutes.MAX_DAYS} дн.; маршрут продлится по мере прохождения, а трудная практика и финальные проверки привязаны к дате экзамена."))
@@ -128,10 +135,20 @@ private fun RouteSummary(s: StudyUiState, plan: StudyPlan, route: CourseRoute, n
             Row(verticalAlignment = Alignment.CenterVertically) {
                 GlyphIcon(Glyph.Sheet, size = 16.dp)
                 Spacer(Modifier.width(8.dp))
-                Text(if (day == next) l.label("Suggested today: a full sitting in the Exam tab, outside your daily minutes. Raw counts only.", "Сегодня рекомендуется полный пробный экзамен во вкладке «Экзамен», сверх дневного лимита. Только число верных ответов.")
+                val today = day == next && plan.days.any { it.dayNumber == day && it.epochDay == s.today }
+                Text(if (today) l.label("Suggested today: a full sitting in the Exam tab, outside your daily minutes. Raw counts only.", "Сегодня рекомендуется полный пробный экзамен во вкладке «Экзамен», сверх дневного лимита. Только число верных ответов.")
                     else l.label("Next full sitting: day $day (Exam tab, outside your daily minutes).", "Следующий полный пробный экзамен: день $day (вкладка «Экзамен», сверх дневного лимита)."),
                     style = StudyType.Small, color = c.ink)
             }
+        }
+        val date = s.profile.examDateEpochDay
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).tapSurface(RoundedCornerShape(12.dp), c.raised, onClickLabel = l.label("Change plan", "Изменить план"), onClick = openPlan),
+            verticalAlignment = Alignment.CenterVertically) {
+            GlyphIcon(Glyph.Calendar, size = 16.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(date?.let { l.label("Exam date: ", "Дата экзамена: ") + shortDate(it, l) } ?: l.label("Add exam date", "Указать дату экзамена"),
+                Modifier.weight(1f), style = StudyType.Strong.copy(fontSize = 15.sp), color = c.ink)
+            GlyphIcon(Glyph.ChevronRight, tint = c.inkSoft, size = 16.dp)
         }
     }
 }
