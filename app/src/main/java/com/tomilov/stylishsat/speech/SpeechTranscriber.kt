@@ -1,6 +1,8 @@
 package com.tomilov.stylishsat.speech
 
 import android.content.Context
+import com.tomilov.stylishsat.ai.LocalProblem
+import com.tomilov.stylishsat.ai.LocalRuntimeException
 import com.tomilov.stylishsat.ai.ModelCatalog
 import com.tomilov.stylishsat.ai.ModelDownloadManager
 import com.tomilov.stylishsat.ai.RuntimeCapability
@@ -22,11 +24,10 @@ class WhisperSpeechTranscriber(
     private val downloads: ModelDownloadManager,
 ) : SpeechTranscriber {
     override suspend fun transcribe(recording: File): Transcript = RuntimeResourceGate.exclusive {
-        check(RuntimeCapability.inspect(context).supported) {
-            "Offline transcription requires an 8 GB+ ARM64 device. Your recording is saved; type or edit its transcript."
-        }
+        if (!RuntimeCapability.inspect(context).supported) throw LocalRuntimeException(LocalProblem.UNSUPPORTED_DEVICE,
+            "Offline transcription requires an 8 GB+ ARM64 device. Your recording is saved; type or edit its transcript.")
         val model = downloads.modelFile(ModelCatalog.whisper)
-            ?: error("Download Whisper base.en first. Your recording is saved; you can type the transcript now.")
+            ?: throw LocalRuntimeException(LocalProblem.MODEL_MISSING, "Download Whisper base.en first. Your recording is saved; you can type the transcript now.")
         RuntimeCapability.requireAvailableMemory(context)
         coroutineScope {
             val cancelled = AtomicBoolean(false)
@@ -38,8 +39,9 @@ class WhisperSpeechTranscriber(
                     val samples = WaveAudio.readSamples(recording)
                     val text = try {
                         WhisperNative.transcribe(model.absolutePath, samples, 4, cancelled)
-                    } catch (error: UnsatisfiedLinkError) {
-                        error("The offline speech library is unavailable on this device. Recording is preserved; type a transcript.")
+                    } catch (error: LinkageError) {
+                        throw LocalRuntimeException(LocalProblem.UNSUPPORTED_DEVICE,
+                            "The offline speech library is unavailable on this device. Recording is preserved; type a transcript.")
                     }
                     Transcript(text.trim())
                 }

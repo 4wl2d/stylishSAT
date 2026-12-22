@@ -61,7 +61,8 @@ fun SavedQuestion(exercise: Exercise, attempt: Attempt, l: Language) {
     exercise.group?.let { GroupContext(it, mapOf(exercise.id to 1)) }
     SelectionContainer { Text(exercise.prompt.studyText(), style = StudyType.Question.copy(fontSize = 19.sp, lineHeight = 28.sp), color = c.ink) }
     if (exercise.type == ExerciseType.MULTIPLE_CHOICE) SavedOptions(exercise, attempt.answer, l)
-    AnswerPair(l.label("You", "Вы"), if (attempt.answer.isBlank()) l.label("(blank)", "(пусто)") else optionLabel(exercise, attempt.answer), wrong = attempt.correct?.not())
+    RecordedReply(attempt, l)
+    if (attempt.answer.isNotBlank() || !attempt.hasRecording) AnswerPair(l.label("You", "Вы"), if (attempt.answer.isBlank()) l.label("(blank)", "(пусто)") else optionLabel(exercise, attempt.answer), wrong = attempt.correct?.not())
     if (exercise.acceptedAnswers.isNotEmpty()) AnswerPair(l.label("Key", "Ключ"), exercise.acceptedAnswers.joinToString(" / ") { optionLabel(exercise, it) }, wrong = false)
     Explanation(exercise, l)
     exercise.transcript?.let { transcript ->

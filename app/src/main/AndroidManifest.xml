@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Only for the optional daily reminder: asked for when it is switched on, and set again after a restart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

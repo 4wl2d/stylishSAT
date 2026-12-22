@@ -143,13 +143,17 @@ fun AttemptReviewScreen(s: StudyUiState, vm: StudyViewModel, attemptId: String, 
                     if (attempt.hintsUsed > 0) l.label("with hint", "с подсказкой") else null,
                     if (attempt.isRepeat) l.label("repeat", "повтор") else null).joinToString(", "), color = if (attempt.correct == false) c.bad else c.ink)
                 when (saved) {
-                    is SavedExercise.Found -> SavedQuestion(saved.exercise, attempt, l)
+                    is SavedExercise.Found -> {
+                        SavedQuestion(saved.exercise, attempt, l)
+                        saved.exercise.sampleAudioAssetPath?.let { ListeningPlayer(it, l, sample = true) }
+                    }
                     SavedExercise.Loading -> Text(l.label("Loading the version you answered. A newer version never replaces its key.", "Загружается версия, на которую вы отвечали. Новая версия не подменяет её ключ."),
                         style = StudyType.Body, color = c.inkSoft)
                     SavedExercise.Missing -> {
                         Text(l.label("This version of the question is no longer on this device. Your answer and its result are kept.",
                             "Этой версии задания больше нет на устройстве. Ваш ответ и результат сохранены."), style = StudyType.Body, color = c.inkSoft)
-                        AnswerPair(l.label("You", "Вы"), attempt.answer.studyText().ifBlank { l.label("(blank)", "(пусто)") }, wrong = attempt.correct?.not())
+                        RecordedReply(attempt, l)
+                        if (attempt.answer.isNotBlank() || !attempt.hasRecording) AnswerPair(l.label("You", "Вы"), attempt.answer.studyText().ifBlank { l.label("(blank)", "(пусто)") }, wrong = attempt.correct?.not())
                     }
                 }
                 if (exercise?.type == ExerciseType.WRITING && attempt.answer.isNotBlank())

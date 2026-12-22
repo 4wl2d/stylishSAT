@@ -41,6 +41,9 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         loadAll(restored, before)
         LearningMode.exams.forEach { plans.refreshStoredCourse(it) }
     }
+    val assist = StudyAssist(viewModelScope, state, runtime.tutorEngine, runtime.speechTranscriber,
+        lessons = { contentRepository.contextFor(it.skillId, it.prompt, it.exam) },
+        saveFeedback = { text, step -> saveFeedback(text, LOCAL_AI, step) }, applyTranscript = ::applyTranscript)
     private var resumingDraftKey: String? = null
 
     init { retryLoad() }
@@ -480,6 +483,13 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         if (session.finished || session.result != null || expectedStep != null && expectedStep != session.stepKey) return
         saveSession(session.copy(recordingPath = path, recordingPaths = (session.recordingPaths + listOfNotNull(session.recordingPath) + path).distinct()))
     }
+    /** A take without any sound is not kept as an answer. The latest earlier take is selected again. */
+    fun detachRecording(path: String, expectedStep: String) {
+        val session = state.value.session ?: return
+        if (session.finished || session.result != null || session.stepKey != expectedStep) return
+        val left = session.recordingPaths - path
+        saveSession(session.copy(recordingPaths = left, recordingPath = if (session.recordingPath == path) left.lastOrNull() else session.recordingPath))
+    }
     fun submit(skip: Boolean = false, expectedStep: String? = null) {
         submitChecked(skip, expectedStep, verifiedTake = null)
     }
@@ -578,18 +588,21 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         }
         plans.completeSession(session.copy(finished = true))
     }
-    fun saveFeedback(text: String, source: String = "EXTERNAL_CHATGPT", expectedStep: String? = null) {
+    fun saveFeedback(text: String, source: String = EXTERNAL_FEEDBACK, expectedStep: String? = null) {
         val s = state.value
         if (s.loading) return
         val session = s.session ?: return
         if (expectedStep != null && session.stepKey != expectedStep) return
         val exercise = session.exercise ?: return
         if (text.isBlank()) return
-        val attempt = s.attempts.lastOrNull { it.exerciseId == exercise.id && it.exerciseVersion == exercise.version && it.exam == s.exam }
-        val feedback = Feedback(UUID.randomUUID().toString(), exercise.id, text, source, now(), exerciseVersion = exercise.version, attemptId = attempt?.id, exam = s.exam)
-        mutableState.update { it.copy(feedback = it.feedback + feedback) }
-        writer.persist("feedback:${feedback.id}", "feedback", s.exam, feedback)
-        saveSession(session.copy(externalFeedback = text))
+        val attempt = s.lastAttempt(exercise)
+        if (!s.feedback.hasFeedback(attempt?.id, exercise, source, text)) {
+            val feedback = Feedback(UUID.randomUUID().toString(), exercise.id, text, source, now(), exerciseVersion = exercise.version, attemptId = attempt?.id, exam = s.exam)
+            mutableState.update { it.copy(feedback = it.feedback + feedback) }
+            writer.persist("feedback:${feedback.id}", "feedback", s.exam, feedback)
+        }
+        // The field for feedback from elsewhere comes back as the learner left it. A local answer never goes there.
+        if (source != LOCAL_AI) saveSession(session.copy(externalFeedback = text))
     }
 
     /** A new exam package may have revised or retired a follow-up. Never substitute a different key. */

@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,30 +19,39 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
-import java.util.UUID
 
-data class Recording(val file: File, val durationMillis: Long, val createdAtMillis: Long)
+/** Why a take ended, or never started, without the learner asking for it. */
+enum class RecordingProblem { STORAGE, MICROPHONE, NOTHING_RECORDED, LIMIT_REACHED, SOUND_BUSY }
+
 sealed interface RecorderState {
     data object Idle : RecorderState
-    data class RecordingAudio(val file: File, val elapsedMillis: Long) : RecorderState
-    data class Saved(val recording: Recording) : RecorderState
-    data class Failed(val message: String, val preservedFile: File?) : RecorderState
+    /** [level] is the loudest recent sample, 0 to 1; [quietMillis] is how long the microphone has delivered almost nothing. */
+    data class RecordingAudio(val file: File, val elapsedMillis: Long, val level: Float = 0f, val quietMillis: Long = 0) : RecorderState
+    /** [recording] is null when no sound reached the file. [problem] is null after an ordinary stop. */
+    data class Stopped(val file: File, val recording: Recording?, val problem: RecordingProblem?) : RecorderState
 }
 
-class SpeakingRecorder(private val context: Context, private val scope: CoroutineScope) {
-    private val directory = File(context.noBackupFilesDir, "recordings").apply { mkdirs() }
+class SoundBusyException : IllegalStateException("Another app is using audio")
+
+internal fun recordingProblem(error: Throwable): RecordingProblem = when (error) {
+    is SoundBusyException -> RecordingProblem.SOUND_BUSY
+    is IOException -> RecordingProblem.STORAGE
+    else -> RecordingProblem.MICROPHONE
+}
+
+class SpeakingRecorder(private val context: Context, private val scope: CoroutineScope, private val store: RecordingStore) {
     private val mutableState = MutableStateFlow<RecorderState>(RecorderState.Idle)
     val state = mutableState.asStateFlow()
     @Volatile private var capturing = false
+    @Volatile private var interrupted = false
     private var recorder: AudioRecord? = null
     private var job: Job? = null
-    private var currentFile: File? = null
+    // Other sound stops while the microphone is open. A call or another recorder ends the take and keeps its audio.
+    private val slot = PlaybackSlot({ interrupted = capturing; requestStop() }, recording = true)
 
-    init {
-        synchronized(recordingFileLock) { WaveAudio.recoverRecordings(directory, activeRecordingFiles) }
-    }
-
+    /** Call on the main thread, from the learner's own tap. */
     @OptIn(DelicateCoroutinesApi::class)
     @Synchronized fun start(): File {
         scope.coroutineContext.ensureActive()
@@ -51,65 +61,64 @@ class SpeakingRecorder(private val context: Context, private val scope: Coroutin
         }
         val minimum = AudioRecord.getMinBufferSize(WaveAudio.SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         check(minimum > 0) { "The microphone does not support the required audio format" }
-        val file = File(directory, "speaking-${System.currentTimeMillis()}-${UUID.randomUUID()}.wav")
-        val audio = AudioRecord.Builder()
-            .setAudioSource(MediaRecorder.AudioSource.MIC)
-            .setAudioFormat(AudioFormat.Builder().setSampleRate(WaveAudio.SAMPLE_RATE)
-                .setChannelMask(AudioFormat.CHANNEL_IN_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-            .setBufferSizeInBytes(maxOf(minimum * 2, 8192)).build()
-        try {
-            check(audio.state == AudioRecord.STATE_INITIALIZED) { "The microphone could not be initialized. Type a transcript instead." }
-            synchronized(recordingFileLock) { activeRecordingFiles.add(file) }
-            file.writeBytes(WaveAudio.header(0))
-            audio.startRecording()
-            check(audio.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Microphone recording did not start" }
+        if (!slot.acquire()) throw SoundBusyException()
+        var created: File? = null
+        var opened: AudioRecord? = null
+        val (file, audio) = try {
+            val microphone = AudioRecord.Builder()
+                .setAudioSource(MediaRecorder.AudioSource.MIC)
+                .setAudioFormat(AudioFormat.Builder().setSampleRate(WaveAudio.SAMPLE_RATE)
+                    .setChannelMask(AudioFormat.CHANNEL_IN_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
+                .setBufferSizeInBytes(maxOf(minimum * 2, BUFFER_BYTES)).build().also { opened = it }
+            check(microphone.state == AudioRecord.STATE_INITIALIZED) { "The microphone could not be initialized. Type a transcript instead." }
+            val take = store.begin().also { created = it }
+            microphone.startRecording()
+            check(microphone.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Microphone recording did not start" }
+            take to microphone
         } catch (error: Throwable) {
-            synchronized(recordingFileLock) { activeRecordingFiles.remove(file) }
-            audio.release(); throw error
+            // Nothing was captured yet, so only an empty header goes.
+            created?.let { store.finish(it) ?: it.delete() }
+            opened?.release()
+            slot.clear()
+            throw error
         }
         recorder = audio
-        currentFile = file
+        interrupted = false
         capturing = true
         mutableState.value = RecorderState.RecordingAudio(file, 0)
         // The mic is already open. Even cancellation before dispatch must enter the cleanup block.
         job = scope.launch(Dispatchers.IO, start = CoroutineStart.ATOMIC) {
-            var failure: String? = null
+            var problem: RecordingProblem? = null
             try {
                 RandomAccessFile(file, "rw").use { output ->
                     output.seek(WaveAudio.HEADER_BYTES.toLong())
-                    val bytes = ByteArray(8192)
+                    val bytes = ByteArray(BUFFER_BYTES)
                     var totalBytes = 0
-                    val limit = WaveAudio.SAMPLE_RATE * WaveAudio.MAX_SECONDS * 2
+                    var quietMillis = 0L
+                    val limit = WaveAudio.BYTES_PER_SECOND * WaveAudio.MAX_SECONDS
                     while (capturing && isActive && totalBytes < limit) {
                         val count = audio.read(bytes, 0, minOf(bytes.size, limit - totalBytes), AudioRecord.READ_BLOCKING)
                         if (count < 0) { if (capturing) error("Microphone read failed ($count)"); break }
                         if (count == 0) continue
                         output.write(bytes, 0, count)
                         totalBytes += count
-                        mutableState.value = RecorderState.RecordingAudio(file, totalBytes * 1000L / (WaveAudio.SAMPLE_RATE * 2))
+                        val level = WaveAudio.peak(bytes, count)
+                        quietMillis = quietAfter(quietMillis, level, WaveAudio.durationMillis(count.toLong()))
+                        mutableState.value = RecorderState.RecordingAudio(file, WaveAudio.durationMillis(totalBytes.toLong()), level, quietMillis)
                     }
+                    if (totalBytes >= limit) problem = RecordingProblem.LIMIT_REACHED
                     output.fd.sync()
                 }
             } catch (error: Exception) {
-                failure = error.message ?: "Recording stopped unexpectedly"
+                problem = recordingProblem(error)
             } finally {
-                synchronized(this@SpeakingRecorder) {
-                    requestStop()
-                    recorder = null
-                }
-                try { audio.release() }
-                catch (error: Exception) { failure = error.message ?: "Microphone release failed" }
-                synchronized(recordingFileLock) {
-                    try {
-                        WaveAudio.repairHeader(file)
-                        if (!WaveAudio.isFinalized(file)) failure = "No complete audio samples were recorded."
-                    } catch (error: Exception) {
-                        failure = "Recorded samples are preserved, but the audio header could not be finalized: ${error.message}"
-                    } finally {
-                        activeRecordingFiles.remove(file)
-                    }
-                }
-                mutableState.value = failure?.let { RecorderState.Failed(it, file) } ?: RecorderState.Saved(metadata(file))
+                requestStop()
+                synchronized(this@SpeakingRecorder) { recorder = null }
+                runCatching { audio.release() }
+                val recording = store.finish(file)
+                withContext(NonCancellable + Dispatchers.Main.immediate) { slot.clear() }
+                mutableState.value = RecorderState.Stopped(file, recording, problem
+                    ?: if (recording == null) RecordingProblem.NOTHING_RECORDED else RecordingProblem.SOUND_BUSY.takeIf { interrupted })
             }
         }
         return file
@@ -122,39 +131,7 @@ class SpeakingRecorder(private val context: Context, private val scope: Coroutin
         runCatching { recorder?.stop() }
     }
 
-    suspend fun stop(): Recording? {
-        val (pending, file) = synchronized(this) {
-            requestStop()
-            job to currentFile
-        }
-        pending?.join()
-        return file?.takeIf { it.length() > WaveAudio.HEADER_BYTES }?.let(::metadata)
-    }
+    suspend fun canSubmit(path: String): Boolean = store.canSubmit(path)
 
-    suspend fun canSubmit(path: String): Boolean = withContext(Dispatchers.IO) {
-        val file = File(path)
-        if (file.parentFile != directory || !file.name.startsWith("speaking-") || file.extension != "wav" ||
-            (state.value as? RecorderState.Failed)?.preservedFile == file) return@withContext false
-        synchronized(recordingFileLock) {
-            file !in activeRecordingFiles && !java.nio.file.Files.isSymbolicLink(file.toPath()) && WaveAudio.isFinalized(file)
-        }
-    }
-
-    fun recordings(): List<Recording> = directory.listFiles().orEmpty().mapNotNull { file ->
-        if (file.extension != "wav" || file.length() <= WaveAudio.HEADER_BYTES) return@mapNotNull null
-        synchronized(recordingFileLock) {
-            if (file in activeRecordingFiles) return@mapNotNull null
-            WaveAudio.repairHeader(file)
-        }
-        metadata(file)
-    }.sortedByDescending { it.createdAtMillis }
-
-    private fun metadata(file: File) = Recording(file,
-        (file.length() - WaveAudio.HEADER_BYTES).coerceAtLeast(0) * 1000L / (WaveAudio.SAMPLE_RATE * 2),
-        file.name.split('-').getOrNull(1)?.toLongOrNull() ?: file.lastModified())
-
-    companion object {
-        private val recordingFileLock = Any()
-        private val activeRecordingFiles = mutableSetOf<File>()
-    }
+    private companion object { const val BUFFER_BYTES = 8192 }
 }

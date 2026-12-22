@@ -5,6 +5,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import org.junit.Assert.*
 import org.junit.Test
+import java.io.File
 
 class LocalAccelerationPolicyTest {
     @Test fun onlyTheMeasuredDeviceBuildAndMemoryClassAreEligible() {
@@ -24,14 +25,14 @@ class LocalAccelerationPolicyTest {
     @Test fun readinessIsBoundToEveryModelRuntimeAndDeviceIdentityField() {
         val identity = PreparedModelIdentity(ModelCatalog.gemma.fileName, ModelCatalog.gemma.sizeBytes, 123_000)
         val receipt = PreparedGpuReceipt(1, ModelCatalog.gemma.id, ModelCatalog.gemma.sha256,
-            "0.16.1", 4096, LocalAcceleration.VERIFIED_FINGERPRINT, "CPH2411", 35,
+            LocalAcceleration.RUNTIME_VERSION, 4096, LocalAcceleration.VERIFIED_FINGERPRINT, "CPH2411", 35,
             identity.fileName, identity.bytes, identity.modifiedMillis, emptyList(), 123, 30, 10, 20)
         fun matches(value: PreparedGpuReceipt = receipt, file: PreparedModelIdentity = identity,
             fingerprint: String = LocalAcceleration.VERIFIED_FINGERPRINT, model: String = "CPH2411", api: Int = 35) =
             value.matches(file, fingerprint, model, api)
         assertTrue(matches())
         listOf(receipt.copy(schemaVersion = 2), receipt.copy(modelId = "other"),
-            receipt.copy(modelSha256 = "0".repeat(64)), receipt.copy(runtimeVersion = "0.16.2"),
+            receipt.copy(modelSha256 = "0".repeat(64)), receipt.copy(runtimeVersion = "0.16.1"), receipt.copy(runtimeVersion = "0.16.2"),
             receipt.copy(contextTokens = 2048), receipt.copy(preparedAtUtcMillis = 0),
             receipt.copy(preparationMillis = -1), receipt.copy(verificationMillis = -1),
             receipt.copy(initializationMillis = -1)).forEach { assertFalse(matches(it)) }
@@ -41,6 +42,12 @@ class LocalAccelerationPolicyTest {
         assertFalse(matches(fingerprint = "new-ota"))
         assertFalse(matches(model = "other"))
         assertFalse(matches(api = 36))
+    }
+
+    @Test fun theReceiptNamesTheRuntimeThisAppShips() {
+        val catalog = generateSequence(File("").absoluteFile) { it.parentFile }.map { File(it, "gradle/libs.versions.toml") }.first { it.isFile }.readText()
+        val shipped = Regex("(?m)^liteRtLm\\s*=\\s*\"([^\"]+)\"").find(catalog)?.groupValues?.get(1)
+        assertEquals(shipped, LocalAcceleration.RUNTIME_VERSION)
     }
 
     @Test fun anUnpreparedEngineNeverAttemptsGpu() {

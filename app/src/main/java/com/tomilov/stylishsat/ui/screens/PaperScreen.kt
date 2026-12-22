@@ -534,7 +534,7 @@ private fun PartResult(s: StudyUiState, run: PaperRun, part: PaperPart, items: L
 @Composable
 fun SectionAudio(assetPath: String, progress: AudioProgress, strict: Boolean, l: Language, report: (Long, Boolean) -> Unit) {
     val c = Study.colors
-    val player = rememberAssetPlayer(assetPath, progress.positionMs, pollMillis = 1000L, report = report)
+    val player = rememberAssetPlayer(assetPath, progress.positionMs, pollMillis = 1000L, strict = strict, report = report)
     val finished = progress.completed
     val play = { if (!strict || !finished) player.start(allowReplay = !strict) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.raised).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -555,7 +555,7 @@ fun SectionAudio(assetPath: String, progress: AudioProgress, strict: Boolean, l:
                     strict -> l.label("Plays once, without pausing or rewinding.", "Звучит один раз, без паузы и перемотки.")
                     else -> l.label("Pause, rewind and replay as needed.", "Можно ставить на паузу, перематывать и слушать снова.")
                 }, style = StudyType.Small, color = c.inkSoft)
-                if (player.error.isNotEmpty()) Text(l.label("Audio could not play. Try again.", "Не удалось воспроизвести аудио."), style = StudyType.Small, color = c.bad)
+                player.problem?.let { Text(playbackText(it, l), style = StudyType.Small, color = c.bad) }
             }
             if (!strict) GlyphButton(Glyph.ArrowLeft, l.label("Back 10 seconds", "Назад на 10 секунд"), { player.rewind() })
         }

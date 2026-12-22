@@ -46,6 +46,7 @@ class AcceleratedRuntimeValidationTest {
         val serviceStart = SystemClock.elapsedRealtime()
         runtime = RuntimeServices.get(context)
         val serviceMillis = SystemClock.elapsedRealtime() - serviceStart
+        runtime.acceleration.refresh()
         assertTrue("Only the verified device/build profile may prepare GPU", runtime.acceleration.eligible)
         assertTrue(runtime.downloads.isInstalled(ModelCatalog.gemma))
         val parent = File(context.noBackupFilesDir, "testing/accelerated-runtime/$runId").apply { mkdirs() }
