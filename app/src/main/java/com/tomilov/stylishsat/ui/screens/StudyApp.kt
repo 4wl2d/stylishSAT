@@ -135,7 +135,10 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
             }
         }
     }
-    val startSection: (String, String, Boolean) -> Unit = { skill, source, strict -> launchPaper { vm.sittings.startSection(skill, source, strict) } }
+    var examSectionValue by remember(s.exam) { mutableStateOf<Pair<String, String>?>(null) }
+    val startSection: (String, String, Boolean) -> Unit = { skill, source, strict ->
+        if (strict) examSectionValue = skill to source else launchPaper { vm.sittings.startSection(skill, source, false) }
+    }
     val onboarding = !s.loading && s.pack != null && !s.settings.onboarded && s.attempts.isEmpty() &&
         s.sessions.isEmpty() && s.plans.isEmpty() && s.dailyPlans.isEmpty()
     val screen = when {
@@ -251,6 +254,9 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel) {
         // Above the tab bar or the session's action buttons, never on top of them.
         NoticeBar(s.notice, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding()
             .padding(bottom = if (screen == Screen.Tabs) 68.dp else if (screen == Screen.Settings) 0.dp else 76.dp), vm::dismissNotice)
+    }
+    examSectionValue?.let { (skill, source) ->
+        SectionStartSheet(s, skill, source, { examSectionValue = null; launchPaper { vm.sittings.startSection(skill, source, true) } }) { examSectionValue = null }
     }
     pendingSwitchValue?.let { next ->
         val day = s.session?.courseDay
