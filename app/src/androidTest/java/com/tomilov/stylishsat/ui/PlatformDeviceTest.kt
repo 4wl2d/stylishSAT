@@ -36,6 +36,12 @@ class PlatformDeviceTest : StudyUiTest() {
         compose.activity.setContent { StylishSATTheme(false) { StudyApp(vm, inbox) } }
     }
 
+    /** The activity opens the installed app first. Once loaded, that app sets its own alarm and clears a reminder it finds. */
+    private fun leaveTheInstalledApp() {
+        compose.runOnUiThread { compose.activity.setContent {} }
+        compose.waitForIdle()
+    }
+
     private fun launch(shortcut: StudyShortcut) {
         compose.runOnUiThread { inbox.receive(shortcutIntent(app, shortcut)) }
         compose.waitForIdle()
@@ -144,6 +150,7 @@ class PlatformDeviceTest : StudyUiTest() {
     }
 
     @Test fun theReminderHasOneAlarmAndNoneWhenItIsOff() {
+        leaveTheInstalledApp()
         val scheduled = Reminder.isScheduled(app)
         val on = Settings(language = Language.RU, reminderMinute = 1140)
         try {
@@ -159,6 +166,7 @@ class PlatformDeviceTest : StudyUiTest() {
     }
 
     @Test fun aStudiedDayPostsNothingAndAnyOtherDayPostsOneNotification() {
+        leaveTheInstalledApp()
         val manager = app.getSystemService(NotificationManager::class.java)
         // A new installation has no permission yet, and the test runs in the app's own process, so it only grants and never takes back.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
