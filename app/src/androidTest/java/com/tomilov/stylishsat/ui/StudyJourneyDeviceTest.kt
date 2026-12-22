@@ -170,7 +170,7 @@ class StudyJourneyDeviceTest {
         val original = state.session!!.exercises
         assertEquals(4, original.size)
         repeat(original.size) { index ->
-            tap("Skip this question")
+            tap("Skip for now")
             tap(if (index == original.lastIndex) "Finish" else "Continue")
         }
         assertFalse(state.profile.diagnosticCompleted)

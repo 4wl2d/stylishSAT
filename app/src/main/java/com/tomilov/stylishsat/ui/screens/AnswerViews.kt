@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +33,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -42,6 +46,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tomilov.stylishsat.StudySession
+import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.LocalReducedMotion
@@ -111,8 +116,9 @@ internal fun OptionRow(letter: Char, text: String, state: OptionState, l: Langua
     }
 }
 
+/** With [inline] the outcome and the next step share one row, for a window without height to spare. */
 @Composable
-internal fun ResultBar(result: AnswerResult, exercise: Exercise, session: StudySession, l: Language, wrongNow: Any?, rightNow: Any?, next: () -> Unit) {
+internal fun ResultBar(result: AnswerResult, exercise: Exercise, session: StudySession, l: Language, wrongNow: Any?, rightNow: Any?, inline: Boolean, next: () -> Unit) {
     val c = Study.colors
     val (background, glyph, title) = when {
         result.errorType == "SKIPPED" -> Triple(c.sunken, Glyph.Dot, l.label("Skipped", "Пропущено"))
@@ -126,16 +132,26 @@ internal fun ResultBar(result: AnswerResult, exercise: Exercise, session: StudyS
     val enter = if (LocalReducedMotion.current) fadeIn(StudyMotion.fade(140))
         else slideInVertically(spring(dampingRatio = 0.7f, stiffness = 700f, visibilityThreshold = IntOffset.VisibilityThreshold)) { it / 2 } +
             fadeIn(StudyMotion.fade(140)) + scaleIn(StudyMotion.settle(), 0.94f)
+    val outcome: @Composable (Modifier) -> Unit = { modifier ->
+        Row(modifier.padding(start = 6.dp).shake(wrongNow), verticalAlignment = Alignment.CenterVertically) {
+            GlyphIcon(glyph, Modifier.popIn(90, 0.2f), tint = if (result.correct == false) c.bad else content, size = 22.dp)
+            Spacer(Modifier.width(10.dp))
+            Text(title, Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }, style = StudyType.Title, color = content)
+        }
+    }
+    val proceed: @Composable (Modifier) -> Unit = { modifier ->
+        StudyButton(if (session.index + 1 == session.stepCount) l.label("Finish", "Завершить") else l.label("Continue", "Дальше"), next,
+            modifier, tone = if (result.correct == true) Tone.Night else Tone.Ink, arrow = true, compact = inline)
+    }
     AnimatedVisibility(shown, enter = enter) {
         Box {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(background).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.padding(start = 6.dp, top = 2.dp).shake(wrongNow), verticalAlignment = Alignment.CenterVertically) {
-                    GlyphIcon(glyph, Modifier.popIn(90, 0.2f), tint = if (result.correct == false) c.bad else content, size = 22.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text(title, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = StudyType.Title, color = content)
-                }
-                StudyButton(if (session.index + 1 == session.stepCount) l.label("Finish", "Завершить") else l.label("Continue", "Дальше"), next,
-                    Modifier.fillMaxWidth(), tone = if (result.correct == true) Tone.Night else Tone.Ink, arrow = true)
+            val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(background)
+            if (inline) Row(card.padding(8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                outcome(Modifier.weight(1f))
+                proceed(Modifier)
+            } else Column(card.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                outcome(Modifier.padding(top = 2.dp))
+                proceed(Modifier.fillMaxWidth())
             }
             // A small spark from the tick; the full celebration waits for the end of the session.
             Burst(rightNow, Modifier.matchParentSize(), count = 18, spread = 0.9f, power = 0.5f, originX = 0.09f, originY = 0.2f, lifetime = 0.8f)
@@ -143,14 +159,46 @@ internal fun ResultBar(result: AnswerResult, exercise: Exercise, session: StudyS
     }
 }
 
+/**
+ * Why the key is right, in the app's language or, one tap away, in the other one: the exam explains itself in English.
+ * [showEvidence] and [playEvidence] are given only where the quotation has a place in the passage or the recording.
+ */
 @Composable
-internal fun Explanation(exercise: Exercise, l: Language) {
+internal fun Explanation(exercise: Exercise, l: Language, showEvidence: (() -> Unit)? = null, playEvidence: (() -> Unit)? = null) {
     val c = Study.colors
-    SelectionContainer { Text(exercise.explanation.text(l).studyText(), style = StudyType.Body, color = c.ink) }
-    exercise.evidence?.let { MarginNote(rule = c.inkSoft) { Meta(l.label("Evidence", "Подтверждение")); Text(it, style = StudyType.Reading.copy(fontSize = 16.sp, lineHeight = 25.sp), color = c.ink) } }
+    var otherValue by rememberSaveable(exercise.id, exercise.version) { mutableStateOf(false) }
+    val shown = if (otherValue) if (l == Language.RU) Language.EN else Language.RU else l
+    val text = exercise.explanation.text(shown).studyText()
+    SelectionContainer { Text(text, style = StudyType.Body, color = c.ink) }
     if (exercise.typicalErrors.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Meta(l.label("Common slips", "Типичные ошибки"))
-        exercise.typicalErrors.forEach { Text("• ${it.text(l).studyText()}", style = StudyType.Small, color = c.ink) }
+        Meta(shown.label("Common slips", "Типичные ошибки"))
+        exercise.typicalErrors.forEach { Text("• ${it.text(shown).studyText()}", style = StudyType.Small, color = c.ink) }
+    }
+    if (exercise.explanation.run { en.isNotBlank() && ru.isNotBlank() && en != ru }) StudyButton(
+        if (shown == Language.RU) l.label("Show in English", "Показать по-английски") else l.label("Show in Russian", "Показать по-русски"),
+        { otherValue = !otherValue }, tone = Tone.Quiet, compact = true)
+    exercise.evidence?.let { quote ->
+        MarginNote(rule = c.inkSoft) {
+            Meta(l.label("Evidence", "Подтверждение"))
+            SelectionContainer { Text(quote, style = StudyType.Reading.copy(fontSize = 16.sp, lineHeight = 25.sp), color = c.ink) }
+            showEvidence?.let { StudyButton(l.label("Show in the passage", "Показать в тексте"), it, tone = Tone.Line, compact = true, glyph = Glyph.Search) }
+            playEvidence?.let { StudyButton(l.label("Play this part", "Прослушать этот фрагмент"), it, tone = Tone.Line, compact = true, glyph = Glyph.Play) }
+        }
+    }
+}
+
+/** The note kept with the submitted draft of this answer. */
+internal fun StudyUiState.scratchNote(attempt: Attempt): String = attempt.workId?.let { work ->
+    drafts.values.firstOrNull { it.submitted && it.exam == attempt.exam && it.workId == work && it.exerciseId == attempt.exerciseId }?.note
+}.orEmpty()
+
+/** What the learner wrote on the side while working. It is shown next to the result and never marked. */
+@Composable
+internal fun ScratchNote(note: String, l: Language) {
+    if (note.isBlank()) return
+    MarginNote(rule = Study.colors.inkSoft) {
+        Meta(l.label("Your scratch note", "Ваша заметка"))
+        SelectionContainer { Text(note, style = StudyType.Body, color = Study.colors.ink) }
     }
 }
 
@@ -159,6 +207,7 @@ internal fun SampleAnswer(text: String, l: Language) {
     val c = Study.colors
     Disclosure(l.label("Sample answer", "Пример ответа"), null) {
         SelectionContainer { Text(text, style = StudyType.Reading.copy(fontSize = 16.sp, lineHeight = 25.sp), color = c.ink) }
+        CopyButton(text, l)
         Text(l.label("Pilot sample, not yet expert-annotated.", "Пилотный образец, ещё без экспертной аннотации."), style = StudyType.Small, color = c.inkSoft)
     }
 }
@@ -166,9 +215,12 @@ internal fun SampleAnswer(text: String, l: Language) {
 @Composable
 fun Disclosure(title: String, badge: String?, initiallyOpen: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val c = Study.colors
-    var openValue by remember(title) { mutableStateOf(initiallyOpen) }
+    var openValue by rememberSaveable(title) { mutableStateOf(initiallyOpen) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.raised)) {
-        Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(18.dp), c.raised) { openValue = !openValue }.padding(horizontal = 16.dp, vertical = 14.dp),
+        Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(18.dp), c.raised) { openValue = !openValue }
+            // A screen reader says "expanded" or "collapsed" in its own language and offers the matching action.
+            .semantics { if (openValue) collapse { openValue = false; true } else expand { openValue = true; true } }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = StudyType.Strong, color = c.ink)
             badge?.let { Meta(it); Spacer(Modifier.width(8.dp)) }
