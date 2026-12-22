@@ -32,10 +32,14 @@ data class Settings(
     val reduceMotion: Boolean = false,
     /** False until the learner or the first launch has saved a language. */
     val languageChosen: Boolean = true,
+    /** Android's per-app language setting has had this choice at least once, so clearing it there means "follow the device". */
+    val languageShared: Boolean = false,
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
     val textSize: TextSize = TextSize.STANDARD,
     /** Minute of the day for the optional reminder; null keeps it off. */
     val reminderMinute: Int? = null,
+    /** Latest epoch day with a saved answer, so the reminder can stay quiet without opening the study database. */
+    val lastStudyDay: Long? = null,
     /** Practice playback speed carried from clip to clip. */
     val playbackSpeed: Float = 1f,
     /** Hides running clocks; the time is still recorded and limits still apply. */
@@ -63,6 +67,8 @@ class UserSettings(private val context: Context) : SettingsStore {
     private val themeKey = stringPreferencesKey("theme")
     private val textSizeKey = stringPreferencesKey("text_size")
     private val reminderKey = intPreferencesKey("reminder_minute")
+    private val lastStudyDayKey = longPreferencesKey("last_study_day")
+    private val languageSharedKey = booleanPreferencesKey("language_shared")
     private val speedKey = floatPreferencesKey("playback_speed")
     private val hideClockKey = booleanPreferencesKey("hide_clock")
     private val lastExportKey = longPreferencesKey("last_export_at")
@@ -82,9 +88,11 @@ class UserSettings(private val context: Context) : SettingsStore {
         onboarded = it[onboardedKey] ?: false,
         reduceMotion = it[reduceMotionKey] ?: false,
         languageChosen = it[languageKey] != null,
+        languageShared = it[languageSharedKey] ?: false,
         theme = ThemeChoice.entries.firstOrNull { theme -> theme.name == it[themeKey] } ?: ThemeChoice.SYSTEM,
         textSize = TextSize.entries.firstOrNull { size -> size.name == it[textSizeKey] } ?: TextSize.STANDARD,
         reminderMinute = it[reminderKey]?.takeIf { minute -> minute in 0 until 24 * 60 },
+        lastStudyDay = it[lastStudyDayKey],
         playbackSpeed = it[speedKey]?.takeIf { speed -> speed in 0.5f..2f } ?: 1f,
         hideClock = it[hideClockKey] ?: false,
         lastExportAt = it[lastExportKey],
@@ -95,6 +103,8 @@ class UserSettings(private val context: Context) : SettingsStore {
         this[themeKey] = value.theme.name
         this[textSizeKey] = value.textSize.name
         value.reminderMinute?.let { this[reminderKey] = it } ?: remove(reminderKey)
+        value.lastStudyDay?.let { this[lastStudyDayKey] = it } ?: remove(lastStudyDayKey)
+        this[languageSharedKey] = value.languageShared
         this[speedKey] = value.playbackSpeed
         this[hideClockKey] = value.hideClock
         value.lastExportAt?.let { this[lastExportKey] = it } ?: remove(lastExportKey)

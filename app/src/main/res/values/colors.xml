@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="paper">#FFF3F1EC</color>
+    <!-- Launcher shortcut icons, the same in light and dark. -->
+    <color name="marker">#FFD5F53E</color>
+    <color name="on_marker">#FF121211</color>
 </resources>
