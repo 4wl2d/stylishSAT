@@ -199,4 +199,97 @@ class ModelDownloadConnectionTest {
         assertEquals(1, resumed.disconnects)
         assertArrayEquals(bytes, manager.modelFile(spec)!!.readBytes())
     }
+
+    /** Answers a Range request with the rest of the file and drops the line after [sent] bytes. */
+    private fun serve(url: URL, from: Int, sent: Int) = object : Connection(url, code = if (from == 0) 200 else 206, body = bytes.copyOfRange(from, bytes.size),
+        headers = if (from == 0) emptyMap() else mapOf("Content-Range" to "bytes $from-${bytes.lastIndex}/${bytes.size}")) {
+        override fun getInputStream(): InputStream = ByteArrayInputStream(body, 0, sent)
+    }
+
+    @Test fun aDroppedConnectionContinuesByItselfFromTheSavedPart() = runDownload { dir, scope ->
+        var at = 0
+        val connections = mutableListOf<Connection>()
+        val manager = ModelDownloadManager(dir, scope, File::getUsableSpace, retryDelayMillis = 1) { url ->
+            val sent = if (connections.size < 2) 5 else bytes.size - at
+            serve(url, at, sent).also { connections += it; at += sent }
+        }
+        manager.start(spec)
+        assertTrue(terminal(manager) is DownloadState.Installed)
+        assertEquals(listOf(null, "bytes=5-", "bytes=10-"), connections.map { it.getRequestProperty("Range") })
+        assertTrue(connections.all { it.disconnects == 1 })
+        assertArrayEquals(bytes, manager.modelFile(spec)!!.readBytes())
+    }
+
+    @Test fun aConnectionThatKeepsDroppingStopsAfterThreeRetriesAndKeepsThePart() = runDownload { dir, scope ->
+        var calls = 0
+        val manager = ModelDownloadManager(dir, scope, File::getUsableSpace, retryDelayMillis = 1) { url -> serve(url, calls++, 1) }
+        manager.start(spec)
+        assertEquals(DownloadProblem.NO_CONNECTION, (terminal(manager) as DownloadState.Failed).problem)
+        assertEquals(4, calls)
+        assertEquals(4L, manager.partialBytes(spec))
+    }
+
+    @Test fun pausingBetweenRetriesStaysPaused() = runDownload { dir, scope ->
+        var calls = 0
+        val manager = ModelDownloadManager(dir, scope, File::getUsableSpace, retryDelayMillis = 60_000) { url -> calls++; serve(url, 0, 5) }
+        manager.start(spec)
+        withTimeout(5_000) { while (manager.partialBytes(spec) < 5) delay(5) }
+        manager.cancel()
+        assertTrue(terminal(manager) is DownloadState.Paused)
+        assertEquals(1, calls)
+        assertEquals(5L, manager.partialBytes(spec))
+    }
+
+    @Test fun aRetryNeverMovesFromWifiToMobileDataWithoutAsking() = runDownload { dir, scope ->
+        var metered = false
+        var calls = 0
+        val manager = ModelDownloadManager(dir, scope, File::getUsableSpace, metered = { metered }, retryDelayMillis = 1) { url ->
+            calls++; metered = true; serve(url, 0, 5)
+        }
+        manager.start(spec)
+        assertEquals(DownloadProblem.NO_CONNECTION, (terminal(manager) as DownloadState.Failed).problem)
+        assertEquals(1, calls)
+    }
+
+    @Test fun eachFailureHasItsOwnReason() = runDownload { root, scope ->
+        fun failure(name: String, available: Long = Long.MAX_VALUE, connection: (URL) -> HttpURLConnection) = runBlocking {
+            val manager = ModelDownloadManager(File(root, name), scope, { available }, retryDelayMillis = 1, connectionFactory = connection)
+            manager.start(spec)
+            terminal(manager) as DownloadState.Failed
+        }
+        assertEquals(DownloadProblem.NO_CONNECTION, failure("offline") { Connection(it, failure = java.net.UnknownHostException("host")) }.problem)
+        assertEquals(DownloadProblem.SERVER, failure("server") { Connection(it, code = 503) }.problem)
+        assertEquals(DownloadProblem.DAMAGED, failure("damaged") { Connection(it, body = ByteArray(bytes.size)) }.problem)
+        val full = failure("full", available = 1_000) { error("No network expected") }
+        assertEquals(DownloadProblem.STORAGE, full.problem)
+        assertEquals(1_000L, full.freeBytes)
+        assertTrue(full.neededBytes > bytes.size)
+    }
+
+    @Test fun removingAModelDeletesOnlyItsFilesAndTheNextDownloadStartsOver() = runDownload { dir, scope ->
+        val names = listOf("", ".part", ".sha256", ".sha256.part").map { spec.fileName + it }
+        names.forEach { File(dir, it).writeText("old") }
+        val other = File(dir, "other.bin").apply { writeText("another model") }
+        val connections = mutableListOf<Connection>()
+        val manager = ModelDownloadManager(dir, scope, File::getUsableSpace) { url -> Connection(url, body = bytes).also(connections::add) }
+        assertTrue(manager.remove(spec))
+        assertEquals(listOf(other), dir.listFiles()!!.toList())
+        assertEquals(DownloadState.Idle, manager.state.value)
+        manager.start(spec)
+        assertTrue(terminal(manager) is DownloadState.Installed)
+        assertNull(connections.single().getRequestProperty("Range"))
+    }
+
+    @Test fun aModelBeingDownloadedIsNotRemoved() = runDownload { dir, scope ->
+        val opening = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val manager = ModelDownloadManager(dir, scope, File::getUsableSpace) { url ->
+            opening.countDown(); check(release.await(5, TimeUnit.SECONDS)); Connection(url, body = bytes)
+        }
+        manager.start(spec)
+        assertTrue(opening.await(5, TimeUnit.SECONDS))
+        assertFalse(manager.remove(spec))
+        release.countDown()
+        assertTrue(terminal(manager) is DownloadState.Installed)
+    }
 }

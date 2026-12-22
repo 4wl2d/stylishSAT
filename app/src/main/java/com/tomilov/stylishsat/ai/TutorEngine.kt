@@ -37,9 +37,9 @@ sealed interface TutorEvent {
     data object Loading : TutorEvent
     data class Text(val delta: String) : TutorEvent
     data class Complete(val loadMillis: Long, val firstTokenMillis: Long, val backend: String = "CPU(4)") : TutorEvent
-    data class Unavailable(val reason: String) : TutorEvent
+    data class Unavailable(val reason: String, val problem: LocalProblem = LocalProblem.FAILED) : TutorEvent
     data class TooLong(val actualBudgetBytes: Int, val allowedBudgetBytes: Int) : TutorEvent
-    data class Failure(val message: String) : TutorEvent
+    data class Failure(val message: String, val problem: LocalProblem = LocalProblem.FAILED) : TutorEvent
 }
 
 interface TutorEngine { fun explain(request: TutorRequest): Flow<TutorEvent> }
@@ -94,7 +94,7 @@ class LiteRtTutorEngine(
     private val acceleration: LocalAcceleration? = null,
 ) : TutorEngine {
     private val applicationContext = context.applicationContext
-    private val cacheDirectory = File(context.noBackupFilesDir, "litert-cache").apply { mkdirs() }
+    private val cacheDirectory = File(context.noBackupFilesDir, "litert-cache")
 
     override fun explain(request: TutorRequest): Flow<TutorEvent> = flow {
         val prompt = TutorPromptBuilder.build(request)
@@ -105,17 +105,18 @@ class LiteRtTutorEngine(
         prompt as PromptResult.Fits
         val capability = RuntimeCapability.inspect(applicationContext)
         if (!capability.supported) {
-            emit(TutorEvent.Unavailable(capability.reason)); return@flow
+            emit(TutorEvent.Unavailable(capability.reason, LocalProblem.UNSUPPORTED_DEVICE)); return@flow
         }
         val file = downloads.modelFile(ModelCatalog.gemma)
         if (file == null) {
-            emit(TutorEvent.Unavailable("Download Gemma in Downloads first, or use the prepared explanation / ChatGPT."))
+            emit(TutorEvent.Unavailable("Download Gemma in Settings first, or use the prepared explanation / ChatGPT.", LocalProblem.MODEL_MISSING))
             return@flow
         }
         try {
             RuntimeResourceGate.exclusive {
                 RuntimeCapability.requireAvailableMemory(applicationContext)
                 emit(TutorEvent.Loading)
+                cacheDirectory.mkdirs()
                 val start = System.nanoTime()
                 val inferenceContext = currentCoroutineContext()
                 val initialized = initializeTutorBackend(
@@ -192,15 +193,15 @@ class LiteRtTutorEngine(
                     }
                 }
                 // Completion is emitted only after the native conversation and engine are closed.
-                if (firstTokenMillis < 0) emit(TutorEvent.Failure("The model produced no feedback. Your answer is preserved; retry or use ChatGPT."))
+                if (firstTokenMillis < 0) emit(TutorEvent.Failure("The model produced no feedback. Your answer is preserved; retry or use ChatGPT.", LocalProblem.NO_OUTPUT))
                 else emit(TutorEvent.Complete(loadMillis, firstTokenMillis, actualBackend))
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: LinkageError) {
-            emit(TutorEvent.Unavailable("This device cannot load the local runtime. Prepared materials and ChatGPT remain available."))
+            emit(TutorEvent.Unavailable("This device cannot load the local runtime. Prepared materials and ChatGPT remain available.", LocalProblem.UNSUPPORTED_DEVICE))
         } catch (error: Exception) {
-            emit(TutorEvent.Failure(error.message ?: "Local feedback failed. Your answer is preserved."))
+            emit(TutorEvent.Failure(error.message ?: "Local feedback failed. Your answer is preserved.", error.localProblem))
         }
     }.flowOn(Dispatchers.IO)
 }

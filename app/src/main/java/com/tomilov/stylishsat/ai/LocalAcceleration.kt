@@ -27,11 +27,11 @@ sealed interface LocalAccelerationState {
     data class Preparing(val startedAtUtcMillis: Long) : LocalAccelerationState
     data class Ready(val preparedAtUtcMillis: Long, val preparationMillis: Long,
         val initializationMillis: Long) : LocalAccelerationState
-    data class Failed(val message: String) : LocalAccelerationState
+    data class Failed(val message: String, val problem: LocalProblem = LocalProblem.FAILED) : LocalAccelerationState
 }
 
-/** Explicit, narrowly validated GPU preparation. Construction/refresh do only small
- * receipt reads and file stats; they never initialize a model or hash its large file. */
+/** Explicit, narrowly validated GPU preparation. A refresh does only small
+ * receipt reads and file stats; it never initializes a model or hash its large file. */
 class LocalAcceleration(context: Context, private val downloads: ModelDownloadManager) {
     private val appContext = context.applicationContext
     private val receiptFile = AtomicFile(File(appContext.noBackupFilesDir, "prepared-gpu.json"))
@@ -42,9 +42,7 @@ class LocalAcceleration(context: Context, private val downloads: ModelDownloadMa
     val state: StateFlow<LocalAccelerationState> = mutableState.asStateFlow()
     val eligible: Boolean get() = profileMatches()
 
-    init { refresh() }
-
-    /** Lightweight recheck for startup, model installation changes, or returning to Settings. */
+    /** Reads files, so it runs off the main thread: at startup, after model installation changes and on returning to Settings. */
     fun refresh() = synchronized(receiptLock) {
         if (mutableState.value is LocalAccelerationState.Preparing) return@synchronized
         val receipt = validReceipt()
@@ -65,7 +63,7 @@ class LocalAcceleration(context: Context, private val downloads: ModelDownloadMa
                 check(profileMatches()) { "GPU preparation is available only on the verified CPH2411 Android15 profile. CPU remains available on other supported devices." }
                 RuntimeCapability.requireAvailableMemory(appContext)
                 val model = downloads.modelFile(ModelCatalog.gemma)
-                    ?: error("Install and verify Gemma before preparing GPU acceleration.")
+                    ?: throw LocalRuntimeException(LocalProblem.MODEL_MISSING, "Install and verify Gemma before preparing GPU acceleration.")
                 val before = modelIdentity(model)
                 val hashStart = SystemClock.elapsedRealtime()
                 check(sha256(model) == ModelCatalog.gemma.sha256) { "The installed Gemma file does not match its pinned checksum. GPU was not enabled." }
@@ -86,7 +84,7 @@ class LocalAcceleration(context: Context, private val downloads: ModelDownloadMa
                 }
                 currentCoroutineContext().ensureActive()
                 check(before == modelIdentity(model) && downloads.isInstalled(ModelCatalog.gemma)) { "The installed model changed during preparation." }
-                // Exact0.16.1 profile: require the persisted GPU program and weight caches.
+                // Require the persisted GPU program and weight caches of this runtime.
                 // Missing/truncated caches invalidate readiness without silently rebuilding at startup.
                 val prefix = "${model.name}_${before.modifiedMillis / 1000}_${before.bytes}_"
                 val cacheFiles = cacheDirectory.listFiles().orEmpty().filter {
@@ -115,7 +113,7 @@ class LocalAcceleration(context: Context, private val downloads: ModelDownloadMa
             synchronized(receiptLock) { receiptFile.delete(); mutableState.value = idleState() }
             throw cancelled
         } catch (error: Exception) {
-            invalidate(error.message ?: "GPU preparation failed. CPU remains the fallback backend.")
+            invalidate(error.message ?: "GPU preparation failed. CPU remains the fallback backend.", error.localProblem)
         } catch (error: LinkageError) {
             invalidate(error.message ?: "The GPU runtime is unavailable. CPU remains the fallback backend.")
         } finally { preparationMutex.unlock() }
@@ -123,16 +121,21 @@ class LocalAcceleration(context: Context, private val downloads: ModelDownloadMa
 
     /** Intended for inference under RuntimeResourceGate. No native work or full-file hashing. */
     fun shouldUseGpu(): Boolean = synchronized(receiptLock) {
-        if (mutableState.value !is LocalAccelerationState.Ready) return@synchronized false
-        if (validReceipt() != null) true else {
-            mutableState.value = idleState(); false
-        }
+        refresh()
+        mutableState.value is LocalAccelerationState.Ready
     }
 
     /** Invalidates only our small readiness receipt, never model files or SDK caches. */
-    fun invalidate(reason: String) = synchronized(receiptLock) {
+    fun invalidate(reason: String, problem: LocalProblem = LocalProblem.FAILED) = synchronized(receiptLock) {
         receiptFile.delete()
-        mutableState.value = LocalAccelerationState.Failed(reason)
+        mutableState.value = LocalAccelerationState.Failed(reason, problem)
+    }
+
+    /** After Gemma was removed: its receipt and everything the runtime cached for it go too. */
+    internal fun forget() = synchronized(receiptLock) {
+        receiptFile.delete()
+        cacheDirectory.deleteRecursively()
+        mutableState.value = idleState()
     }
 
     private fun validReceipt(): PreparedGpuReceipt? = runCatching {
@@ -171,7 +174,8 @@ class LocalAcceleration(context: Context, private val downloads: ModelDownloadMa
     }
 
     companion object {
-        const val RUNTIME_VERSION = "0.16.1"
+        /** The LiteRT-LM version this app ships. A receipt from any other version asks for preparation again. */
+        const val RUNTIME_VERSION = "0.20.1"
         const val VERIFIED_FINGERPRINT = "OnePlus/CPH2411/OP5566L1:15/AP3A.240617.008/S.24910f5-1-a97a7:user/release-keys"
         internal fun verifiedProfile(model: String, api: Int, ramBytes: Long, abis: Set<String>, fingerprint: String): Boolean =
             model == "CPH2411" && api == 35 && ramBytes in (10L * 1024 * 1024 * 1024) until (13L * 1024 * 1024 * 1024) &&
