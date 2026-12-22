@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
-import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -64,16 +62,10 @@ class ToolsDeviceTest : StudyUiTest() {
 
     @Test fun theOpenCalculatorSurvivesRecreation() {
         openNumericQuestion()
-        var registry by mutableStateOf(SaveableStateRegistry(null) { true })
-        compose.runOnUiThread {
-            compose.activity.setContent {
-                key(registry) { CompositionLocalProvider(LocalSaveableStateRegistry provides registry) { StylishSATTheme(false) { StudyApp(vm) } } }
-            }
-        }
         tap("Continue")
         described("Calculator").performClick()
         calculate("7", "×", "8")
-        compose.runOnUiThread { registry = SaveableStateRegistry(registry.performSave()) { true } }
+        turn()
         compose.waitUntil(5_000) { compose.onAllNodes(heading).fetchSemanticsNodes().isNotEmpty() }
         text("7×8").assertIsDisplayed()
     }

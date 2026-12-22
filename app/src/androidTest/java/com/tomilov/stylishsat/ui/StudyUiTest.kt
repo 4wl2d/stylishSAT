@@ -81,7 +81,7 @@ abstract class StudyUiTest {
     }
 
     /** Turns the device: the screen is built anew from its saved state in a window of [size], and the view model lives on. */
-    protected fun turn(size: DpSize) {
+    protected fun turn(size: DpSize? = null) {
         compose.runOnUiThread {
             registry = SaveableStateRegistry(registry.performSave()) { true }
             compose.activity.setContent {}
