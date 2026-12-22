@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import com.tomilov.stylishsat.MainActivity
 import com.tomilov.stylishsat.R
@@ -70,5 +71,11 @@ class ShortcutInbox : ViewModel() {
 @Composable
 internal fun OpenShortcut(inbox: ShortcutInbox, ready: Boolean, open: (StudyShortcut) -> Unit) {
     val waiting = inbox.pending
-    if (ready && waiting != null) LaunchedEffect(waiting) { inbox.take()?.let(open) }
+    val context = LocalContext.current
+    if (ready && waiting != null) LaunchedEffect(waiting) {
+        inbox.take()?.let {
+            context.getSystemService(ShortcutManager::class.java)?.reportShortcutUsed(it.name)
+            open(it)
+        }
+    }
 }

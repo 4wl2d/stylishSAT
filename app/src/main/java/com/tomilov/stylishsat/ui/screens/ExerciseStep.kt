@@ -191,7 +191,7 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
         exercise.figure?.let { FigureView(it) }
     }
 
-    StepFrame(scroll, modifier = Modifier.stepKeys(answerState != null && !writingValue,
+    StepFrame(scroll = scroll, modifier = Modifier.stepKeys(answerState != null && !writingValue,
         choose = { index -> if (answerEnabled) (exercise.options.ifEmpty { exercise.labelChoices }).getOrNull(index)?.let(pick) },
         // An essay or a recording is sent with its button only, never by a stray Enter.
         enter = { if (result != null) vm.next() else if (ready && !open) send() }), source = if (beside) source else null,
