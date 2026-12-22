@@ -119,7 +119,10 @@ abstract class StudyUiTest {
         return compose.onAllNodesWithText(label).onFirst()
     }
 
-    /** The keyboard slides in while Compose counts as idle, and carries the buttons above it. A tap waits for it to stop, or it can miss. */
+    /**
+     * The keyboard comes up while Compose counts as idle, and carries the buttons above it. A tap waits for it to stop, or it can miss.
+     * It can start late on a busy machine. A device that shows no keyboard is given up on after a longer wait.
+     */
     private fun keyboardStill() {
         if (compose.onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isEmpty()) return
         var last = -1 to -1
@@ -127,7 +130,7 @@ abstract class StudyUiTest {
         compose.waitUntil(30_000) {
             val now = compose.runOnUiThread { keyboard() }
             if (now != last) { last = now; since = SystemClock.uptimeMillis() }
-            now.first == now.second && SystemClock.uptimeMillis() - since >= 300
+            now.first == now.second && SystemClock.uptimeMillis() - since >= if (now.first > 0) 300 else 3_000
         }
     }
 
