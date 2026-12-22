@@ -2,7 +2,6 @@ package com.tomilov.stylishsat.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -42,6 +41,7 @@ internal fun RoamToday(
     revision: (String) -> Unit,
     followUps: () -> Unit,
     openNotebook: () -> Unit,
+    openDraft: (String) -> Unit,
 ) {
     val l = s.language
     val rhythm = rememberRhythm(s)
@@ -53,11 +53,7 @@ internal fun RoamToday(
     val away = active == null && StudyRhythm.daysAway(rhythm.secondsByDay.keys, rhythm.today)?.let { it >= 7 } == true
     var planSheetValue by rememberSaveable { mutableStateOf(false) }
     val scene = book.bySkill[active?.exercise?.skillId ?: round.exercises.first().skillId] ?: book.scenes.first()
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
+    PageList(rememberTabList(), top = 10.dp, spacing = 20.dp) {
         if (away) item { WelcomeBack(s, { visit(RoamTarget()) }, Modifier.rise(0)) }
         item {
             VisitCard(s, scene, round, Modifier.rise(0)) {
@@ -74,9 +70,8 @@ internal fun RoamToday(
             }
         }
         item { FocusShelf(l, null, visit) }
-        if (s.drafts.values.any { it.exam == s.exam && !it.submitted && it.workId != active?.workId && it.supersededByWorkId == null })
-            item { Drafts(s, vm, resume) }
-        if (s.revisions.values.any { it.exam == s.exam && !it.saved }) item { RevisionDrafts(s, revision) }
+        if (s.unfinishedDrafts().isNotEmpty()) item { Drafts(s, vm, openDraft) }
+        if (Revisions.changedDrafts(s.revisions.values, s.exam).isNotEmpty()) item { RevisionDrafts(s, revision) }
         if (Notebook.pending(s.notebook.values, s.attempts, s.exam).isNotEmpty()) item { FollowUps(s, followUps) }
         if (mistakes > 0) item { MistakesRow(mistakes, l, openNotebook) }
         item { WeekStrip(s, rhythm) }

@@ -3,6 +3,7 @@ package com.tomilov.stylishsat.ui.components
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -15,10 +16,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -35,9 +38,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -62,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -70,21 +77,24 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import com.tomilov.stylishsat.ui.theme.LocalReducedMotion
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyMotion
 import com.tomilov.stylishsat.ui.theme.StudyType
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 
 /**
  * Clip, fill and click in one node chain. The surface sinks by about the same physical depth whatever its size,
@@ -188,6 +198,7 @@ fun GlyphButton(
     }
 }
 
+/** Options share one row. A filled row whose labels would not fit, as with large text, becomes a column instead of cutting them. */
 @Composable
 fun <T> Segmented(
     options: List<Pair<T, String>>,
@@ -197,47 +208,83 @@ fun <T> Segmented(
     enabled: Boolean = true,
     fill: Boolean = false,
 ) {
+    if (!fill) { SegmentTrack(options, selected, onSelect, modifier, enabled, fill = false, stacked = false); return }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val widest = remember(options, density) { options.maxOfOrNull { measurer.measure(it.second, SegmentText, maxLines = 1).size.width } ?: 0 }
+    BoxWithConstraints(modifier) {
+        val slot = with(density) { (maxWidth - 6.dp).toPx() / options.size.coerceAtLeast(1) - 16.dp.toPx() }
+        SegmentTrack(options, selected, onSelect, Modifier.fillMaxWidth(), enabled, fill = true, stacked = widest > slot)
+    }
+}
+
+private val SegmentText = StudyType.Button.copy(fontSize = 14.sp, textAlign = TextAlign.Center)
+
+@Composable
+private fun <T> SegmentTrack(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier, enabled: Boolean, fill: Boolean, stacked: Boolean) {
     val c = Study.colors
     // One ink thumb slides between measured options instead of each option fading its own fill.
-    val index = options.indexOfFirst { it.first == selected }
-    val lefts = remember(options.size) { mutableStateListOf(*Array(options.size) { 0f }) }
-    val widths = remember(options.size) { mutableStateListOf(*Array(options.size) { 0f }) }
-    val thumbLeft = remember { Animatable(0f) }
-    val thumbWidth = remember { Animatable(0f) }
+    val bounds = remember(options.size) { mutableStateListOf(*Array(options.size) { Rect.Zero }) }
+    val thumb = remember { Animatable(Rect.Zero, Rect.VectorConverter) }
     var placed by remember { mutableStateOf(false) }
-    val targetLeft = lefts.getOrElse(index) { 0f }
-    val targetWidth = widths.getOrElse(index) { 0f }
-    LaunchedEffect(targetLeft, targetWidth) {
-        if (targetWidth == 0f) return@LaunchedEffect
-        if (!placed) {
-            thumbLeft.snapTo(targetLeft); thumbWidth.snapTo(targetWidth); placed = true
-        } else coroutineScope {
-            launch { thumbLeft.animateTo(targetLeft, StudyMotion.settle()) }
-            thumbWidth.animateTo(targetWidth, StudyMotion.settle())
-        }
+    val target = bounds.getOrElse(options.indexOfFirst { it.first == selected }) { Rect.Zero }
+    LaunchedEffect(target) {
+        if (target.isEmpty) return@LaunchedEffect
+        if (placed) thumb.animateTo(target, StudyMotion.settle()) else { thumb.snapTo(target); placed = true }
     }
-    val thumb = c.ink
-    Row(modifier.clip(RoundedCornerShape(50)).background(c.sunken).padding(3.dp).drawBehind {
-        if (placed) drawRoundRect(thumb, Offset(thumbLeft.value, 0f), Size(thumbWidth.value, size.height), CornerRadius(size.height / 2))
-    }) {
+    val track = modifier.clip(RoundedCornerShape(25.dp)).background(c.sunken).padding(3.dp).drawBehind {
+        if (placed) drawRoundRect(c.ink, thumb.value.topLeft, thumb.value.size, CornerRadius(minOf(thumb.value.height / 2, 22.dp.toPx())))
+    }.selectableGroup()
+    val choices: @Composable (Modifier) -> Unit = { cell ->
         options.forEachIndexed { position, (value, text) ->
             val on = value == selected
             val content by animateColorAsState(if (on) c.paper else c.inkSoft, StudyMotion.fade(140), label = "segmentText")
             Box(
-                (if (fill) Modifier.weight(1f) else Modifier)
-                    .onPlaced {
-                        val left = it.positionInParent().x
-                        val width = it.size.width.toFloat()
-                        if (lefts[position] != left) lefts[position] = left
-                        if (widths[position] != width) widths[position] = width
-                    }
-                    .clip(RoundedCornerShape(50))
+                cell.onPlaced { val place = Rect(it.positionInParent(), it.size.toSize()); if (bounds[position] != place) bounds[position] = place }
+                    .clip(RoundedCornerShape(22.dp))
                     // Until the first layout has measured the options, the selected one paints its own fill.
-                    .then(if (on && !placed) Modifier.background(thumb) else Modifier)
+                    .then(if (on && !placed) Modifier.background(c.ink) else Modifier)
                     .selectable(on, enabled, role = Role.Tab) { onSelect(value) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .heightIn(min = 44.dp).padding(horizontal = if (fill) 8.dp else 14.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(text, style = StudyType.Button.copy(fontSize = 14.sp), color = content, maxLines = 1) }
+            ) { Text(text, style = SegmentText, color = content, maxLines = if (stacked) 2 else 1) }
+        }
+    }
+    if (stacked) Column(track) { choices(Modifier.fillMaxWidth()) } else Row(track) { choices(if (fill) Modifier.weight(1f) else Modifier) }
+}
+
+/** Chips that scroll sideways when they do not fit; screen readers hear them as one group. */
+@Composable
+fun ChipRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Row(modifier.horizontalScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically, content = content)
+}
+
+/** One value to pick. [on] is shown by the fill and told to screen readers. A [menu] chip opens a list and says its value in its text. */
+@Composable
+fun ChoiceChip(text: String, on: Boolean, modifier: Modifier = Modifier, role: Role = Role.RadioButton, menu: Boolean = false, onClick: () -> Unit) {
+    val c = Study.colors
+    Row(modifier.tapSurface(RoundedCornerShape(50), if (on) c.ink else c.raised, border = BorderStroke(1.dp, if (on) c.ink else c.line), role = role, onClick = onClick)
+        .semantics { if (!menu) selected = on }.heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 9.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, style = StudyType.Button.copy(fontSize = 14.sp), color = if (on) c.paper else c.ink)
+        if (menu) GlyphIcon(Glyph.ChevronDown, tint = if (on) c.paper else c.inkSoft, size = 14.dp)
+    }
+}
+
+/** A chip that opens a list of values. A null value stands for [all], which leaves the list unfiltered. */
+@Composable
+fun <T : Any> MenuChip(all: String, options: List<Pair<T, String>>, selected: T?, onSelect: (T?) -> Unit) {
+    val c = Study.colors
+    var openValue by remember { mutableStateOf(false) }
+    Box {
+        ChoiceChip(options.firstOrNull { it.first == selected }?.second ?: all, on = selected != null, role = Role.DropdownList, menu = true) { openValue = true }
+        DropdownMenu(openValue, { openValue = false }, containerColor = c.raised) {
+            (listOf(null to all) + options).forEach { (value, text) ->
+                DropdownMenuItem(text = { Text(text, style = StudyType.Body, color = c.ink) }, onClick = { openValue = false; onSelect(value) },
+                    modifier = Modifier.semantics { this.selected = value == selected },
+                    trailingIcon = if (value == selected) ({ GlyphIcon(Glyph.Check, size = 16.dp) }) else null)
+            }
         }
     }
 }
@@ -380,9 +427,9 @@ fun MarginNote(modifier: Modifier = Modifier, rule: Color = Study.colors.marker,
 
 @Composable
 fun RowScope.Stat(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(value, style = StudyType.Numeral, color = Study.colors.ink, maxLines = 1)
-        Meta(label)
+        Meta(label, maxLines = 3)
     }
 }
 
@@ -391,7 +438,7 @@ fun RowScope.Stat(value: String, label: String, modifier: Modifier = Modifier) {
 fun RowScope.StatCount(value: Int, label: String, modifier: Modifier = Modifier, format: (Int) -> String = { "$it" }) {
     Column(modifier.weight(1f).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         CountUp(value, StudyType.Numeral, format = format)
-        Meta(label)
+        Meta(label, maxLines = 3)
     }
 }
 

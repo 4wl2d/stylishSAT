@@ -12,7 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -48,7 +47,7 @@ import java.time.ZoneId
 @Composable
 fun TodayScreen(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, String?) -> Unit, plannedDay: (Int) -> Unit, openPaper: (String) -> Unit,
     continueRevision: (String) -> Unit, followUps: () -> Unit, shortPractice: () -> Unit,
-    shortDiagnostic: () -> Unit, focused: (ExamFocus) -> Unit, openNotebook: () -> Unit, resume: () -> Unit) {
+    shortDiagnostic: () -> Unit, focused: (ExamFocus) -> Unit, openNotebook: () -> Unit, openDraft: (String) -> Unit, resume: () -> Unit) {
     val rhythm = rememberRhythm(s)
     val mistakes = remember(s.attempts, s.exam, s.marks, s.notebook) { s.openMistakes }
     val examIn = s.daysToExam?.takeIf { it in 0..2 }
@@ -65,7 +64,7 @@ fun TodayScreen(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, Strin
     val intensiveKey = "${plan?.id}:${s.today}"
     val pastIntensive = plan?.mode == PlanMode.INTENSIVE && plan.createdEpochDay < s.today && continuedValue != intensiveKey
     val openPlan = { planSheetValue = true }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 32.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberTabScroll()).padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 32.dp).contentWidth(),
         verticalArrangement = Arrangement.spacedBy(24.dp)) {
         WeekStrip(s, rhythm)
         examIn?.let { ExamSoon(s, it, mistakes, openNotebook, Modifier.rise(1)) }
@@ -77,7 +76,7 @@ fun TodayScreen(s: StudyUiState, vm: StudyViewModel, begin: (ContentSplit, Strin
         s.journal?.let { JournalStrip(it, s.language, rhythm.today) }
         // With nothing fresh left there is nothing to confirm; starting explains why.
         QuickRow(s, vm, { if (s.timedCheck().isEmpty()) begin(ContentSplit.ASSESSMENT, null) else timedValue = true }, { choosePracticeValue = true }, Modifier.rise(3)) { intensiveSheet = true }
-        Drafts(s, vm, resume, Modifier.rise(4))
+        Drafts(s, vm, openDraft, Modifier.rise(4))
         RevisionDrafts(s, continueRevision)
         FollowUps(s, followUps)
         if (mistakes > 0 && examIn == null) MistakesRow(mistakes, s.language, openNotebook)

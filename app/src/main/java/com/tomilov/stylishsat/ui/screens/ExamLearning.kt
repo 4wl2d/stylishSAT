@@ -2,6 +2,7 @@ package com.tomilov.stylishsat.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -10,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -51,7 +53,7 @@ internal fun QuickExamRound(s: StudyUiState, today: Long, start: () -> Unit) {
             Text(name, style = StudyType.Strong, color = c.ink)
             Text(explanation, style = StudyType.Small, color = c.inkSoft)
             val count = round.exercises.size
-            Meta(l.label("$count questions", "Заданий: $count") + ", ≈ " + minutes((round.expectedSeconds + 59) / 60, l))
+            Meta(l.questions(count) + ", ≈ " + minutes((round.expectedSeconds + 59) / 60, l))
         }
         GlyphIcon(Glyph.ArrowRight, size = 18.dp)
     }
@@ -70,7 +72,7 @@ internal fun TryTheIdea(s: StudyUiState, lesson: Lesson) {
         SectionLabel(l.label("Try the idea", "Проверьте себя"), Modifier.padding(top = 6.dp),
             trailing = l.label("No grade", "Без оценки"))
         Text(check.prompt, style = StudyType.Question.copy(fontSize = 19.sp, lineHeight = 27.sp), color = c.ink)
-        check.choices.forEachIndexed { index, item ->
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(9.dp)) { check.choices.forEachIndexed { index, item ->
             val chosen = choiceValue == index
             val background = if (!chosen) c.raised else if (solved) c.marker else c.badSoft
             val ink = if (chosen && solved) c.onMarker else c.ink
@@ -82,7 +84,7 @@ internal fun TryTheIdea(s: StudyUiState, lesson: Lesson) {
                 else Text(('A' + index).toString(), style = StudyType.Mono, color = c.inkSoft)
                 Text(item.text, style = StudyType.Body, color = ink)
             }
-        }
+        } }
         if (answer != null) MarginNote(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             rule = if (solved) c.good else c.warn) {
             Text(if (solved) l.label("That works", "Верно") else l.label("Try another choice", "Попробуйте другой вариант"),
@@ -104,14 +106,14 @@ internal fun ExamPracticeSheet(
         ExamFocus.entries.mapNotNull { focus -> focus.round(pack, journal, today, s.priorities)?.let { focus to it } }
     }
     StudySheet(close) {
-        Text(l.label("Choose your practice", "Выберите практику"), style = StudyType.Headline, color = c.ink)
+        Text(l.label("Choose your practice", "Выберите практику"), Modifier.semantics { heading() }, style = StudyType.Headline, color = c.ink)
         if (s.priorities != null) Text(l.label("These choices follow your intensive priorities.",
             "Темы соответствуют приоритетам интенсива."), style = StudyType.Small, color = c.inkSoft)
         StudyButton(l.label("Adaptive set", "Адаптивная подборка"), adaptive, Modifier.fillMaxWidth(), arrow = true)
         for ((focus, round) in rounds) {
             val count = round.exercises.size
             val kind = if (StudyPlanner.openResponse(round.exercises.first())) l.label("Self-review", "Самопроверка")
-                else l.label(if (count == 1) "1 question" else "$count questions", "Заданий: $count")
+                else l.questions(count)
             Row(Modifier.fillMaxWidth().tapSurface(RoundedCornerShape(18.dp), c.raised, role = Role.Button) { focused(focus) }
                 .padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {

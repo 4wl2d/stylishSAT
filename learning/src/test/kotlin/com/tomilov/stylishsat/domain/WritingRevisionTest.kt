@@ -92,4 +92,17 @@ class WritingRevisionTest {
             assertTrue(task.id, task.taskChecklist.none { Regex("\\b(band|score)\\b", RegexOption.IGNORE_CASE).containsMatchIn(it.text.en) })
         }
     }
+
+    @Test fun onlyDraftsThatDifferFromTheSavedVersionAreInProgress() {
+        val saved = WritingRevision(Exam.IELTS, "essay", 1, "work", 1, "First text.", createdAt = 1)
+        val copy = saved.copy(number = 2, saved = false, updatedAt = 5)
+        val other = saved.copy(workId = "other")
+        val edited = other.copy(number = 2, saved = false, text = "First text, improved.", updatedAt = 3)
+        val foreign = edited.copy(exam = Exam.SAT, workId = "sat")
+        assertEquals(listOf("other"), Revisions.changedDrafts(listOf(saved, copy, other, edited, foreign), Exam.IELTS).map { it.workId })
+        assertEquals(listOf("work", "other"), Revisions.changedDrafts(listOf(saved, copy.copy(text = ""), other, edited), Exam.IELTS).map { it.workId })
+        // The comparison is with the newest saved version, not the submitted one.
+        assertEquals(emptyList<WritingRevision>(), Revisions.changedDrafts(listOf(saved, copy.copy(saved = true, text = "Second."),
+            copy.copy(number = 3, text = "Second.")), Exam.IELTS))
+    }
 }
