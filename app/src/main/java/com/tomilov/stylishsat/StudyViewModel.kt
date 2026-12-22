@@ -42,6 +42,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         LearningMode.exams.forEach { plans.refreshStoredCourse(it) }
     }
     private var resumingDraftKey: String? = null
+    private val clockWrites = ClockWrites()
 
     init { retryLoad() }
 
@@ -137,8 +138,9 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             eliminated = session.eliminated, highlights = session.highlights, note = session.note,
         ) else null
     }
-    private fun saveSession(session: StudySession, editorStep: String? = null) {
-        val draft = if (session.lessonSeen && !session.finished) snapshotDraft(session) else null
+    /** [submitted] is the closed draft of this step when only its scratch note changed. */
+    private fun saveSession(session: StudySession, editorStep: String? = null, submitted: StudyDraft? = null) {
+        val draft = submitted ?: if (session.lessonSeen && !session.finished) snapshotDraft(session) else null
         val drafts = draftUpdates(session, draft)
         mutableState.update { it.copy(sessions = it.sessions + (session.exam to session), drafts = it.drafts + drafts.associateBy { item -> item.key }) }
         writer.enqueue(editorStep?.let { "editor:$it" }.takeIf { drafts.size <= 1 }) {
@@ -195,11 +197,17 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
 
     /** Stops a batch without grading its current response. Course work is carried by
      * the same remaining-minutes/snapshot contract as an ordinary checkpoint. */
-    fun finishForNow(): Boolean {
+    fun finishForNow(): Boolean = stopRound(dismiss = false)
+
+    /** Also takes the unsubmitted answer off the lists of open work. Nothing is deleted: the same question brings it back.
+     * Course work is always carried to the next day, so it cannot be dismissed. */
+    fun dismissDraft(): Boolean = state.value.session?.courseDay == null && stopRound(dismiss = true)
+
+    private fun stopRound(dismiss: Boolean): Boolean {
         val s = state.value
         val session = s.session ?: return false
         if (s.loading || session.finished || recordingBlocksStop()) return false
-        val draft = snapshotDraft(session)
+        val draft = snapshotDraft(session)?.let { if (dismiss) it.copy(dismissedAt = now()) else it }
         val activities = if (session.courseDay != null && session.activities.isEmpty()) {
             // Older saved days listed exercises without activity records. Give their
             // already stable step/work IDs the same explicit carry representation.
@@ -296,7 +304,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
                 previousWorkSeconds = draft.elapsedSeconds, manualWorkId = workId, resumingDraft = true, startedAt = now(),
                 timeLimitSeconds = draft.timeLimitSeconds, continuedWithoutTimeLimit = draft.continuedWithoutTimeLimit,
                 reviewGuidanceViewed = draft.reviewGuidanceViewed, eliminated = draft.eliminated, highlights = draft.highlights, note = draft.note)
-            val migrated = draft.copy(workId = workId)
+            val migrated = draft.copy(workId = workId, dismissedAt = null)
             val updates = listOfNotNull(draft.takeIf { it.workId == null }?.copy(supersededByWorkId = workId), migrated)
             database.withTransaction {
                 updates.forEach { database.dao().put(StoredRecord("draft:${it.key}", "draft", exam.name, storageJson.encodeToString(it))) }
@@ -426,6 +434,11 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         if (expectedStep != null && session.stepKey != expectedStep) return
         if (state.value.loading || !session.lessonSeen || session.result != null || session.finished || session.answerLockedByTimeLimit) return
         val next = session.copy(activeSeconds = session.activeSeconds + 1)
+        // The screen's own ticks reach Room every few seconds. Nothing but the clock can wait here.
+        if (expectedStep != null && !next.answerLockedByTimeLimit && !clockWrites.due(session, next)) {
+            mutableState.update { it.copy(sessions = it.sessions + (next.exam to next)) }
+            return
+        }
         // Freeze the latest editor text at expiry and recreate its local text state once.
         // A callback from before an applied transcript must never overwrite that revision.
         saveSession(if (next.answerLockedByTimeLimit) next.copy(
@@ -433,6 +446,8 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             draftRevision = next.draftRevision + 1,
         ) else next, editorStep = expectedStep?.takeUnless { next.answerLockedByTimeLimit })
     }
+    /** Writes the seconds that are only on screen: when the app stops and when the learner leaves the session. */
+    fun saveClock() = clockWrites.unsaved(state.value.sessions).forEach { saveSession(it, editorStep = it.stepKey) }
     fun continueWithoutTimeLimit(expectedStep: String) {
         val session = state.value.session ?: return
         if (state.value.loading || session.finished || session.result != null || session.stepKey != expectedStep || !session.answerLockedByTimeLimit) return
@@ -510,7 +525,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         }
         val result = when {
             skip -> AnswerResult(AnswerStatus.NEEDS_REVIEW, null,
-                LocalizedText("Skipped. You can revisit this later.", "Пропущено. К заданию можно вернуться позже."), "SKIPPED")
+                LocalizedText("Skipped. You can find it in the mistake notebook.", "Пропущено. Задание есть в тетради ошибок."), "SKIPPED")
             exercise.type == ExerciseType.SPEAKING && session.recordingPath != null && session.draft.isBlank() ->
                 AnswerResult(AnswerStatus.NEEDS_REVIEW, null, LocalizedText(
                     "Take saved. Listen once for meaning and once for rhythm.", "Запись сохранена. Сначала проверьте смысл, затем ритм."))
@@ -641,10 +656,15 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         saveSession(session.copy(highlights = if (sentence in session.highlights) session.highlights - sentence else session.highlights + sentence))
     }
 
-    /** Scratch notes follow the editor; they are kept with the draft, not with the answer. */
+    /** Scratch notes follow the editor; they are kept with the draft, not with the answer. Once the answer is checked,
+     * its submitted draft takes the new note and nothing else. */
     fun sessionNote(text: String, expectedStep: String) {
-        val session = state.value.session?.takeIf { !it.finished && it.stepKey == expectedStep } ?: return
-        if (session.note != text) saveSession(session.copy(note = text), editorStep = expectedStep)
+        val s = state.value
+        val session = s.session?.takeIf { !it.finished && it.stepKey == expectedStep } ?: return
+        if (session.note == text) return
+        val submitted = if (session.result == null) null else s.drafts.values.firstOrNull {
+            it.submitted && it.exam == session.exam && it.workId == session.workId && it.exerciseId == session.exercise?.id }
+        saveSession(session.copy(note = text), editorStep = expectedStep, submitted = submitted?.copy(note = text))
     }
 
     /** Marks a question for later review in the notebook, whatever its result. */
