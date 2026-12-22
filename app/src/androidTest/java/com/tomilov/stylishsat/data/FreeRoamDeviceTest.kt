@@ -58,6 +58,8 @@ class FreeRoamDeviceTest {
             ready()
         }
         suspend fun ready() {
+            // An export leaves the write queue after its snapshot, so its own status tells when it ends.
+            withTimeout(60_000) { vm.backups.backup.first { it !is BackupStatus.Working } }
             withTimeout(30_000) { vm.state.first { !it.loading && it.pendingWrites == 0 } }
             assertNull(state.error)
         }

@@ -35,6 +35,12 @@ data class StudyUiState(
     val error: String? = null,
     val notice: Notice? = null,
     val pendingWrites: Int = 0,
+    /** Why the saved data could not be opened; the app shows its recovery page instead of the tabs. */
+    val loadTrouble: StorageTrouble? = null,
+    /** Saved rows this version cannot read. They stay in the database and go into exports. */
+    val unreadable: Int = 0,
+    /** The database was found damaged and replaced by an empty one; true until the learner has been told. */
+    val databaseLost: Boolean = false,
     val settings: Settings = Settings(),
     val history: StudyHistory = StudyHistory(),
     val profiles: Map<Exam, ExamProfile> = Exam.entries.associateWith { ExamProfile(it) },
@@ -59,6 +65,8 @@ data class StudyUiState(
     val profile get() = profiles.getValue(exam)
     val session get() = sessions[exam]
     val plan get() = plans[exam]
+    /** Any saved work, in any mode. Nothing here means the app is still at its first run. */
+    val studied get() = attempts.isNotEmpty() || sessions.isNotEmpty() || plans.isNotEmpty() || dailyPlans.isNotEmpty()
     val examAttempts get() = attempts.filter { it.exam == exam }
     val skillStates get() = journal?.states?.values?.toList().orEmpty()
     val priorities get() = plan?.takeIf { it.mode == PlanMode.INTENSIVE }?.prioritySkillIds?.toSet()

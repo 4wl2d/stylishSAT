@@ -15,7 +15,9 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.tomilov.stylishsat.domain.Exam
 import com.tomilov.stylishsat.domain.Language
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 // Preferences hold no learner work. An unreadable file must not block the app, so it starts again from defaults.
 private val Context.studySettings by preferencesDataStore("study_settings",
@@ -48,6 +50,10 @@ data class Settings(
     val lastExportAt: Long? = null,
     /** Library lessons opened to the end. A reading mark, never progress or mastery. */
     val readLessons: Set<String> = emptySet(),
+    /** Answers that export held, so the app can tell how many are newer than the copy. */
+    val lastExportAnswers: Int = 0,
+    /** When the learner last closed the reminder to keep a copy. */
+    val exportHintClosedAt: Long? = null,
 )
 
 interface SettingsStore {
@@ -76,8 +82,11 @@ class UserSettings(private val context: Context) : SettingsStore {
     private val hideClockKey = booleanPreferencesKey("hide_clock")
     private val lastExportKey = longPreferencesKey("last_export_at")
     private val readLessonsKey = stringSetPreferencesKey("read_lessons")
+    private val lastExportAnswersKey = intPreferencesKey("last_export_answers")
+    private val exportHintKey = longPreferencesKey("export_hint_closed_at")
 
-    override val flow = context.studySettings.data.map(::read)
+    // The study history does not depend on these preferences, so a file that cannot be read must not close the app either.
+    override val flow = context.studySettings.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }.map(::read)
     override suspend fun exam(value: Exam) { context.studySettings.edit { it[examKey] = value.name } }
     override suspend fun language(value: Language) { context.studySettings.edit { it[languageKey] = value.name } }
     override suspend fun onboarded(value: Boolean) { context.studySettings.edit { it[onboardedKey] = value } }
@@ -101,6 +110,8 @@ class UserSettings(private val context: Context) : SettingsStore {
         hideClock = it[hideClockKey] ?: false,
         lastExportAt = it[lastExportKey],
         readLessons = it[readLessonsKey].orEmpty(),
+        lastExportAnswers = it[lastExportAnswersKey] ?: 0,
+        exportHintClosedAt = it[exportHintKey],
     )
 
     private fun MutablePreferences.write(value: Settings) {
@@ -114,5 +125,7 @@ class UserSettings(private val context: Context) : SettingsStore {
         this[hideClockKey] = value.hideClock
         value.lastExportAt?.let { this[lastExportKey] = it } ?: remove(lastExportKey)
         this[readLessonsKey] = value.readLessons
+        this[lastExportAnswersKey] = value.lastExportAnswers
+        value.exportHintClosedAt?.let { this[exportHintKey] = it } ?: remove(exportHintKey)
     }
 }

@@ -59,56 +59,17 @@ class ContentRepository(private val context: Context, private val db: StudyDatab
         dao.packs().flatMap { storageJson.decodeFromString<ContentPack>(it.payload).exercises }.distinctBy { it.id to it.version }
     }
 
+    /** Throws [ImportException] with a reason the learner can act on. */
     suspend fun importPack(raw: String): ContentPack = withContext(Dispatchers.IO) {
-        require(raw.toByteArray().size <= 16 * 1024 * 1024) { "Package exceeds 16 MB" }
-        val pack = ContentPackCodec.decode(raw)
-        require(pack.skills.all { it.exam.isExam } && pack.exercises.all { it.exam.isExam }) {
-            "The Free Roam book is installed separately from exam content."
-        }
-        installValidated(pack)
+        installValidated(ImportCheck.decode(raw))
     }
     private suspend fun installValidated(pack: ContentPack): ContentPack {
         // A JSON import can reference only bundled media. Media archive import needs a separate verified installer.
         pack.exercises.flatMap { listOfNotNull(it.audioAssetPath, it.sampleAudioAssetPath) }.distinct().forEach { path ->
-            require(path.startsWith("audio/") && !path.contains("..")) { "Invalid media path" }
-            context.assets.open(path).close()
+            ImportCheck.media(path) { context.assets.open(path).close() }
         }
         db.withTransaction {
-            val existing = dao.packs()
-            require(existing.all { it.id == pack.id }) { "Use an update of the installed package" }
-            require(existing.none { it.version >= pack.version }) { "Package version must increase" }
-            val previousPacks = existing.map { storageJson.decodeFromString<ContentPack>(it.payload) }
-            val skillsById = pack.skills.associateBy { it.id }
-            val exercisesById = pack.exercises.associateBy { it.id }
-            // Check every archived version, including IDs absent from the active package.
-            // Conflicting historical ownership is rejected, never repaired by overwriting records.
-            previousPacks.forEach { previousPack ->
-                previousPack.skills.forEach { previousSkill ->
-                    skillsById[previousSkill.id]?.let { skill ->
-                        require(skill.exam == previousSkill.exam) { "Skill exam cannot change: ${skill.id}" }
-                    }
-                }
-                previousPack.exercises.forEach { previousExercise ->
-                    exercisesById[previousExercise.id]?.let { exercise ->
-                        require(exercise.exam == previousExercise.exam && exercise.skillId == previousExercise.skillId) {
-                            "Exercise exam or skill cannot change: ${exercise.id}"
-                        }
-                    }
-                }
-            }
-            val previous = previousPacks.flatMap { it.exercises }
-            val byVersion = previous.associateBy { it.id to it.version }
-            val familySplits = previous.associate { it.familyId to it.split }
-            val sourceSplits = previous.associate { it.sourceId to it.split }
-            val signatureSplits = previous.flatMap { exercise -> ContentPackCodec.sourceSignatures(exercise).map { it to exercise.split } }.toMap()
-            pack.exercises.forEach { exercise ->
-                byVersion[exercise.id to exercise.version]?.let {
-                    require(it == exercise) { "Changed exercise requires a new exercise version: ${exercise.id}" }
-                }
-                require(familySplits[exercise.familyId]?.let { it == exercise.split } != false) { "Family split cannot change" }
-                require(sourceSplits[exercise.sourceId]?.let { it == exercise.split } != false) { "Source split cannot change" }
-                require(ContentPackCodec.sourceSignatures(exercise).all { signature -> signatureSplits[signature]?.let { it == exercise.split } != false }) { "Original text or audio cannot move to another split" }
-            }
+            ImportCheck.compatible(pack, dao.packs().map { storageJson.decodeFromString<ContentPack>(it.payload) })
             dao.insertPack(StoredPack(pack.id, pack.version, storageJson.encodeToString(pack)))
             dao.clearSearch()
             dao.addSearch(pack.lessons.map { LessonSearch(it.id, it.skillId, "${it.title.en} ${it.title.ru} ${it.body.en} ${it.body.ru} ${it.workedExample.en} ${it.workedExample.ru}") })

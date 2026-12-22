@@ -198,4 +198,153 @@ class BackupTest {
         assertEquals(1, result.keptLocal)
         assertEquals(0, result.replacedFresh)
     }
+
+    private fun sealed(manifest: String, vararg entries: Pair<String, String>): ByteArray = ByteArrayOutputStream().also { out ->
+        ZipOutputStream(out).use { zip -> (listOf("backup.json" to manifest) + entries).forEach { (name, body) ->
+            zip.putNextEntry(ZipEntry(name)); zip.write(body.toByteArray()); zip.closeEntry()
+        } }
+    }.toByteArray()
+
+    @Test fun unexpectedFieldsBrokenLinesAndABadSaltAreTypedReasonsNotParserMessages() {
+        val dir = Files.createTempDirectory("backup-typed").toFile()
+        try {
+            val manifest = Json { encodeDefaults = true }.encodeToString(BackupManifest(createdAtEpochMillis = 5, appVersion = "9.0", recordingsDirectory = "/r",
+                records = 0, packs = 0, recordings = 0))
+            val extraField = manifest.dropLast(1) + ",\"later\":true}"
+            listOf(sealed(extraField), sealed("not json"), sealed(manifest, "records.jsonl" to "{\"key\":1"),
+                sealed(manifest, "records.jsonl" to """{"key":"a","kind":"attempt","exam":"SAT","payload":"{}"}""")).forEachIndexed { index, archive ->
+                assertEquals("archive $index", BackupException.Reason.UNSUPPORTED_FORMAT,
+                    reason { BackupArchive.read(ByteArrayInputStream(archive), File(dir, "scratch-$index")) })
+            }
+            val header = """{"format":1,"kdf":"PBKDF2WithHmacSHA256","iterations":100000,"salt":"!not base64!","cipher":"AES-256-GCM","noncePrefix":"AAAAAAAAAAA=","frameBytes":65536,"createdAtEpochMillis":1}""".toByteArray()
+            val file = "STYLISHSAT-BACKUP\n".toByteArray() + java.nio.ByteBuffer.allocate(4).putInt(header.size).array() + header
+            assertEquals(BackupException.Reason.UNSUPPORTED_FORMAT, reason { open(file) })
+        } finally { dir.deleteRecursively() }
+    }
+
+    @Test fun rowsTheAppCouldNotReadTravelSeparatelyAndTheFinishedArchiveIsCheckedAgainstItsManifest() {
+        val dir = Files.createTempDirectory("backup-unreadable").toFile()
+        try {
+            val good = StoredRecord("attempt:1", "attempt", "SAT", "{}")
+            val bad = StoredRecord("feedback:1", "feedback", "SAT", "{broken \"text\"\n")
+            val recording = File(dir, "speaking-1.wav").apply { writeBytes(ByteArray(200_000) { it.toByte() }) }
+            val manifest = BackupManifest(createdAtEpochMillis = 5, appVersion = "test", recordingsDirectory = "/r", records = 1, packs = 0, recordings = 1)
+            var written = 0L
+            val archive = ByteArrayOutputStream().also { BackupArchive.write(it, manifest, listOf(good), emptyList(), listOf(recording), listOf(bad)) { size -> written += size } }.toByteArray()
+            assertTrue("$written", written > recording.length())
+            val contents = BackupArchive.read(ByteArrayInputStream(archive), File(dir, "scratch"))
+            assertEquals(listOf(good), contents.records)
+            assertEquals(listOf(bad), contents.unreadable)
+            assertEquals(manifest, BackupArchive.check(ByteArrayInputStream(archive)))
+            // A recording that disappeared while the archive was written must not pass as a complete backup.
+            val short = ByteArrayOutputStream().also { BackupArchive.write(it, manifest, listOf(good), emptyList(), emptyList()) }.toByteArray()
+            assertEquals(BackupException.Reason.UNSUPPORTED_FORMAT, reason { BackupArchive.check(ByteArrayInputStream(short)) })
+            // Ordinary exports keep the layout earlier versions accept.
+            assertFalse(String(short, Charsets.ISO_8859_1).contains("unreadable"))
+        } finally { dir.deleteRecursively() }
+    }
+
+    private fun merge(local: List<StoredRecord>, backup: List<StoredRecord>, unreadable: Set<String> = emptySet()) =
+        BackupMerge.plan(local, backup, emptySet(), emptyList(), "/r", "/r", unreadable)
+    private fun row(kind: String, id: String, payload: String, exam: String = "SAT") = StoredRecord("$kind:$id", kind, exam, payload)
+
+    private val oldCourse = listOf(
+        row("profile", "SAT", """{"exam":"SAT","target":"1500","examDateEpochDay":20900,"knownResult":"1320","dailyMinutes":30}"""),
+        row("plan", "SAT", """{"id":"course-SAT-20780","mode":"COURSE"}"""),
+        row("course_plan", "SAT", """{"id":"course-SAT-20780","mode":"COURSE"}"""),
+        row("course_progress", "SAT", """{"exam":"SAT","planId":"course-SAT-20780","completedDays":[1,2,3]}"""),
+        row("attempt", "old", """{"id":"old"}"""),
+    )
+    private val afterDiagnostic = listOf(
+        row("attempt", "new", """{"id":"new"}"""),
+        row("session", "SAT", """{"id":"s","finished":true,"courseDay":null}"""),
+        row("profile", "SAT", """{"exam":"SAT","target":"","examDateEpochDay":null,"knownResult":"","dailyMinutes":45}"""),
+        row("plan", "SAT", """{"id":"course-SAT-20800","mode":"COURSE"}"""),
+        row("course_plan", "SAT", """{"id":"course-SAT-20800","mode":"COURSE"}"""),
+    )
+
+    @Test fun aNewPhoneThatFinishedADiagnosticGetsTheWholeCourseBackAndOnlyBlankProfileFields() {
+        val result = merge(afterDiagnostic, oldCourse)
+        val put = result.put.associateBy { it.key }
+        assertEquals(oldCourse.filter { "plan" in it.kind || it.kind == "course_progress" }.toSet(), put.values.filter { "plan" in it.kind || it.kind == "course_progress" }.toSet())
+        assertEquals("""{"exam":"SAT","target":"1500","examDateEpochDay":20900,"knownResult":"1320","dailyMinutes":45}""", put.getValue("profile:SAT").payload)
+        assertEquals(2, result.added); assertEquals(3, result.updated); assertEquals(0, result.keptLocal)
+    }
+
+    @Test fun aCourseNeverMovesInPiecesOrOverStartedDays() {
+        val groups = listOf(
+            // Days are already finished here.
+            afterDiagnostic + row("course_progress", "SAT", """{"exam":"SAT","planId":"course-SAT-20800","completedDays":[1]}"""),
+            // A course day is open here.
+            afterDiagnostic.filter { it.kind != "session" } + row("session", "SAT", """{"id":"s","finished":false,"courseDay":1}"""),
+        )
+        groups.forEach { local ->
+            val result = merge(local, oldCourse)
+            assertTrue(result.put.none { it.kind in setOf("plan", "course_plan", "course_progress") })
+            assertEquals(3, result.keptLocal)
+        }
+        // Completed days of a plan the backup does not hold would be meaningless.
+        val torn = merge(afterDiagnostic, oldCourse.filter { it.kind != "course_plan" })
+        assertTrue(torn.put.none { it.kind in setOf("plan", "course_progress") })
+        // Nothing finished in the backup: the local course stays.
+        val unstarted = merge(afterDiagnostic, oldCourse.filter { it.kind != "course_progress" })
+        assertTrue(unstarted.put.none { it.kind in setOf("plan", "course_plan") })
+    }
+
+    @Test fun anIntensivePlanChosenHereStaysBesideARestoredCourse() {
+        val intensive = row("plan", "SAT", """{"id":"intensive-1","mode":"INTENSIVE"}""")
+        val result = merge(afterDiagnostic.filter { it.kind != "plan" } + intensive, oldCourse)
+        assertEquals(setOf("course_plan:SAT", "course_progress:SAT"), result.put.filter { it.kind.startsWith("course") }.map { it.key }.toSet())
+        assertTrue(result.put.none { it.key == "plan:SAT" })
+    }
+
+    @Test fun datedWorkTakesTheStrictlyNewerSideAndEverythingElseStays() {
+        for (kind in listOf("draft", "revision", "notebook", "mark")) {
+            val old = row(kind, "x", """{"text":"old","updatedAt":10}""")
+            val new = row(kind, "x", """{"text":"new","updatedAt":20}""")
+            assertEquals(kind, listOf(new), merge(listOf(old), listOf(new)).put)
+            assertEquals(1, merge(listOf(old), listOf(new)).updated)
+            assertEquals(emptyList<StoredRecord>(), merge(listOf(new), listOf(old)).put)
+            assertEquals(1, merge(listOf(new), listOf(old)).keptLocal)
+            assertEquals(emptyList<StoredRecord>(), merge(listOf(old), listOf(row(kind, "x", """{"text":"other","updatedAt":10}"""))).put)
+            assertEquals(emptyList<StoredRecord>(), merge(listOf(old), listOf(row(kind, "x", """{"text":"undated"}"""))).put)
+        }
+        // Answers and feedback are history: a different copy never replaces them, whatever it claims.
+        for (kind in listOf("attempt", "feedback", "paper")) {
+            assertEquals(1, merge(listOf(row(kind, "x", """{"updatedAt":1}""")), listOf(row(kind, "x", """{"updatedAt":9}"""))).keptLocal)
+        }
+    }
+
+    @Test fun workSubmittedOnTheOtherDeviceIsNoLongerUnfinishedHere() {
+        fun draft(text: String, submitted: Boolean, at: Long, recording: String = "") = row("draft", "SAT:e:1:w",
+            """{"text":"$text","workId":"w","submitted":$submitted,"updatedAt":$at,"recordingPaths":[${if (recording.isEmpty()) "" else "\"/r/$recording\""}]}""")
+        val attempt = row("attempt", "a", """{"id":"a","workId":"w"}""")
+        // Reopening the draft here bumped its time, but its text is only the start of the submitted answer.
+        val reopened = draft("My essay", false, 30)
+        val submitted = draft("My essay is finished.", true, 20)
+        assertEquals(listOf(attempt, submitted), merge(listOf(reopened), listOf(attempt, submitted)).put)
+        // Without the answer itself, or with other text or another take here, the newer local draft stays.
+        assertEquals(emptyList<StoredRecord>(), merge(listOf(reopened), listOf(submitted)).put)
+        assertEquals(listOf(attempt), merge(listOf(draft("Another idea", false, 30)), listOf(attempt, submitted)).put)
+        assertEquals(listOf(attempt), merge(listOf(draft("My essay", false, 30, "take-2.wav")), listOf(attempt, submitted)).put)
+        // The other way round, a later draft in the backup cannot reopen an answer already given here.
+        assertEquals(emptyList<StoredRecord>(), merge(listOf(attempt, submitted), listOf(draft("My essay", false, 40))).put)
+    }
+
+    @Test fun theDraftOfAnOpenSessionStaysWithItsSession() {
+        val session = row("session", "SAT", """{"id":"s","index":1,"finished":false,"activities":[]}""")
+        val here = row("draft", "SAT:e:1:s:1", """{"text":"on screen","workId":"s:1","updatedAt":5}""")
+        val there = here.copy(payload = """{"text":"later elsewhere","workId":"s:1","updatedAt":50}""")
+        assertEquals(emptyList<StoredRecord>(), merge(listOf(session, here), listOf(there)).put)
+        val closed = session.copy(payload = session.payload.replace("false", "true"))
+        assertEquals(listOf(there), merge(listOf(closed, here), listOf(there)).put)
+    }
+
+    @Test fun aReadableCopyFromTheBackupRepairsARowThatCannotBeRead() {
+        val broken = row("attempt", "a", "{broken")
+        val whole = row("attempt", "a", """{"id":"a"}""")
+        assertEquals(1, merge(listOf(broken), listOf(whole)).keptLocal)
+        val repaired = merge(listOf(broken), listOf(whole), unreadable = setOf(broken.key))
+        assertEquals(listOf(whole), repaired.put); assertEquals(1, repaired.added)
+    }
 }

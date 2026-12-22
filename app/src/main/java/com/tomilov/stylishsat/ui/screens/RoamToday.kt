@@ -74,6 +74,7 @@ internal fun RoamToday(
         if (Revisions.changedDrafts(s.revisions.values, s.exam).isNotEmpty()) item { RevisionDrafts(s, revision) }
         if (Notebook.pending(s.notebook.values, s.attempts, s.exam).isNotEmpty()) item { FollowUps(s, followUps) }
         if (mistakes > 0) item { MistakesRow(mistakes, l, openNotebook) }
+        if (exportHintDue(s)) item { ExportHint(s, vm) }
         item { WeekStrip(s, rhythm) }
     }
     if (planSheetValue) PlanSheet(s, vm) { planSheetValue = false }

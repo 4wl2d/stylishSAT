@@ -91,6 +91,7 @@ fun FeedbackPanel(s: StudyUiState, vm: StudyViewModel) {
     var previewValue by remember { mutableStateOf(false) }
     var externalValue by rememberSaveable(session.stepKey) { mutableStateOf(s.feedback.externalText(session.externalFeedback)) }
     val request = tutorRequest(s)
+    val handoff = if (previewValue) ChatGptHandoff.preview(request, exercise) else ""
     KeepScreenOn(answer?.running == true)
     Disclosure(l.label("More help", "Дополнительная помощь"), null, initiallyOpen = answer != null) {
         Text(l.label("AI can be wrong. Compare it with the key and explanation. It never changes your result or level.",
@@ -130,8 +131,8 @@ fun FeedbackPanel(s: StudyUiState, vm: StudyViewModel) {
         title = { Text(l.label("Review before sharing", "Текст перед передачей"), style = StudyType.Title, color = c.ink) }, text = {
             Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(l.label("Use your own ChatGPT account. Copy or share it; you send the request yourself.", "Используйте свой аккаунт ChatGPT. Скопируйте или поделитесь; запрос отправляете вы сами."), style = StudyType.Small, color = c.inkSoft)
-                SelectionContainer { Text(ChatGptHandoff.preview(request), style = StudyType.Mono.copy(fontSize = 12.sp, lineHeight = 17.sp), color = c.ink) }
+                SelectionContainer { Text(handoff, style = StudyType.Mono.copy(fontSize = 12.sp, lineHeight = 17.sp), color = c.ink) }
             }
-        }, confirmButton = { TextButton(onClick = { ChatGptHandoff.copy(context, ChatGptHandoff.preview(request)); previewValue = false }) { Text(l.label("Copy", "Копировать"), style = StudyType.Button, color = c.ink) } },
-        dismissButton = { TextButton(onClick = { ChatGptHandoff.share(context, ChatGptHandoff.preview(request)) }) { Text(l.label("Share…", "Поделиться…"), style = StudyType.Button, color = c.ink) } })
+        }, confirmButton = { TextButton(onClick = { if (ChatGptHandoff.copy(context, handoff)) vm.notify("Copied", "Скопировано"); previewValue = false }) { Text(l.label("Copy", "Копировать"), style = StudyType.Button, color = c.ink) } },
+        dismissButton = { TextButton(onClick = { ChatGptHandoff.share(context, handoff, l) }) { Text(l.label("Share…", "Поделиться…"), style = StudyType.Button, color = c.ink) } })
 }

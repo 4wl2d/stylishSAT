@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -44,6 +45,11 @@ import com.tomilov.stylishsat.ui.theme.StudyType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private enum class SetupStep { Language, Mode, Minutes, ExamDate, Start }
+
+/** Free Roam has no exam, so it is never asked for a date. Everything before that question is the same for all modes. */
+private fun setupSteps(mode: Exam) = SetupStep.entries.filter { it != SetupStep.ExamDate || mode.isExam }
+
 /**
  * Language and mode apply as they are tapped, so every later step is already in the learner's language. A tapped
  * choice confirms itself for a moment before the next step slides in.
@@ -55,6 +61,11 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, start: (shortDiagnosti
     var step by rememberSaveable { mutableIntStateOf(0) }
     var pickedModeValue by rememberSaveable { mutableStateOf<Exam?>(null) }
     var minutesValue by rememberSaveable(s.exam) { mutableIntStateOf(s.profile.dailyMinutes) }
+    var examDateValue by rememberSaveable(s.exam) { mutableStateOf(s.profile.examDateEpochDay) }
+    var dateSkipped by rememberSaveable(s.exam) { mutableStateOf(false) }
+    var pickingDate by rememberSaveable { mutableStateOf(false) }
+    val steps = setupSteps(s.exam)
+    val finish = { vm.finishOnboarding(minutesValue, examDateValue) }
     val reduced = LocalReducedMotion.current
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
@@ -82,11 +93,11 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, start: (shortDiagnosti
                     GlyphButton(Glyph.ArrowLeft, l.label("Back", "Назад"), { step-- })
                 }
             }
-            StepTrack(List(4) { if (it < step) Mark.Done else if (it == step) Mark.Now else Mark.Todo }, Modifier.weight(1f).padding(horizontal = 12.dp))
+            StepTrack(List(steps.size) { if (it < step) Mark.Done else if (it == step) Mark.Now else Mark.Todo }, Modifier.weight(1f).padding(horizontal = 12.dp))
             Text(l.label("Skip", "Пропустить"), Modifier.tapSurface(RoundedCornerShape(50), c.paper) {
-                if (pickedModeValue == null) vm.selectExam(Exam.FREE_ROAM)
-                vm.finishOnboarding()
-            }.padding(horizontal = 12.dp, vertical = 10.dp),
+                // Answers already given on the way here still count.
+                if (pickedModeValue == null) { vm.selectExam(Exam.FREE_ROAM); vm.finishOnboarding() } else finish()
+            }.heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 12.dp),
                 style = StudyType.Button, color = c.inkSoft)
         }
         AnimatedContent(step, Modifier.weight(1f), transitionSpec = {
@@ -100,15 +111,18 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, start: (shortDiagnosti
         }, label = "onboarding") { current ->
             Column(Modifier.fillMaxSize().followBack(back, current).background(c.paper).verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp).padding(top = 28.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                when (current) {
-                    0 -> {
+                when (steps.getOrElse(current) { SetupStep.Start }) {
+                    SetupStep.Language -> {
                         Wordmark(Modifier.rise(0))
                         WelcomeArt()
                         Question("Language / Язык", 1)
                         Choice("English", null, l == Language.EN, 2) { vm.selectLanguage(Language.EN); advance(0) }
                         Choice("Русский", null, l == Language.RU, 3) { vm.selectLanguage(Language.RU); advance(0) }
+                        StudyButton(l.label("I have a backup file", "У меня есть файл с копией"), vm.backups::askRestore, Modifier.fillMaxWidth().rise(4),
+                            tone = Tone.Quiet, enabled = !backupRunning(vm))
+                        BackupStatusLine(vm, l)
                     }
-                    1 -> {
+                    SetupStep.Mode -> {
                         Question(l.label("Where do you want to start?", "С чего хотите начать?"), 0)
                         Text(l.label("Switch any time. Each path keeps its own progress.", "Меняйте режим в любой момент. Прогресс сохраняется отдельно."),
                             style = StudyType.Body, color = c.inkSoft)
@@ -117,7 +131,7 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, start: (shortDiagnosti
                         Choice("SAT", l.label("Reading & Writing, Math", "Чтение и письмо, математика"), pickedModeValue == Exam.SAT, 2) { choose(Exam.SAT) }
                         Choice("IELTS Academic", l.label("Reading, Listening, Writing, Speaking", "Чтение, аудирование, письмо, устная речь"), pickedModeValue == Exam.IELTS, 3) { choose(Exam.IELTS) }
                     }
-                    2 -> {
+                    SetupStep.Minutes -> {
                         Question(l.label("Minutes a day?", "Сколько минут в день?"), 0)
                         Text(l.label("Pick a comfortable goal. You can change it any time.", "Выберите удобную цель. Её всегда можно изменить."),
                             style = StudyType.Body, color = c.inkSoft)
@@ -126,7 +140,17 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, start: (shortDiagnosti
                             Choice(minutes(value, l), null, minutesValue == value, index + 1) { minutesValue = value; advance(2) }
                         }
                     }
-                    else -> {
+                    SetupStep.ExamDate -> {
+                        Question(l.label("When is your exam?", "Когда экзамен?"), 0)
+                        Text(l.label("With a date, the course ends on the day of the exam. You can set or change it later in Settings.",
+                            "С датой курс закончится ко дню экзамена. Указать или изменить её можно позже в настройках."),
+                            style = StudyType.Body, color = c.inkSoft)
+                        Choice(examDateValue?.let { fullDate(it, l) } ?: l.label("Choose a date", "Выбрать дату"), null, examDateValue != null, 1) { pickingDate = true }
+                        Choice(l.label("I don't know yet", "Пока не знаю"), null, dateSkipped && examDateValue == null, 2) {
+                            examDateValue = null; dateSkipped = true; advance(3)
+                        }
+                    }
+                    SetupStep.Start -> {
                         if (s.exam == Exam.FREE_ROAM) {
                             WelcomeArt()
                             val scene = s.history.curriculum?.book?.scenes?.first()
@@ -134,7 +158,7 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, start: (shortDiagnosti
                             Text(l.label("Mia and Toast are waiting by the water. Meet them, then introduce someone of your own.",
                                 "Мия и Тост ждут вас у воды. Познакомьтесь с ними и представьте кого-нибудь сами."),
                                 style = StudyType.Body, color = c.inkSoft)
-                            StudyButton(l.label("Meet Mia", "Познакомиться с Мией"), { vm.finishOnboarding(minutesValue); start(false) },
+                            StudyButton(l.label("Meet Mia", "Познакомиться с Мией"), { finish(); start(false) },
                                 Modifier.fillMaxWidth().rise(2), arrow = true)
                         } else {
                             MarkedText(l.label("Find your starting point", "Найдите точку старта"), StudyType.Headline, Modifier.rise(0))
@@ -144,17 +168,23 @@ fun OnboardingScreen(s: StudyUiState, vm: StudyViewModel, start: (shortDiagnosti
                                 else l.label("Reading, listening, writing and speaking. Your writing and speech are for self-review.",
                                     "Чтение, аудирование, письмо и устная речь. Текст и запись вы проверяете сами."),
                                 Modifier.rise(1), style = StudyType.Body, color = c.inkSoft)
-                            StudyButton(l.label("Start diagnostic", "Пройти диагностику"), { vm.finishOnboarding(minutesValue); start(false) },
+                            StudyButton(l.label("Start diagnostic", "Пройти диагностику"), { finish(); start(false) },
                                 Modifier.fillMaxWidth().rise(2), arrow = true)
                             StudyButton(if (sat) l.label("Just 4 questions", "Только 4 вопроса") else l.label("One skill for now", "Пока один навык"),
-                                { vm.finishOnboarding(minutesValue); start(true) }, Modifier.fillMaxWidth(), tone = Tone.Line)
+                                { finish(); start(true) }, Modifier.fillMaxWidth(), tone = Tone.Line)
                         }
-                        StudyButton(l.label("Look around first", "Сначала осмотреться"), { vm.finishOnboarding(minutesValue) },
+                        StudyButton(l.label("Look around first", "Сначала осмотреться"), { finish() },
                             Modifier.fillMaxWidth().rise(3), tone = Tone.Quiet)
                     }
                 }
             }
         }
+    }
+    if (pickingDate) ExamDateDialog(l, examDateValue, s.today, dismiss = { pickingDate = false }) { day ->
+        examDateValue = day
+        dateSkipped = false
+        pickingDate = false
+        advance(3)
     }
 }
 
@@ -165,7 +195,7 @@ private fun WelcomeArt() {
 
 @Composable
 private fun Question(text: String, order: Int) {
-    Text(text, Modifier.padding(bottom = 12.dp).rise(order), style = StudyType.Headline, color = Study.colors.ink)
+    Text(text, Modifier.padding(bottom = 12.dp).rise(order).semantics { heading() }, style = StudyType.Headline, color = Study.colors.ink)
 }
 
 @Composable

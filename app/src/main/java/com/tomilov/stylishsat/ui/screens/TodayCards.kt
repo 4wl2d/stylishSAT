@@ -61,7 +61,7 @@ internal fun PlanSheet(s: StudyUiState, vm: StudyViewModel, dismiss: () -> Unit)
         }
         StudyButton(l.label("Done", "Готово"), dismiss, Modifier.fillMaxWidth())
     }
-    if (pickerValue) ExamDateDialog(l, date, s.today, { pickerValue = false }) { vm.saveProfile(s.profile.copy(examDateEpochDay = it)) }
+    if (pickerValue) ExamDateDialog(l, date, s.today, { pickerValue = false }) { vm.saveProfile(s.profile.copy(examDateEpochDay = it)); pickerValue = false }
 }
 
 /** The last days are for looking back and packing, so the card asks for nothing new and promises nothing. */

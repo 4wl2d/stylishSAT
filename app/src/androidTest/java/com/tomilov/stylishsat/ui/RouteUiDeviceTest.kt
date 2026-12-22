@@ -42,7 +42,7 @@ class RouteUiDeviceTest : StudyUiTest() {
         tap("The route will fit it.")
         compose.onNode(hasText("September 15, 2026", substring = true) and hasClickAction()).assertIsNotEnabled()
         compose.onNode(hasText("September 30, 2026", substring = true) and hasClickAction()).assertIsEnabled().performClick()
-        tap("OK")
+        tap("Choose")
         saved()
         assertEquals(clock.day + 14, state.profile.examDateEpochDay)
         assertEquals(45, state.profile.dailyMinutes)

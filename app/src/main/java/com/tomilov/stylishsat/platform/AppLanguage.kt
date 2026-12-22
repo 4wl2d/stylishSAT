@@ -10,12 +10,14 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.LocaleList
 import android.text.format.DateFormat
+import android.view.ContextThemeWrapper
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.tomilov.stylishsat.data.Settings
 import com.tomilov.stylishsat.domain.Language
 import com.tomilov.stylishsat.ui.screens.locale
@@ -67,12 +69,14 @@ internal fun usesTwentyFourHours(context: Context): Boolean {
     return DateFormat.is24HourFormat(context.createConfigurationContext(device))
 }
 
-/** Library components inside a dialog take their own words from here. Before Android 13 they would use the phone's language. */
+/** Library components inside [content] take their own words from here. Before Android 13 they would use the phone's language. */
 @Composable
 internal fun InAppLanguage(l: Language, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val current = LocalConfiguration.current
-    val configuration = remember(current, l) { Configuration(current).apply { setLocale(l.locale()) } }
-    val localized = remember(context, configuration) { context.createConfigurationContext(configuration) }
-    CompositionLocalProvider(LocalConfiguration provides configuration, LocalContext provides localized, content = content)
+    val translated = remember(context, current, l) {
+        ContextThemeWrapper(context, 0).apply { applyOverrideConfiguration(Configuration(current).apply { setLocale(l.locale()) }) }
+    }
+    CompositionLocalProvider(LocalContext provides translated, LocalConfiguration provides translated.resources.configuration,
+        LocalResources provides translated.resources, content = content)
 }
