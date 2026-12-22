@@ -71,6 +71,22 @@ object ExamPapers {
         PaperKind.SECTION -> Built()
     }
 
+    /**
+     * Every part a paper would have if it started now, for the page shown before it starts. Later SAT modules are really chosen from
+     * the first one's result: that changes which questions they hold, not how many. A module without questions is included empty.
+     */
+    fun outline(kind: PaperKind, sections: List<SatSection>, pack: ContentPack, attempts: List<Attempt>, exposure: PaperExposure = PaperExposure.NONE): List<PaperPart> =
+        if (kind != PaperKind.SAT) open(kind, sections, pack, attempts, exposure).parts
+        else satStages(sections).fold(emptyList()) { parts, stage -> parts + satModule(pack, attempts, stage, null, parts.flatMap { it.exercises }, exposure) }
+
+    /** The pause between the two SAT sections, when a paper has questions for both. */
+    fun breakSeconds(parts: List<PaperPart>): Int = parts.filter { it.exercises.isNotEmpty() && it.stage != null }
+        .partition(::isReadingAndWriting).let { (verbal, math) -> if (verbal.isNotEmpty() && math.isNotEmpty()) SAT_BREAK_SECONDS else 0 }
+
+    /** Clocks of the whole paper with its break. Recordings add their own length on top. */
+    fun totalSeconds(parts: List<PaperPart>): Int =
+        parts.filter { it.exercises.isNotEmpty() }.sumOf { (it.timeLimitSeconds ?: 0) + it.transferSeconds } + breakSeconds(parts)
+
     /** The next SAT module that still has questions. An empty one is left out and the rest of the paper goes on. */
     fun nextModule(
         pack: ContentPack, attempts: List<Attempt>, planned: List<String>, exposure: PaperExposure = PaperExposure.NONE,

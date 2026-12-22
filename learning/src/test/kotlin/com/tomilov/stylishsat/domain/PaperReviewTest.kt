@@ -40,6 +40,54 @@ class PaperReviewTest {
         assertNull(timeWarning(70, 0, 32 * 60)); assertNull(timeWarning(-1, -2, 32 * 60))
     }
 
+    @Test fun timeIsSpokenInWordsThatChangeOnceAMinute() {
+        assertEquals(listOf("10 minutes left", "5 minutes left", "1 minute left"), TIME_WARNING_MINUTES.map { timeLeft(it, Language.EN) })
+        assertEquals(listOf("Осталось 10 минут", "Осталось 5 минут", "Осталась 1 минута"), TIME_WARNING_MINUTES.map { timeLeft(it, Language.RU) })
+        assertEquals(setOf("22 minutes"), (22 * 60..22 * 60 + 59).map { clockWords(it, Language.EN) }.toSet())
+        assertEquals("41 секунда", clockWords(41, Language.RU))
+    }
+
+    @Test fun aHiddenClockReturnsForTheLastFiveMinutes() {
+        assertTrue(clockHidden(true, 301)); assertTrue("An untimed part has no last minutes", clockHidden(true, null))
+        assertFalse(clockHidden(true, 300)); assertFalse(clockHidden(true, -40)); assertFalse(clockHidden(false, 900))
+    }
+
+    @Test fun questionNumbersAreShortenedToRanges() {
+        assertEquals("4, 9–12, 31", numberRanges(listOf(31, 4, 9, 10, 11, 12)))
+        assertEquals("Two neighbours are not a range", "1, 2, 5", numberRanges(listOf(1, 2, 5)))
+        assertEquals("", numberRanges(emptyList()))
+    }
+
+    @Test fun onlyACompletePracticeSectionIsSubmittedWithoutAsking() {
+        val number = item("n", type = ExerciseType.NUMERIC, answers = listOf("1/2"))
+        val part = PaperPart("p", "P", listOf(item("q1"), number))
+        fun asks(strict: Boolean, answer: String, value: String) = run(part, answers = mapOf("q1@1" to answer, "n@1" to value)).copy(strict = strict).asksBeforeSubmitting(part)
+        assertFalse(asks(false, "noon", "0.5"))
+        assertTrue("A blank", asks(false, " ", "0.5")); assertTrue("Not a number", asks(false, "noon", "half"))
+        assertTrue("Exam conditions always ask", asks(true, "noon", "0.5"))
+        assertEquals(SourceCheck(null, listOf(1, 2), listOf(1), emptyList(), listOf(2)), run(part, answers = mapOf("n@1" to "half")).openWork(part))
+    }
+
+    @Test fun theStartPageCountsThePaperThatWillStart() {
+        val both = ExamPapers.SatSection.entries
+        val sat = ExamPapers.outline(PaperKind.SAT, both, pack, emptyList())
+        assertEquals(listOf("RW1", "RW2", "MATH1", "MATH2"), sat.map { it.stage })
+        assertEquals("The first module is the one that opens", ExamPapers.open(PaperKind.SAT, both, pack, emptyList()).parts.single().exercises, sat.first().exercises)
+        assertEquals("No question is counted twice", sat.sumOf { it.exercises.size }, sat.flatMap { part -> part.exercises.map { it.id } }.toSet().size)
+        assertEquals((2 * 32 + 10 + 2 * 35) * 60, ExamPapers.totalSeconds(sat))
+        assertEquals("One section has no break", 2 * 35 * 60, ExamPapers.totalSeconds(ExamPapers.outline(PaperKind.SAT, listOf(ExamPapers.SatSection.MATH), pack, emptyList())))
+        val used = sat.last().exercises.map { Attempt("a-${it.id}", it.id, it.version, Exam.SAT, it.skillId, "", null, 1) }
+        assertTrue("What is already answered is not offered again", ExamPapers.outline(PaperKind.SAT, both, pack, used).none { part -> part.exercises.any { item -> used.any { it.exerciseId == item.id } } })
+        val writing = ExamPapers.outline(PaperKind.IELTS_WRITING, emptyList(), pack, emptyList())
+        assertEquals(60 * 60, ExamPapers.totalSeconds(writing))
+    }
+
+    @Test fun aSectionIsSummedUpWithoutRepeatingItsTitle() {
+        val part = PaperPart("a", "Theatre", listOf(item("q1"), item("q2")))
+        val section = run(part, answers = mapOf("q1@1" to "noon"), submitted = listOf("a"))
+        assertEquals("1/2", section.summary(emptyList(), Language.EN))
+    }
+
     @Test fun openWorkIsListedByPassageAndAsOneListForAModule() {
         val number = item("n", "b", ExerciseType.NUMERIC, listOf("1/2"))
         val part = PaperPart("p", "P", listOf(item("q1"), item("q2"), number, item("q4", "b")))

@@ -53,10 +53,7 @@ class PaperSessions internal constructor(
             s = mutableState.value
         }
         val section = Sections.of(pack, s.exam, skillId = skillId).firstOrNull { it.sourceId == sourceId } ?: return null
-        val part = PaperPart(section.sourceId, section.title, section.exercises,
-            timeLimitSeconds = if (strict) Sections.strictSeconds(section) else null,
-            transferSeconds = if (strict && section.listening) Sections.LISTENING_CHECK_SECONDS else 0)
-        val run = PaperRun(UUID.randomUUID().toString(), s.exam, PaperKind.SECTION, strict, listOf(part), startedAt = now(),
+        val run = PaperRun(UUID.randomUUID().toString(), s.exam, PaperKind.SECTION, strict, listOf(Sections.part(section, strict)), startedAt = now(),
             sourceSkillId = skillId, sourceId = sourceId)
         savePaper(run)
         return run.id

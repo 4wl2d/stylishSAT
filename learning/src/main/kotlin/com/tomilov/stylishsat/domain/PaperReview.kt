@@ -32,6 +32,18 @@ fun timeWarning(previousSeconds: Int, remainingSeconds: Int, limitSeconds: Int):
     limitSeconds >= minutes * 120 && previousSeconds > minutes * 60 && remainingSeconds in 1..minutes * 60
 }
 
+/** "5 minutes left", for the notice that appears once. */
+fun timeLeft(minutes: Int, l: Language): String = if (l == Language.RU) "${l.form(minutes, "", "", "Осталась", "Осталось", "Осталось")} ${clockWords(minutes * 60, l)}"
+    else "${clockWords(minutes * 60, l)} left"
+
+/** A clock in words: whole minutes, and seconds only in the last one, so that a screen reader is not given a new text every second. */
+fun clockWords(seconds: Int, l: Language): String = if (seconds < 60) l.plural(seconds, "second", "seconds", "секунда", "секунды", "секунд")
+    else l.plural(seconds / 60, "minute", "minutes", "минута", "минуты", "минут")
+
+/** A hidden clock returns by itself for the last five minutes and stays once time is over. */
+fun clockHidden(hide: Boolean, remainingSeconds: Int?): Boolean = hide && (remainingSeconds == null || remainingSeconds > CLOCK_RETURNS_SECONDS)
+const val CLOCK_RETURNS_SECONDS = 5 * 60
+
 /**
  * Question numbers that need another look before a part is submitted, for one passage or recording.
  * A module has no shared sources, so it is a single group and [sourceId] is null. A number minus one is the question's index in its part.
@@ -39,12 +51,25 @@ fun timeWarning(previousSeconds: Int, remainingSeconds: Int, limitSeconds: Int):
 data class SourceCheck(val sourceId: String?, val numbers: List<Int>, val blank: List<Int>, val flagged: List<Int>, val unreadable: List<Int>)
 
 fun PaperRun.sourceChecks(part: PaperPart): List<SourceCheck> = part.exercises.withIndex()
-    .groupBy { (_, item) -> item.sourceId.takeUnless { part.oneAtATime } }
-    .map { (sourceId, items) ->
-        fun numbers(test: (Exercise) -> Boolean) = items.filter { test(it.value) }.map { it.index + 1 }
-        SourceCheck(sourceId, numbers { true }, numbers { answers[it.versionKey].isNullOrBlank() }, numbers { it.versionKey in flagged },
-            numbers { AnswerChecker.unreadable(it, answers[it.versionKey].orEmpty()) })
-    }
+    .groupBy { (_, item) -> item.sourceId.takeUnless { part.oneAtATime } }.map { (sourceId, items) -> check(sourceId, items) }
+
+/** The same for the whole part, in one list. */
+fun PaperRun.openWork(part: PaperPart): SourceCheck = check(null, part.exercises.withIndex().toList())
+
+private fun PaperRun.check(sourceId: String?, items: List<IndexedValue<Exercise>>): SourceCheck {
+    fun numbers(test: (Exercise) -> Boolean) = items.filter { test(it.value) }.map { it.index + 1 }
+    return SourceCheck(sourceId, numbers { true }, numbers { answers[it.versionKey].isNullOrBlank() }, numbers { it.versionKey in flagged },
+        numbers { AnswerChecker.unreadable(it, answers[it.versionKey].orEmpty()) })
+}
+
+/** Exam conditions always ask before a part is submitted. Untimed practice asks only about blanks and entries it cannot read. */
+fun PaperRun.asksBeforeSubmitting(part: PaperPart): Boolean = strict || openWork(part).let { it.blank.isNotEmpty() || it.unreadable.isNotEmpty() }
+
+/** Question numbers as people write them: "4, 9–12, 31". */
+fun numberRanges(numbers: List<Int>): String = numbers.sorted().fold(emptyList<IntRange>()) { ranges, number ->
+    val last = ranges.lastOrNull()
+    if (last != null && number == last.last + 1) ranges.dropLast(1) + listOf(last.first..number) else ranges + listOf(number..number)
+}.joinToString(", ") { if (it.last - it.first > 1) "${it.first}–${it.last}" else it.joinToString(", ") }
 
 /** A typed answer with its question's number. */
 data class NumberedAnswer(val number: Int, val exercise: Exercise, val answer: String)
@@ -76,9 +101,9 @@ fun breakdown(outcomes: List<PaperScoring.Outcome>): List<Breakdown> = outcomes.
     .groupBy { it.exercise.skillId to if (it.exercise.exam == Exam.IELTS) it.exercise.askedFormat else null }
     .map { (key, items) -> Breakdown(key.first, key.second, items.count { it.correct == true }, items.count { it.correct == null }, items.size) }
 
-/** Submitted parts in one line, as recorded: "R&W 1 20/27, Math 1 15/22" or "Task 1: 250 words". */
+/** Submitted parts in one line, as recorded: "R&W 1 20/27, Math 1 15/22" or "Task 1: 250 words". A section is already named by its title: "9/13". */
 fun PaperRun.summary(history: List<Attempt>, l: Language): String = PaperScoring.recorded(this, history).entries.joinToString(", ") { (part, outcomes) ->
     val raw = PaperScoring.raw(outcomes)
-    val name = part.stage?.let(::stageLabel) ?: part.title
-    if (raw.closed > 0) "$name ${raw.correct}/${raw.closed}" else "$name: ${l.words(outcomes.sumOf { AnswerChecker.wordCount(it.answer) })}"
+    val name = part.stage?.let(::stageLabel) ?: part.title.takeIf { kind != PaperKind.SECTION }.orEmpty()
+    if (raw.closed > 0) "$name ${raw.correct}/${raw.closed}".trim() else "$name: ${l.words(outcomes.sumOf { AnswerChecker.wordCount(it.answer) })}"
 }
