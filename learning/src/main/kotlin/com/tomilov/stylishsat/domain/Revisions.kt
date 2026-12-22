@@ -38,6 +38,10 @@ object Revisions {
 
     fun draft(all: Collection<WritingRevision>, workId: String): WritingRevision? = thread(all, workId).lastOrNull { !it.saved }
 
+    /** Drafts that already differ from the latest saved version. An untouched copy is not work in progress. */
+    fun changedDrafts(all: Collection<WritingRevision>, exam: Exam): List<WritingRevision> =
+        all.filter { it.exam == exam && !it.saved && it.text != saved(all, it.workId).lastOrNull()?.text }.sortedByDescending { it.updatedAt }
+
     /** The submitted answer becomes version 1 of its thread. */
     fun original(attempt: Attempt): WritingRevision = WritingRevision(
         exam = attempt.exam, exerciseId = attempt.exerciseId, exerciseVersion = attempt.exerciseVersion,
