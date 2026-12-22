@@ -15,6 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -78,16 +81,20 @@ internal fun IntensiveTimeline(s: StudyUiState, vm: StudyViewModel, plan: StudyP
                 Text(minutes(block.minutes, l), style = StudyType.Mono, color = c.inkSoft)
             }
         }
-        val remaining = key(plan.id) { rememberSliderState(120f, steps = 10, trackRange = 30f..360f) }
+        val unfinished = plan.blocks.filterNot { it.completed }.sumOf { it.minutes }
+        val remaining = key(plan.id, unfinished) { rememberSliderState(StudyPlanner.intensiveRemainder(plan).toFloat(), steps = 10, trackRange = 30f..360f) }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(l.label("Time left today", "Осталось сегодня"), Modifier.weight(1f), style = StudyType.Small, color = c.inkSoft)
             Text(minutes(remaining.value.toInt(), l), style = StudyType.Mono, color = c.ink)
         }
-        Slider(remaining, onValueChange = { remaining.value = it },
+        Slider(remaining, onValueChange = { remaining.value = it }, Modifier.semantics {
+            contentDescription = l.label("Time left today", "Осталось сегодня")
+            stateDescription = minutes(remaining.value.toInt(), l)
+        },
             colors = SliderDefaults.colors(thumbColor = c.ink, activeTrackColor = c.ink, inactiveTrackColor = c.sunken, activeTickColor = c.paper, inactiveTickColor = c.inkFaint))
         StudyButton(l.label("Fit the rest into this time", "Уложить остаток в это время"), { vm.recalculate(remaining.value.toInt()) }, Modifier.fillMaxWidth(),
-            tone = Tone.Quiet, compact = true, enabled = plan.blocks.any { !it.completed })
+            tone = Tone.Quiet, compact = true, enabled = unfinished > 0 && remaining.value.toInt() != unfinished)
     }
 }
 

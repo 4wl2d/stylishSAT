@@ -152,4 +152,42 @@ class ExamPracticeTest {
         assertSame(pack, PaperReservations(listOf(paper), Exam.SAT).exclude(pack))
         assertSame(pack, PaperReservations(listOf(paper.copy(finishedAt = 15)), Exam.IELTS).exclude(pack))
     }
+
+    @Test fun repeatedDrillsRotateThroughEveryLessonOfASkill() {
+        for (skill in listOf("sat_algebra", "sat_expression")) {
+            val lessons = pack.lessons.filter { it.skillId == skill }
+            val history = mutableListOf<Attempt>()
+            val shown = (1..lessons.size).map { round ->
+                val journal = LearningJournal.from(pack, Exam.SAT, history)
+                val items = ExamPractice.adaptive(pack, journal, 100, skill, null)
+                val lesson = ExamPractice.lessonFor(pack.lessons, items.first(), ExamPractice.visits(journal.bySkill[skill].orEmpty()))
+                items.forEachIndexed { index, item -> history += item.attempt(history.size, correct = false).copy(workId = "drill-$round:$index") }
+                lesson!!.id
+            }
+            assertEquals(lessons.map { it.id }.toSet(), shown.toSet())
+        }
+    }
+
+    @Test fun plannedAndUnidentifiedWorkCountsOnceADay() {
+        val item = pack.exercises.first { it.skillId == "sat_algebra" }
+        fun visits(vararg attempts: Attempt) = ExamPractice.visits(LearningJournal.from(pack, Exam.SAT, attempts.toList()).events)
+        assertEquals(0, visits())
+        assertEquals(1, visits(item.attempt(1).copy(workId = "course-SAT-100/a/1-0"), item.attempt(2).copy(workId = "course-SAT-100/b/1-1"), item.attempt(3).copy(workId = null)))
+        assertEquals(2, visits(item.attempt(1).copy(workId = "course-SAT-100/a/1-0"), item.attempt(2, day = 101).copy(workId = null)))
+        assertEquals(2, visits(item.attempt(1).copy(workId = "paper:a@1"), item.attempt(2).copy(workId = "paper:b@1"), item.attempt(3).copy(workId = "drill:0")))
+    }
+
+    @Test fun truthLabelQuestionsLeadToTheLessonAboutThoseLabels() {
+        fun lesson(item: Exercise) = ExamPractice.lessonFor(pack.lessons, item, visits = 3)!!
+        val reading = pack.exercises.filter { it.skillId == "ielts_reading" }
+        val typed = reading.first { it.id == "ielts-read-p1" }
+        assertEquals("lesson_ielts_reading", lesson(typed).id)
+        val truth = reading.filter { it.labelChoices.contains("TRUE") || it.options.contains("TRUE") || it.format == QuestionFormat.TRUE_FALSE_NOT_GIVEN }
+        assertTrue(truth.size > 3)
+        truth.forEach { assertEquals(it.id, "lesson_ielts_reading", lesson(it).id) }
+        assertTrue(lesson(typed).body.en.contains("NOT GIVEN"))
+        reading.filter { it.format == QuestionFormat.YES_NO_NOT_GIVEN }.forEach { assertEquals("lesson_ielts_reading_writer_views", lesson(it).id) }
+        val gap = reading.first { it.wordLimit != null && it !in truth && it.labelChoices.isEmpty() && it.format == null }
+        assertEquals("lesson_ielts_reading_completion_fit", lesson(gap).id)
+    }
 }

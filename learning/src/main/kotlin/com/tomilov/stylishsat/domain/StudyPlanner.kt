@@ -8,7 +8,7 @@ object StudyPlanner {
         { it.timestampEpochMillis }, { if (it.paperPosition == null) it.id else it.runId ?: it.id },
         { it.paperPosition ?: 0 }, { it.id },
     )
-    const val CURRENT_PLANNER_VERSION = 3
+    const val CURRENT_PLANNER_VERSION = 4
     val reviewIntervalsDays = listOf(1, 3, 7, 14)
 
     private fun missingDiagnosticItems(exam: Exam, attempts: List<Attempt>): Map<String, Int> {
@@ -370,6 +370,7 @@ object StudyPlanner {
         return states.values.toList()
     }
 
+    /** [previous] keeps the anchor of an unchanged dated route; [lastFinishedEpochDay] is the real date the last course day was finished. */
     fun course(
         pack: ContentPack,
         exam: Exam,
@@ -380,8 +381,11 @@ object StudyPlanner {
         completedDays: List<PlanDay> = emptyList(),
         profile: ExamProfile? = null,
         todayEpochDay: Long = startEpochDay,
+        previous: CourseRoute? = null,
+        lastFinishedEpochDay: Long? = null,
     ): StudyPlan {
-        return DurationCoursePlanner.create(pack, exam, states, attempts.filter { it.exam == exam }, startEpochDay, dailyMinutes, completedDays, profile, todayEpochDay)
+        return DurationCoursePlanner.create(pack, exam, states, attempts.filter { it.exam == exam }, startEpochDay, dailyMinutes, completedDays, profile, todayEpochDay,
+            previous, lastFinishedEpochDay)
     }
 
     fun intensive(
@@ -412,6 +416,10 @@ object StudyPlanner {
         val updated = plan.blocks.map { if (it.completed) it else it.copy(minutes = allocation[index++]) }
         return plan.copy(totalMinutes = updated.sumOf { it.minutes }, blocks = updated)
     }
+
+    /** Unfinished time of an intensive on the half-hour steps the learner can choose from. */
+    fun intensiveRemainder(plan: StudyPlan): Int =
+        ((plan.blocks.filterNot { it.completed }.sumOf { it.minutes } + 15) / 30 * 30).coerceIn(30, 360)
 
     private fun fresh(pack: ContentPack, exam: Exam, split: ContentSplit, attempts: List<Attempt>): List<Exercise> {
         val seen = seenHistory(pack, attempts.filter { it.exam == exam })

@@ -88,15 +88,26 @@ object ExamPractice {
             journal.events.map { it.attempt }, today, limit = limit)
     }
 
+    /**
+     * Earlier occasions a skill was practised, whatever number of answers each had. A drill or paper shares the part of its work id
+     * before the colon; planned course work and records without a work id count once a day.
+     */
+    fun visits(events: List<LearningEvent>): Int =
+        events.map { it.attempt.workId?.takeUnless { id -> '/' in id }?.substringBefore(':') ?: it.day }.distinct().size
+
     /** Match IELTS form and SAT subtopic when possible, then rotate examples within the skill. */
     fun lessonFor(lessons: List<Lesson>, item: Exercise, visits: Int): Lesson? {
         val options = lessons.filter { it.skillId == item.skillId }
+        val labels = item.labelChoices.ifEmpty { item.options }
         val suffix = when {
             item.chart != null -> "task1_grouping"
             item.figure != null && item.type == ExerciseType.WRITING -> "task1_process"
             item.type == ExerciseType.WRITING -> "task2_question_map"
             item.format == QuestionFormat.MATCHING_HEADINGS -> "heading_scope"
             item.format == QuestionFormat.YES_NO_NOT_GIVEN -> "writer_views"
+            // The first reading lesson explains TRUE, FALSE and NOT GIVEN; its id ends with the skill itself.
+            item.format == QuestionFormat.TRUE_FALSE_NOT_GIVEN || "NOT GIVEN" in labels && "TRUE" in labels -> item.skillId
+            "NOT GIVEN" in labels && "YES" in labels -> "writer_views"
             item.format == QuestionFormat.MAP_LABEL -> "map_orientation"
             item.format == QuestionFormat.MATCHING_INFORMATION -> "information_locations"
             item.format == QuestionFormat.DIAGRAM_LABEL -> "process_links"

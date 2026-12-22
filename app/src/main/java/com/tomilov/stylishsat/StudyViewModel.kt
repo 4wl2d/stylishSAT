@@ -22,12 +22,13 @@ import java.time.LocalDate
 import java.time.Clock
 import java.util.UUID
 
-class StudyViewModel @JvmOverloads constructor(application: Application, databaseOverride: StudyDatabase? = null, settingsOverride: SettingsStore? = null, clockOverride: Clock? = null) : AndroidViewModel(application) {
+class StudyViewModel @JvmOverloads constructor(application: Application, databaseOverride: StudyDatabase? = null, settingsOverride: SettingsStore? = null, private val clockOverride: Clock? = null) : AndroidViewModel(application) {
     val runtime = com.tomilov.stylishsat.ai.RuntimeServices.get(application)
     val database = databaseOverride ?: StudyDatabase.get(application)
     val contentRepository = ContentRepository(application, database)
     private val settings: SettingsStore = settingsOverride ?: UserSettings(application)
-    private val clock = clockOverride ?: Clock.systemDefaultZone()
+    /** Read again each time, so a flight to another time zone moves the day at once. */
+    private val clock get() = clockOverride ?: Clock.systemDefaultZone()
     private fun today(): Long = LocalDate.now(clock).toEpochDay()
     private fun now(): Long = clock.millis()
     private val mutableState = MutableStateFlow(StudyUiState(today = today()))
@@ -48,12 +49,16 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
 
     init { retryLoad() }
 
+    /** Also called when an answer or a session ends, so work after midnight and the shown day agree. */
     fun refreshDay() {
         val current = today()
         if (state.value.loading || state.value.today == current) return
         mutableState.update { it.copy(today = current) }
         LearningMode.exams.forEach { plans.refreshStoredCourse(it) }
     }
+
+    /** Milliseconds left of the current day where the learner is. */
+    internal fun untilTomorrow(): Long = clock.let { LocalDate.now(it).plusDays(1).atStartOfDay(it.zone).toInstant().toEpochMilli() - it.millis() }
 
     fun retryLoad() {
         if (state.value.history.exams != null) return
@@ -126,9 +131,17 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         plans.refreshStoredCourse(profile.exam, force = true)
     }
     fun makePlan(hours: Int? = null) = plans.makePlan(hours)
+    fun nextRoute() = plans.nextRoute()
     fun recalculate(minutes: Int) = plans.recalculate(minutes)
     fun completeBlock(id: String) = plans.completeBlock(id)
 
+    /** Seconds added since this response was last saved belong to today; earlier days keep their share. */
+    private fun bookedTime(session: StudySession): Map<Long, Int> {
+        val exercise = session.exercise ?: return emptyMap()
+        val saved = state.value.drafts[StudyDraft(session.exam, exercise.id, exercise.version, "", session.workId).key]
+        return StudyRhythm.book(saved?.secondsByDay.orEmpty(),
+            session.previousWorkSeconds + session.activeSeconds - (saved?.elapsedSeconds ?: session.previousWorkSeconds), today())
+    }
     private fun snapshotDraft(session: StudySession): StudyDraft? {
         val exercise = session.exercise
         return if (exercise != null && session.result == null && session.activity?.isLesson != true) StudyDraft(
@@ -137,7 +150,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             recordingPaths = (session.recordingPaths + listOfNotNull(session.recordingPath)).distinct(),
             timeLimitSeconds = session.timeLimitSeconds, continuedWithoutTimeLimit = session.continuedWithoutTimeLimit,
             reviewGuidanceViewed = session.reviewGuidanceViewed,
-            eliminated = session.eliminated, highlights = session.highlights, note = session.note,
+            eliminated = session.eliminated, highlights = session.highlights, note = session.note, secondsByDay = bookedTime(session),
         ) else null
     }
     private fun saveSession(session: StudySession, editorStep: String? = null) {
@@ -199,6 +212,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
     /** Stops a batch without grading its current response. Course work is carried by
      * the same remaining-minutes/snapshot contract as an ordinary checkpoint. */
     fun finishForNow(): Boolean {
+        refreshDay()
         val s = state.value
         val session = s.session ?: return false
         if (s.loading || session.finished || recordingBlocksStop()) return false
@@ -357,12 +371,17 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         }
         val pack = s.availablePack ?: return
         val priorities = s.priorities
+        if (mode == ContentSplit.PRACTICE && skillId != null && priorities?.contains(skillId) == false) {
+            mutableState.update { it.copy(error = if (it.language == Language.RU)
+                "В интенсиве другие темы. Вернитесь к ежедневному курсу, чтобы отработать эту."
+            else "The intensive covers other skills. Return to the daily course to practise this one.") }
+            return
+        }
         val exercises = when (mode) {
             ContentSplit.DIAGNOSTIC -> if (shortDiagnostic) ExamPractice.diagnosticSlice(pack, s.exam, s.examAttempts)
                 else StudyPlanner.remainingDiagnostic(pack, s.exam, s.examAttempts).take(16)
             ContentSplit.PRACTICE -> ExamPractice.adaptive(pack, s.journal ?: return, today(), skillId, priorities)
-            ContentSplit.ASSESSMENT -> StudyPlanner.assessment(pack, s.exam, s.examAttempts, limit = 64)
-                .filter { priorities == null || it.skillId in priorities }.take(8)
+            ContentSplit.ASSESSMENT -> s.timedCheck()
         }
         if (exercises.isEmpty()) {
             if (s.paper != null) return reservedMessage()
@@ -372,7 +391,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             return
         }
         val lessons = if (mode == ContentSplit.PRACTICE) exercises.distinctBy { it.skillId }.mapNotNull { item ->
-            ExamPractice.lessonFor(pack.lessons, item, s.journal?.bySkill?.get(item.skillId).orEmpty().size)
+            ExamPractice.lessonFor(pack.lessons, item, ExamPractice.visits(s.journal?.bySkill?.get(item.skillId).orEmpty()))
         } else emptyList()
         saveSession(restoreStep(StudySession(exam = s.exam, mode = mode, exercises = exercises,
             lessonSnapshots = lessons, lessonSeen = mode != ContentSplit.PRACTICE, startedAt = now())))
@@ -495,6 +514,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
     }
 
     private fun submitChecked(skip: Boolean, expectedStep: String?, verifiedTake: String?) {
+        refreshDay()
         val s = state.value
         val session = s.session ?: return
         val exercise = session.exercise ?: return
@@ -530,6 +550,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             mutableState.update { it.copy(error = result.message.text(s.language)) }; return
         }
         val now = now()
+        val booked = bookedTime(session)
         val attempt = Attempt(
             id = UUID.randomUUID().toString(), exerciseId = exercise.id, exerciseVersion = exercise.version,
             exam = exercise.exam, skillId = exercise.skillId, answer = session.draft, correct = result.correct,
@@ -539,7 +560,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             errorType = if (skip) "SKIPPED" else result.errorType,
             difficulty = exercise.difficulty, split = exercise.split, expectedSeconds = exercise.expectedSeconds, familyId = exercise.familyId, sourceId = exercise.sourceId, recordingPath = session.recordingPath, localDateEpochDay = today(), workId = session.workId,
             recordingPaths = session.recordingPaths.ifEmpty { listOfNotNull(session.recordingPath) },
-            timeLimitSeconds = session.timeLimitSeconds, continuedWithoutTimeLimit = session.continuedWithoutTimeLimit,
+            timeLimitSeconds = session.timeLimitSeconds, continuedWithoutTimeLimit = session.continuedWithoutTimeLimit, secondsByDay = booked,
         )
         val completedActivity = session.activity?.copy(remainingMinutes = 0)
         val savedSession = session.copy(result = result,
@@ -550,7 +571,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
         val draft = StudyDraft(s.exam, exercise.id, exercise.version, session.draft, session.workId,
             session.previousWorkSeconds + session.activeSeconds, session.hintsUsed, session.recordingPath, submitted = true, updatedAt = now(), recordingPaths = session.recordingPaths.ifEmpty { listOfNotNull(session.recordingPath) },
             timeLimitSeconds = session.timeLimitSeconds, continuedWithoutTimeLimit = session.continuedWithoutTimeLimit,
-            reviewGuidanceViewed = session.reviewGuidanceViewed, eliminated = session.eliminated, highlights = session.highlights, note = session.note)
+            reviewGuidanceViewed = session.reviewGuidanceViewed, eliminated = session.eliminated, highlights = session.highlights, note = session.note, secondsByDay = booked)
         mutableState.update { it.copy(history = it.history.plus(listOf(attempt)), sessions = it.sessions + (s.exam to savedSession), drafts = it.drafts + (draft.key to draft)) }
         writer.enqueue {
             database.withTransaction {
@@ -574,6 +595,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
     }
 
     private fun advanceSession(insert: Exercise? = null) {
+        refreshDay()
         val s = state.value
         val current = s.session ?: return
         if (current.finished) return

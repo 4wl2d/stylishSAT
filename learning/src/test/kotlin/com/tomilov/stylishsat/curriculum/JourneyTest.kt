@@ -167,4 +167,21 @@ class JourneyTest {
             next.exercises.forEach { item -> history += item.attempt(history.size) }
         }
     }
+
+    @Test fun aSkippedSceneWaitsUntilEveryOtherSceneWasOffered() {
+        val history = mutableListOf<Attempt>()
+        val offered = mutableListOf<String>()
+        fun skipRound() {
+            val round = planner(history).next()
+            offered += round.exercises.first().skillId
+            round.exercises.forEach { history += it.attempt(history.size, skip = true) }
+        }
+        repeat(book.scenes.size) { skipRound() }
+        assertEquals("every scene is offered once before any returns", book.bySkill.keys, offered.toSet())
+        val again = planner(history).next()
+        assertEquals("then the one skipped longest ago", offered.first(), again.exercises.first().skillId)
+        assertEquals("it is still introduced as new", setOf(offered.first()), again.teach)
+        assertTrue(journal(history).explored.isEmpty())
+        assertTrue(journal(history).unresolved.isEmpty())
+    }
 }

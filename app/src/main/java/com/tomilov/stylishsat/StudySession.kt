@@ -68,6 +68,8 @@ data class StudyDraft(
     val eliminated: List<String> = emptyList(),
     val highlights: List<Int> = emptyList(),
     val note: String = "",
+    /** Time by the day it was spent; older drafts have only [elapsedSeconds]. */
+    val secondsByDay: Map<Long, Int> = emptyMap(),
 ) { val key: String get() = "${exam.name}:$exerciseId:$exerciseVersion:${workId ?: "legacy"}" }
 
 /** A question the learner marked for review; it appears in the mistake notebook until unmarked. */
@@ -75,4 +77,10 @@ data class StudyDraft(
 data class ReviewMark(val workId: String, val exam: Exam, val marked: Boolean = true, val updatedAt: Long = 0)
 
 @Serializable
-data class CourseProgress(val exam: Exam, val planId: String, val completedDays: List<Int> = emptyList())
+data class CourseProgress(
+    val exam: Exam, val planId: String, val completedDays: List<Int> = emptyList(),
+    /** Dates a planned day was worked to its end, on this route or an earlier one. They count as studied even without an answer. */
+    val studiedOn: List<Long> = emptyList(),
+    /** The date the last completed day was closed; the next one is planned for the day after. */
+    val lastClosedOn: Long? = null,
+)
