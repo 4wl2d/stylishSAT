@@ -106,6 +106,7 @@ Versions follow the [version policy](docs/VERSIONING.md).
 - Reopened spoken answers show the recording instead of "(blank)". Local AI feedback no longer appears in the field for outside feedback.
 - **Screens.** Opened passages and transcripts stay open when you turn the phone, and the keyboard no longer covers the end of Library search results.
 - A revision whose task is no longer on the device says so instead of loading forever, and notebook rows show the original question after a content update.
+- The Exam tab says how many new questions a SAT paper needs instead of "136 of 54".
 - Russian counts of days, minutes, words and questions use the correct forms. The themed app icon shows a book with a check mark instead of two blank shapes.
 
 ### Repository
@@ -115,7 +116,7 @@ Versions follow the [version policy](docs/VERSIONING.md).
 - Update the GitHub Actions, AndroidX Core, Activity and KSP. Replace vulnerable transitive build dependencies and the Guava version packaged with the optional AI runtime.
 - Test the release tools. Packaging stops unless the APK carries the official certificate and leaves no partial output after a failure. A valid older release tag is accepted when a newer release already exists.
 - Record the actual LiteRT-LM version in runtime test reports.
-- Refresh the English and Russian READMEs and the installation, development and privacy guides. Add a feature request form, and link the private security form from the new issue page and the bug form.
+- Refresh the English and Russian READMEs with new screenshots, and the installation, development and privacy guides. Add a feature request form, and link the private security form from the new issue page and the bug form.
 - Extend the JVM and device test suites, including damaged storage, interrupted exports, midnight, papers, sessions and accessibility.
 
 ## 0.6.1 — 2026-12-14
