@@ -82,7 +82,7 @@ internal fun ColumnScope.SheetView(page: PaperPage) {
     val places = rememberSaveableStateHolder()
     val questions: @Composable () -> Unit = {
         places.SaveableStateProvider("${part.id}:$source:questions") {
-            val scroll = rememberScrollState()
+            val scroll = rememberPageScroll(beside = essay != null && window.twoPane)
             PaperPane(scroll) {
                 if (run.phase == PaperPhase.TRANSFER) Text(l.label("All recordings have finished. Use the check time to complete and review your answers in every part.",
                     "Все записи прозвучали. Используйте время на проверку, чтобы дописать и проверить ответы во всех частях."), style = StudyType.Small, color = Study.colors.inkSoft)

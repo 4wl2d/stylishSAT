@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.KeyboardActionHandler
@@ -80,7 +79,6 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
     val answerEnabled = answerState != null && result == null && !locked
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    val scroll = rememberScrollState()
     val resultAnchor = remember { BringIntoViewRequester() }
     val density = LocalDensity.current
     var announcedValue by remember(session.stepKey) { mutableStateOf(result != null) }
@@ -159,6 +157,7 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
 
     val window = studyWindow
     val beside = window.twoPane && (exercise.passage != null || exercise.audioAssetPath != null || exercise.chart != null || exercise.figure != null)
+    val scroll = rememberPageScroll(beside)
     val sideActions = window.short && !beside
     val longPassage = remember(exercise) { AnswerChecker.wordCount(exercise.passage.orEmpty()) > LONG_PASSAGE_WORDS }
     val source: @Composable ColumnScope.() -> Unit = {

@@ -113,7 +113,7 @@ private fun ColumnScope.ModuleQuestion(page: PaperPage, exercise: Exercise, plac
         PaperBody(page) {
             val beside = window.twoPane && exercise.passage != null
             PaperPanes(if (beside) ({ place("passage") { PaperPane { passage() } } }) else null) {
-                place("question") { PaperPane { if (!beside) passage(); question() } }
+                place("question") { PaperPane(rememberPageScroll(beside)) { if (!beside) passage(); question() } }
             }
         }
         if (!window.short) PaperActions {

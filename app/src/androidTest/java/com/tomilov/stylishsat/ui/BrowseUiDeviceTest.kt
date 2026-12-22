@@ -255,6 +255,30 @@ class BrowseUiDeviceTest : StudyUiTest() {
         compose.onNode(hasText("Revisions in progress", ignoreCase = true)).assertDoesNotExist()
     }
 
+    @Test fun aComparisonStaysOpenWhenThePhoneIsTurnedAndStartsFreshAfterClosing() {
+        open(ielts, size = DpSize(400.dp, 800.dp), seed = { db ->
+            val item = pack(db).practice("ielts_writing").first()
+            listOf("First text.", "First text, now longer.", "Something else entirely.", "Something else entirely again.").forEachIndexed { index, text ->
+                put(db, WritingRevision(Exam.IELTS, item.id, item.version, "essay-work", index + 1, text, saved = index < 3, createdAt = index + 1L))
+            }
+        })
+        // The counts of the chosen pair stand only on the comparison itself.
+        part("Version 4, 4 words").performScrollTo().performClick()
+        tap("Compare")
+        compose.onAllNodesWithText("V2").onLast().performClick()
+        compose.waitForIdle()
+        text("2 → 4").assertExists()
+        for (size in listOf(DpSize(800.dp, 360.dp), DpSize(400.dp, 800.dp))) {
+            turn(size)
+            text("2 → 4").assertExists()
+        }
+        described("Close").performClick()
+        compose.waitForIdle()
+        part("Version 4, 4 words").performScrollTo().performClick()
+        text("Undo all changes").assertExists()
+        absent("2 → 4")
+    }
+
     @Test fun aRevisionWhoseTaskIsGoneSaysSoAndStaysEditable() {
         open(ielts, seed = { essay(it, version = 900) })
         part("Version 2, 4 words").performScrollTo().performClick()

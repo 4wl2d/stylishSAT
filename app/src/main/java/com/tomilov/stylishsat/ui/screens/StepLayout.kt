@@ -81,6 +81,14 @@ private fun StepBody(scroll: ScrollState, modifier: Modifier, bottomBar: Boolean
     }
 }
 
+/** With its source [beside] it a page holds less, so each layout keeps a place of its own and finds it again when the phone is turned back. */
+@Composable
+internal fun rememberPageScroll(beside: Boolean): ScrollState {
+    val whole = rememberScrollState()
+    val part = rememberScrollState()
+    return if (beside) part else whole
+}
+
 /** Changes only when the keyboard opens or closes, not on every frame in between. */
 @Composable
 internal fun keyboardOpen(): Boolean {

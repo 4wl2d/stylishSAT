@@ -243,6 +243,19 @@ class PaperUiDeviceTest : StudyUiTest() {
         expect("Third version")
     }
 
+    @Test fun aQuestionOpensAtItsTopWhenThePhoneIsTurnedAndFindsItsPlaceAgain() {
+        val upright = DpSize(360.dp, 480.dp)
+        open(sat, size = upright)
+        exam(PaperKind.SAT, ExamPapers.SatSection.RW)
+        scrollBy(10_000f)
+        val left = place()
+        assertTrue(left > 0f)
+        turn(DpSize(800.dp, 360.dp))
+        assertEquals(0f, place())
+        turn(upright)
+        assertEquals(left, place())
+    }
+
     @Test fun aModuleFollowsTheKeyboardAndAChoiceCanBeCleared() {
         open(sat)
         exam(PaperKind.SAT, ExamPapers.SatSection.RW)

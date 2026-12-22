@@ -198,8 +198,14 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
         paperIdValue = null
     }
     // Text kept for a page that was left would be written over a newer version that a backup has brought in since.
+    // Turning the phone disposes of the page too but does not leave it, so only a change of the open id counts.
     listOf(Screen.Revision to revisionWorkValue, Screen.Review to reviewAttemptValue).forEach { (kind, id) ->
-        DisposableEffect(id) { onDispose { if (id != null) pages.removeState(pageKey(Page(kind, id))) } }
+        val shown = remember { arrayOf(id) }
+        SideEffect {
+            val left = shown[0]
+            shown[0] = id
+            if (left != null && left != id) pages.removeState(pageKey(Page(kind, left)))
+        }
     }
     fun closeNotebook() { notebookOpen = false; pages.removeState(pageKey(Page(Screen.Notebook))) }
     fun closeSettings() { settingsOpen = false; pages.removeState(pageKey(Page(Screen.Settings))) }
