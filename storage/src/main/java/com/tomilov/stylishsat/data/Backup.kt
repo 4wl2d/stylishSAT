@@ -1,6 +1,5 @@
 package com.tomilov.stylishsat.data
 
-import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.EOFException
 import java.io.File
