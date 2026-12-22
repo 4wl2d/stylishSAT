@@ -6,7 +6,7 @@ Internet permission supports optional model downloads from configured Hugging Fa
 
 Microphone access is optional. You can enter a transcript manually. Settings lists your recordings. You can save a copy of one to a place you choose, or delete it.
 
-The optional daily reminder is scheduled on the device and is off by default. Notification permission is requested only when you switch it on, and the start-up permission only sets the reminder again after a restart. The app remembers the last day with an answer so that it can stay quiet on that day. Nothing is sent anywhere.
+The optional daily reminder is scheduled on the device and is off by default. Notification permission is requested only when you switch it on, and the start-up permission only sets the reminder again after a restart. The app remembers the last day you studied so that it can stay quiet on that day. Nothing is sent anywhere.
 
 Deliberately copying/sharing a ChatGPT prompt sends its previewed contents to your chosen destination under that service's policies.
 

@@ -59,7 +59,7 @@ Answer two different questions in a scene correctly without hints to add a phras
 ## Prepare for exam day
 
 - **Set your pace.** Enter an exam date for a daily plan, follow a 28-day course without a date, or choose a two-, four- or six-hour intensive.
-- **Practise in the exam format.** Take a timed SAT paper or an IELTS section, or work through short drills. Afterwards, go through your mistakes with the evidence marked in the text. The exam bank includes 884 exercises and 48 bilingual lessons.
+- **Practise in the exam format.** Take a timed SAT paper or an IELTS section, or work through short drills. Afterwards, go through your mistakes with the explanation and the quoted evidence. The exam bank includes 884 exercises and 48 bilingual lessons.
 - **Learn from a missed question.** Reopen the original exercise in the mistake notebook, add a note and queue a related question.
 - **Come back when it suits you.** Turn on one quiet reminder a day, or start a short practice from the app icon.
 
