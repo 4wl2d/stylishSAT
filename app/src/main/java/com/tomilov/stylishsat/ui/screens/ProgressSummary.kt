@@ -27,7 +27,8 @@ internal fun progressSummary(l: Language, exam: Exam, skills: List<Skill>, attem
     val saved = attempts.filter { it.exam == exam && (from == null || StudyRhythm.day(it, zone) in from..today) }
     val (skipped, answered) = saved.partition { it.errorType == "SKIPPED" }
     val checked = answered.filter { it.correct != null }
-    val time = StudyRhythm.secondsByDay(saved, zone)
+    // An answer finished this week can hold time from earlier weeks.
+    val time = StudyRhythm.secondsByDay(saved, zone).filterKeys { from == null || it in from..today }
     fun part(items: List<Attempt>) = l.label("${items.count { it.correct == true }} of ${items.size}", "${items.count { it.correct == true }} из ${items.size}")
     return buildList {
         add("StylishSAT, " + when (exam) { Exam.SAT -> "SAT"; Exam.IELTS -> "IELTS"; Exam.FREE_ROAM -> "Free Roam" })

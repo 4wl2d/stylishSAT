@@ -16,3 +16,12 @@ LiteRT-LM and LiteRT
 Copyright Google LLC and contributors
 https://github.com/google-ai-edge/LiteRT-LM
 https://github.com/google-ai-edge/LiteRT
+
+Guava and Gson, used by LiteRT and LiteRT-LM
+Copyright Google LLC and contributors
+https://github.com/google/guava
+https://github.com/google/gson
+
+Okio, used by DataStore
+Copyright Square, Inc.
+https://github.com/square/okio

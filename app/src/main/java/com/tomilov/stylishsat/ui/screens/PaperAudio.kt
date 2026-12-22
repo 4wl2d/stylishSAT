@@ -26,7 +26,7 @@ import kotlinx.coroutines.delay
 
 /** The recording that belongs beside the questions: the live one under exam conditions, whichever part is open, or the practice clip. */
 @Composable
-internal fun SheetRecording(run: PaperRun, part: PaperPart, vm: StudyViewModel, l: Language) {
+internal fun SheetRecording(run: PaperRun, part: PaperPart, vm: StudyViewModel, l: Language, place: ClipPlace) {
     val paths = part.audioPaths
     val path = (if (run.strict) paths.firstOrNull { run.audio[it]?.completed != true } else null) ?: paths.last()
     val index = paths.indexOf(path)
@@ -36,7 +36,7 @@ internal fun SheetRecording(run: PaperRun, part: PaperPart, vm: StudyViewModel, 
             title = if (paths.size > 1) l.label("Recording ${index + 1} of ${paths.size}", "Запись ${index + 1} из ${paths.size}") else null,
             waiting = if (index > 0) l.label("Recording $index has finished. Complete your answers, then start recording ${index + 1}; its questions will open.",
                 "Запись $index закончилась. Допишите ответы и начните запись ${index + 1}, её вопросы откроются.") else null,
-            started = { vm.sittings.paperStartRecording(run.id, path) }) { position, completed -> vm.sittings.paperAudio(run.id, path, position, completed) }
+            started = { vm.sittings.paperStartRecording(run.id, path) }, place = place) { position, completed -> vm.sittings.paperAudio(run.id, path, position, completed) }
         else SectionPlayer(path, progress.positionMs, l) { position, completed, playing -> vm.sittings.paperAudio(run.id, path, position, completed, playing) }
     }
 }
@@ -72,14 +72,14 @@ private fun Context.mediaMuted(): Boolean = getSystemService(AudioManager::class
 
 /**
  * One player per recording. Exam conditions play once, resuming only where it paused, so a [muted] device asks before that one time is spent.
- * [waiting] replaces the hint until the recording starts.
+ * [waiting] replaces the hint until the recording starts. A caller that draws the card in different places keeps [place] itself.
  */
 @Composable
-fun SectionAudio(assetPath: String, progress: AudioProgress, strict: Boolean, l: Language, title: String? = null, waiting: String? = null,
-    muted: (Context) -> Boolean = Context::mediaMuted, started: () -> Unit = {}, report: (Long, Boolean) -> Unit) {
+internal fun SectionAudio(assetPath: String, progress: AudioProgress, strict: Boolean, l: Language, title: String? = null, waiting: String? = null,
+    muted: (Context) -> Boolean = Context::mediaMuted, started: () -> Unit = {}, place: ClipPlace = rememberClipPlace(), report: (Long, Boolean) -> Unit) {
     val c = Study.colors
     val context = LocalContext.current
-    val player = rememberAssetPlayer(assetPath, progress.positionMs, pollMillis = 1000L, strict = strict, report = report)
+    val player = rememberAssetPlayer(assetPath, progress.positionMs, pollMillis = 1000L, strict = strict, place = place, report = report)
     val finished = progress.completed
     var silentValue by remember { mutableStateOf(false) }
     val begin = { silentValue = false; started(); player.start(allowReplay = !strict) }

@@ -84,12 +84,6 @@ class StudyRhythmTest {
         assertEquals("a skip outside the paper stays out", mapOf(today to 3_600), StudyRhythm.secondsByDay(half + drill, utc))
     }
 
-    @Test fun bestStreakSurvivesALaterBreak() {
-        assertEquals(0, StudyRhythm.best(emptySet()))
-        assertEquals(1, StudyRhythm.best(setOf(today)))
-        assertEquals(4, StudyRhythm.best(((today - 20)..(today - 17)).toSet() + setOf(today - 1, today)))
-    }
-
     @Test fun dayTotalsFollowTheSavedDateAcrossATimeZoneChange() {
         val tokyo = ZoneId.of("Asia/Tokyo")
         val evening = LocalDate.of(2026, 9, 25).atTime(20, 0).toInstant(ZoneOffset.UTC).toEpochMilli()

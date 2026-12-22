@@ -124,8 +124,11 @@ internal fun TimedCheckSheet(s: StudyUiState, items: List<Exercise>, start: () -
     val c = Study.colors
     StudySheet(dismiss) {
         Text(modeLabel(ContentSplit.ASSESSMENT, l), Modifier.semantics { heading() }, style = StudyType.Headline, color = c.ink)
-        val fresh = l.plural(items.size, "fresh question", "fresh questions", "новое задание", "новых задания", "новых заданий")
+        val fresh = l.plural(items.count { it !in s.exposure }, "fresh question", "fresh questions", "новое задание", "новых задания", "новых заданий")
         Text(l.label("$fresh, timed. They will count as seen afterwards.", "$fresh на время. После этого они не будут новыми."), style = StudyType.Body, color = c.ink)
+        val shown = items.count { it in s.exposure }
+        if (shown > 0) Text(l.label("Already seen in a paper you left without marking: $shown. These count as repeats.",
+            "Уже встречались в пробном экзамене, оставленном без проверки: $shown. Они считаются повторением."), style = StudyType.Small, color = c.inkSoft)
         Meta("≈ " + minutes((items.sumOf { it.expectedSeconds } + 59) / 60, l))
         StudyButton(l.label("Start", "Начать"), { dismiss(); start() }, Modifier.fillMaxWidth(), arrow = true)
         StudyButton(l.label("Not now", "Не сейчас"), dismiss, Modifier.fillMaxWidth(), tone = Tone.Quiet)

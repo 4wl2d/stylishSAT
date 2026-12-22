@@ -57,6 +57,9 @@ class TodayStateTest {
         assertFalse(s(28, date = today + 5).nextRouteReady)
         assertFalse("a route made today cannot be followed by the same one", s(28, plan = course(28, start = today)).nextRouteReady)
         assertFalse(s(28, plan = course(28).copy(mode = PlanMode.INTENSIVE)).nextRouteReady)
+        val short = course(28).let { plan -> plan.copy(days = plan.days.map { it.copy(contentExhausted = it.dayNumber > 26) }) }
+        assertTrue("days without material left cannot be studied", s(26, plan = short).nextRouteReady)
+        assertFalse(s(25, plan = short).nextRouteReady)
     }
 
     @Test fun aTimedCheckTakesEightFreshItemsAndFollowsAnIntensive() {
@@ -69,6 +72,23 @@ class TodayStateTest {
             val intensive = StudyPlanner.intensive(pack, exam, emptyList(), today, 2)
             assertTrue(s.copy(plans = mapOf(exam to intensive)).timedCheck().all { it.skillId in intensive.prioritySkillIds })
         }
+    }
+
+    @Test fun aTimedCheckKeepsQuestionsSeenInAnAbandonedPaperForLast() {
+        val pack = ContentPackCodec.decode(listOf(File("src/main/assets/content/seed-v1.json"), File("app/src/main/assets/content/seed-v1.json")).first { it.isFile }.readText())
+        val s = StudyUiState(today = today, settings = Settings(Exam.SAT), history = StudyHistory(exams = pack))
+        val first = s.timedCheck()
+        val run = PaperRun("left", Exam.SAT, PaperKind.SAT, true, listOf(PaperPart("RW1", "RW1", first)),
+            answers = first.associate { it.versionKey to "A" }, startedAt = 0).abandon()
+        val after = s.copy(papers = mapOf(run.id to run))
+        assertTrue(first.all { it in after.exposure })
+        val next = after.timedCheck()
+        assertEquals(8, next.size)
+        assertTrue(next.none { it in after.exposure })
+        // With everything else answered, the check is still offered and names no question as new.
+        val done = pack.exercises.filter { it.exam == Exam.SAT && it !in after.exposure }.map { attempt("done-${it.id}").copy(exerciseId = it.id, familyId = it.familyId, sourceId = it.sourceId) }
+        val rest = after.copy(history = StudyHistory(exams = pack, attempts = done)).timedCheck()
+        assertTrue(rest.isNotEmpty() && rest.all { it in after.exposure })
     }
 
     @Test fun daysToTheExamAreCalendarDaysOfAnExamMode() {

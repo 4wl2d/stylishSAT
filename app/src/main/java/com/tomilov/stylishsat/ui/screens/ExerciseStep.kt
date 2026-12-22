@@ -319,7 +319,7 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
                         Modifier.rise(index + 1, 10.dp).shake(wrongNow.takeIf { state == OptionState.Wrong })) { pick(option) }
                 }
             }
-            picks -> KeyChips(exercise, session.draft, answerEnabled, Modifier.shake(wrongNow).alpha(if (locked) 0.5f else 1f), exercise.labelChoices, onPick = pick)
+            picks -> KeyChips(exercise, exercise.chosenLabel(session.draft), answerEnabled, Modifier.shake(wrongNow).alpha(if (locked) 0.5f else 1f), exercise.labelChoices, onPick = pick)
             answerState != null -> {
                 if (exercise.type == ExerciseType.NUMERIC && answerEnabled) NumberKeys(answerState, l)
                 val refused = refusedValue == typed

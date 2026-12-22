@@ -61,11 +61,6 @@ object StudyRhythm {
         return count
     }
 
-    /** The longest run of consecutive studied days so far. */
-    fun best(studiedDays: Set<Long>): Int = studiedDays.filter { it - 1 !in studiedDays }.maxOfOrNull { first ->
-        generateSequence(first) { it + 1 }.takeWhile { it in studiedDays }.count()
-    } ?: 0
-
     /** Days since the last studied one; null without history. A clock moved back reads as today. */
     fun daysAway(studiedDays: Set<Long>, today: Long): Int? = studiedDays.maxOrNull()?.let { (today - it).coerceAtLeast(0).toInt() }
 

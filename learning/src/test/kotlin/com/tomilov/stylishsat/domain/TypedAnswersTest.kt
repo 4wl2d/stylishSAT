@@ -79,6 +79,14 @@ class TypedAnswersTest {
         listOf("F", "T", "given", "N").forEach { assertEquals(it, AnswerStatus.INCORRECT, status(item, it)) }
     }
 
+    @Test fun textTypedBeforeTheseItemsHadButtonsShowsAsTheChosenLabel() {
+        val item = bank("ielts-read-d3")
+        assertEquals(listOf("TRUE", "FALSE", "NOT GIVEN", "NOT GIVEN", "TRUE"), listOf("true", "f", "ng", "Not given.", "TRUE").map(item::chosenLabel))
+        listOf("", " ", "maybe", "yes", "n").forEach { assertEquals(it, item.chosenLabel(it)) }
+        val open = pack.exercises.first { it.type == ExerciseType.SHORT_ANSWER && it.labelChoices.isEmpty() }
+        assertEquals("t", open.chosenLabel("t"))
+    }
+
     @Test fun everyPublishedKeyIsAcceptedAndNoOtherKeyOfItsSkillIs() {
         val typed = pack.exercises.filter { it.type == ExerciseType.SHORT_ANSWER || it.type == ExerciseType.NUMERIC }
         typed.forEach { item -> item.acceptedAnswers.forEach { assertEquals(item.id, true, AnswerChecker.check(item, it).correct) } }

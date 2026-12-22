@@ -275,6 +275,8 @@ class BackupTest {
         val groups = listOf(
             // Days are already finished here.
             afterDiagnostic + row("course_progress", "SAT", """{"exam":"SAT","planId":"course-SAT-20800","completedDays":[1]}"""),
+            // Another route was started here after a finished one, or a day was closed on a date the backup does not know.
+            afterDiagnostic + row("course_progress", "SAT", """{"exam":"SAT","planId":"course-SAT-20800","studiedOn":[20790,20799]}"""),
             // A course day is open here.
             afterDiagnostic.filter { it.kind != "session" } + row("session", "SAT", """{"id":"s","finished":false,"courseDay":1}"""),
         )

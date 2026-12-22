@@ -91,10 +91,10 @@ object Calculator {
             return value
         }
 
-        /** 0.3 - 0.1 - 0.2 is zero on paper: what is left that far below both operands is binary residue. */
+        /** 0.3 - 0.1 - 0.2 is zero on paper: what is left that far below both operands is binary residue. Whole numbers leave none. */
         fun sum(a: Double, b: Double): Double {
             val value = a + b
-            return if (abs(value) < 1e-14 * maxOf(abs(a), abs(b))) 0.0 else value
+            return if ((a != floor(a) || b != floor(b)) && abs(value) < 1e-14 * maxOf(abs(a), abs(b))) 0.0 else value
         }
 
         fun term(): Double {
@@ -231,7 +231,8 @@ object Calculator {
     /** The simplest fraction equal to [value] up to rounding noise, with a denominator from 2 to [maxDenominator], if any. */
     fun fraction(value: Double, maxDenominator: Long = 1000): Pair<Long, Long>? {
         if (!value.isFinite() || abs(value) > 1e6 || value == floor(value)) return null
-        val noise = maxOf(1e-12, 4 * Math.ulp(value))
+        // 1000000÷7−142857 carries the rounding of the larger number. A decimal typed with ten digits still stays a decimal.
+        val noise = maxOf(2e-11, 4 * Math.ulp(value))
         var h0 = 0L; var h1 = 1L; var k0 = 1L; var k1 = 0L
         var x = abs(value)
         repeat(40) {

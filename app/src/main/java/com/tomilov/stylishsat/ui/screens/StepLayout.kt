@@ -42,20 +42,19 @@ internal fun StepFrame(
 ) {
     val c = Study.colors
     val window = studyWindow
-    if (source != null) Row(modifier.fillMaxSize()) {
-        StepBody(rememberScrollState(), Modifier.weight(1f), bottomBar = true, overlay = null, content = source)
-        Box(Modifier.width(1.dp).fillMaxHeight().background(c.line))
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            StepBody(scroll, Modifier.weight(1f), bottomBar = false, overlay = null, content = content)
-            BottomActions(window.short, actions)
+    val actionsBeside = source == null && window.short && window.width >= 560.dp
+    // Saved text and open panels are found again by their place in the page, so the content has one place in every window.
+    Row(modifier.fillMaxSize()) {
+        if (source != null) {
+            StepBody(rememberScrollState(), Modifier.weight(1f), bottomBar = true, overlay = null, content = source)
+            Box(Modifier.width(1.dp).fillMaxHeight().background(c.line))
         }
-    } else if (window.short && window.width >= 560.dp) Row(modifier.fillMaxSize()) {
-        StepBody(scroll, Modifier.weight(1f), bottomBar = true, overlay, content)
-        Column(Modifier.width(236.dp).fillMaxHeight().background(c.paper).verticalScroll(rememberScrollState()).navigationBarsPadding()
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            StepBody(scroll, Modifier.weight(1f), bottomBar = actionsBeside, overlay, content)
+            if (!actionsBeside) BottomActions(window.short, actions)
+        }
+        if (actionsBeside) Column(Modifier.width(236.dp).fillMaxHeight().background(c.paper).verticalScroll(rememberScrollState()).navigationBarsPadding()
             .padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom), content = actions)
-    } else Column(modifier.fillMaxSize()) {
-        StepBody(scroll, Modifier.weight(1f), bottomBar = false, overlay, content)
-        BottomActions(window.short, actions)
     }
 }
 

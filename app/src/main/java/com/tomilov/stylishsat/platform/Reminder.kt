@@ -38,9 +38,12 @@ internal fun shouldRemind(now: ZonedDateTime, minute: Int, lastStudyDay: Long?):
     return lastStudyDay == null || lastStudyDay !in planned..today
 }
 
-/** The latest studied day by the same rule as the week on Today. Days ahead of the clock are ignored. */
-internal fun lastStudyDay(attempts: List<Attempt>, today: Long, zone: ZoneId): Long? =
-    StudyRhythm.secondsByDay(attempts, zone).keys.filter { it <= today }.maxOrNull()
+/**
+ * The latest studied day in any mode by the same rule as the week on Today: answers, and [otherDays] with unfinished work or a
+ * finished course day. Days ahead of the clock are ignored.
+ */
+internal fun lastStudyDay(attempts: List<Attempt>, today: Long, zone: ZoneId, otherDays: Collection<Long> = emptyList()): Long? =
+    StudyRhythm.secondsByDay(attempts, zone, courseDays = otherDays).keys.filter { it <= today }.maxOrNull()
 
 /** One optional quiet notification a day. A single inexact alarm is set again after each delivery and after clock changes. */
 internal object Reminder {

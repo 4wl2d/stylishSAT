@@ -41,6 +41,28 @@ class NavigationDeviceTest : StudyUiTest() {
         absent("You: answer 2")
     }
 
+    @Test fun aNoteThatChangedWhileItsPageWasClosedIsNotReplacedByTheOldText() {
+        open(seed = { mistakes(it, 1) })
+        fun openMistake() { reachNotebook(); tap("You: answer 1") }
+        fun note() = compose.onNode(hasSetTextAction())
+        openMistake()
+        note().performScrollTo().performTextInput("Old text")
+        compose.waitUntil(5_000) { state.notebook["a1"]?.note == "Old text" }
+        repeat(2) { described("Back").performClick(); compose.waitForIdle() }
+        // A restored backup changes the entry in the same way.
+        compose.runOnUiThread { vm.review.notebookNote("a1", "Newer text") }
+        openMistake()
+        note().performScrollTo().assertTextContains("Newer text")
+        saved()
+        assertEquals("Newer text", state.notebook.getValue("a1").note)
+    }
+
+    private fun reachNotebook() {
+        tap("Progress")
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Mistake notebook"))
+        tap("Mistake notebook")
+    }
+
     @Test fun aPaperAsksBeforeItEndsTheOpenRound() {
         open()
         compose.runOnUiThread { vm.startSession(ContentSplit.PRACTICE, "sat_algebra") }

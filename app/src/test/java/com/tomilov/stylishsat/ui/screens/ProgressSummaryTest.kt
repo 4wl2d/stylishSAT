@@ -35,6 +35,14 @@ class ProgressSummaryTest {
         """.trimIndent(), summary(Language.EN, today - 6))
     }
 
+    @Test fun anEssayWrittenOverTwoWeeksCountsOnlyItsDaysOfThisWeek() {
+        val essay = attempt("essay", today, null).copy(elapsedSeconds = 3_600, secondsByDay = mapOf(today - 9 to 3_000, today to 600))
+        val week = summary(Language.EN, today - 6, listOf(essay))
+        assertTrue(week, "Study days: 1\nTime: 10 min" in week)
+        val all = summary(Language.EN, null, listOf(essay))
+        assertTrue(all, "Study days: 2\nTime: 60 min" in all)
+    }
+
     @Test fun allTimeListsEverySkillInRussian() {
         val text = summary(Language.RU, null)
         assertTrue(text, "Верно: 3 из 4" in text)

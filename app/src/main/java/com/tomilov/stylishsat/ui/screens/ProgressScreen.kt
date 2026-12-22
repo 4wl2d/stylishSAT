@@ -245,8 +245,9 @@ private fun Heatmap(rhythm: Rhythm, attempts: List<Attempt>, l: Language, modifi
             Column(Modifier.weight(1f).padding(horizontal = 8.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, horizontalAlignment = Alignment.CenterHorizontally) {
                 val day = remember(attempts, chosenValue) { AnswerHistory.day(attempts, chosenValue, ZoneId.systemDefault()) }
                 Text(shortDate(chosenValue, l), style = StudyType.Strong, color = c.ink)
+                val seconds = rhythm.secondsByDay[chosenValue]
                 Text(listOfNotNull(
-                    rhythm.secondsByDay[chosenValue]?.let { minutes(StudyRhythm.minutes(it), l) },
+                    if (seconds == 0 && day.answers == 0) dayLine(StudyRhythm.DayTotal(), l) else seconds?.let { minutes(StudyRhythm.minutes(it), l) },
                     if (day.answers > 0) l.answers(day.answers) else null,
                     if (day.checked > 0) l.label("${day.correct} of ${day.checked} correct", "верно ${day.correct} из ${day.checked}") else null,
                     if (day.skipped > 0) l.label("${day.skipped} skipped", "пропущено: ${day.skipped}") else null,

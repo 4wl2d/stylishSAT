@@ -258,13 +258,16 @@ private fun clipLength(context: Context, assetPath: String): Long? = MediaMetada
 }
 
 /** Where a clip stands, saved with its page, so a turned phone finds it at the same place. */
-private class ClipPlace(val path: String, val positionMs: Long, val playing: Boolean = false) {
+internal class ClipPlace(val path: String, val positionMs: Long, val playing: Boolean = false) {
     var now: () -> ClipPlace = { this }
 }
 private val clipPlaceSaver = listSaver<ClipPlace, Any>(
     save = { with(it.now()) { listOf(path, positionMs, playing) } },
     restore = { ClipPlace(it[0] as String, it[1] as Long, it[2] as Boolean) },
 )
+
+@Composable
+internal fun rememberClipPlace(assetPath: String = "", startMs: Long = 0): ClipPlace = rememberSaveable(saver = clipPlaceSaver) { ClipPlace(assetPath, startMs) }
 
 /** With [strict] the clip can be heard once: it is not paused by a rotation, and goes on from there by itself. */
 @Composable
@@ -274,12 +277,12 @@ internal fun rememberAssetPlayer(
     pollMillis: Long = 0,
     createPlayer: () -> MediaPlayer = ::MediaPlayer,
     strict: Boolean = false,
+    place: ClipPlace = rememberClipPlace(assetPath, startMs),
     report: (Long, Boolean) -> Unit = { _, _ -> },
 ): ClipPlayer {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val activity = LocalActivity.current
-    val place = rememberSaveable(saver = clipPlaceSaver) { ClipPlace(assetPath, startMs) }
     val player = remember(assetPath, owner) {
         // A caller that stores the position itself knows it best.
         val from = if (startMs == 0L && place.path == assetPath) place.positionMs else startMs

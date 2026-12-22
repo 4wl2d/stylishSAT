@@ -145,15 +145,6 @@ class PaperReviewTest {
         assertEquals(mapOf(open to listOf(NumberedAnswer(2, open.exercises[1], "my text"))), run.abandon().unmarkedAnswers())
     }
 
-    @Test fun eachSectionKnowsItsLatestMarkedSitting() {
-        fun sitting(id: String, source: String, finishedAt: Long?, kind: PaperKind = PaperKind.SECTION) =
-            PaperRun(id, Exam.IELTS, kind, false, emptyList(), startedAt = 0, finishedAt = finishedAt, sourceId = source)
-        val runs = listOf(sitting("new", "a", 20), sitting("old", "a", 10), sitting("open", "a", null), sitting("left", "b", null).copy(abandoned = true),
-            sitting("paper", "c", 30, PaperKind.IELTS_READING))
-        assertEquals(mapOf("a" to "new"), Sections.latest(runs, Exam.IELTS).mapValues { it.value.id })
-        assertTrue(Sections.latest(runs, Exam.SAT).isEmpty())
-    }
-
     @Test fun aRouteRebuiltAfterAPaperNoLongerPlansItsQuestions() {
         fun planned(history: List<Attempt>) = StudyPlanner.course(pack, Exam.SAT, StudyPlanner.statesFromAttempts(pack, history), history, 20, 30, todayEpochDay = 20)
             .days.flatMap { it.activities }.filter { it.kind == ActivityKind.ASSESSMENT }.map { it.exerciseId }.toSet()

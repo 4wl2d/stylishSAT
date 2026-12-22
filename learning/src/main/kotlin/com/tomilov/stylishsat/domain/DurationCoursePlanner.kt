@@ -28,7 +28,8 @@ internal object DurationCoursePlanner {
         val byState = states.associateBy { it.skillId }
         val completedThrough = completed.maxOfOrNull { it.dayNumber } ?: 0
         // Open days continue after the last finished one and never lie in the past, so a break moves them to today and later.
-        val next = maxOf(today, (lastFinished ?: completed.maxOfOrNull { it.epochDay })?.plus(1) ?: start)
+        // A day closed while the clock was ahead counts as closed today once the clock is right again.
+        val next = maxOf(today, (lastFinished?.coerceAtMost(today) ?: completed.maxOfOrNull { it.epochDay })?.plus(1) ?: start)
         fun date(day: Int) = next + day - completedThrough
         val ranked = StudyPlanner.rankedSkills(pack, exam, states, next)
         // Length, phases and focus follow the exam date, goal and known result; without a future date this is the original 28 days.

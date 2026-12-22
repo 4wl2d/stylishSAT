@@ -142,7 +142,7 @@ fun SpeakingPanel(s: StudyUiState, vm: StudyViewModel) {
         }
         if (active != null && longTurn) LongTurnLine(active.elapsedMillis)
         if (longTurn && active == null) {
-            if (prepareLeft > 0) StudyButton(l.label("Start now", "Начать сейчас"), record, Modifier.fillMaxWidth(), compact = true, glyph = Glyph.Mic)
+            if (prepareLeft > 0) StudyButton(l.label("Start now", "Начать сейчас"), record, Modifier.fillMaxWidth(), compact = true, glyph = Glyph.Mic, enabled = work?.running != true)
             else StudyButton(l.label("Prepare 1:00", "Подготовка 1:00"), { messageValue = ""; prepareEndValue = SystemClock.elapsedRealtime() + 60_000 },
                 Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true, glyph = Glyph.Clock, enabled = work?.running != true)
         }

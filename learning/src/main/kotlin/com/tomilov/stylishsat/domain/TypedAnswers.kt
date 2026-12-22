@@ -54,7 +54,7 @@ internal object TypedAnswers {
         if (given.isEmpty()) return false
         val keys = exercise.acceptedAnswers.map(::typed)
         if (given in keys) return true
-        if (exercise.labelChoices.isNotEmpty()) return shortLabels[given]?.let { it in keys } == true
+        if (exercise.labelChoices.isNotEmpty()) return label(given) in keys
         if (!exercise.allowsNumber) return false
         val number = figures(given)
         if (keys.any { figures(it) == number }) return true
@@ -63,6 +63,9 @@ internal object TypedAnswers {
         val (figure, rest) = number.removePrefix("\u00A3").split(' ').partition { word -> word.any(Char::isDigit) }
         return figure.size == 1 && rest.all { it in asked } && keys.any { figures(it) == figure.single() }
     }
+
+    /** What "ng" or "True." stands for among fixed labels, in lower case. */
+    fun label(answer: String): String = typed(answer).let { shortLabels[it] ?: it }
 
     /** Words that count towards the limit. "ONE WORD AND/OR A NUMBER" allows one number on top of the words. */
     fun countedWords(exercise: Exercise, answer: String): Int {
@@ -111,6 +114,10 @@ internal object TypedAnswers {
 /** The instruction lets a number stand beside the words, as in "ONE WORD AND/OR A NUMBER". */
 val Exercise.allowsNumber: Boolean
     get() = exam == Exam.IELTS && type == ExerciseType.SHORT_ANSWER && ("A NUMBER" in prompt || "A NUMBER" in group?.instruction.orEmpty())
+
+/** The label an answer stands for. Text typed before these items had buttons still shows as chosen; what was saved stays as it is. */
+fun Exercise.chosenLabel(answer: String): String =
+    if (answer.isBlank()) answer else TypedAnswers.label(answer).let { typed -> labelChoices.firstOrNull { it.lowercase() == typed } } ?: answer
 
 private val truthLabels = listOf("TRUE", "FALSE", "NOT GIVEN")
 private val opinionLabels = listOf("YES", "NO", "NOT GIVEN")

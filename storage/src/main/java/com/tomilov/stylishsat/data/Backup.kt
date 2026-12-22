@@ -366,10 +366,13 @@ object BackupMerge {
         return Result(put, packs, added, replaced, kept, same, replacedExams, updated)
     }
 
-    /** The backup's course replaces a local one only when it has finished days, the local one has none and no course day is open. */
+    /**
+     * The backup's course replaces a local one only when it has finished days, the local one was never worked on and no course day is
+     * open. Progress is first saved when a day is finished or a new route follows a finished one, so its record alone means work.
+     */
     private fun takesCourse(exam: String, local: Map<String, StoredRecord>, backup: Map<String, StoredRecord>): Boolean {
         val progress = backup["course_progress:$exam"]
-        if (completedDays(progress) == 0 || completedDays(local["course_progress:$exam"]) > 0) return false
+        if (completedDays(progress) == 0 || "course_progress:$exam" in local) return false
         val planId = fields(progress)?.text("planId")
         if (planId == null || fields(backup["course_plan:$exam"])?.text("id") != planId) return false
         if ("plan:$exam" !in backup && local["plan:$exam"]?.let(::activeIntensive) == false) return false

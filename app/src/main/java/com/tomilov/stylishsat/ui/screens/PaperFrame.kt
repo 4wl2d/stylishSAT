@@ -184,12 +184,18 @@ internal fun PaperPane(scroll: ScrollState = rememberScrollState(), content: @Co
         .padding(horizontal = 20.dp).padding(top = 12.dp, bottom = 28.dp).contentWidth(), Arrangement.spacedBy(18.dp), content = content)
 }
 
-/** The source on the left and what is asked about it on the right, each with its own scroll. */
+/**
+ * The source on the left and what is asked about it on the right, each with its own scroll. Without a [source] the content has the
+ * whole width. Saved text is found again by its place in the page, so the content is called from one place in every window: a second
+ * place would bring back the older text when the phone is turned.
+ */
 @Composable
-internal fun PaperPanes(source: @Composable () -> Unit, content: @Composable () -> Unit) {
+internal fun PaperPanes(source: (@Composable () -> Unit)?, content: @Composable () -> Unit) {
     Row(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) { source() }
-        Box(Modifier.width(1.dp).fillMaxHeight().background(Study.colors.line))
+        if (source != null) {
+            Box(Modifier.weight(1f)) { source() }
+            Box(Modifier.width(1.dp).fillMaxHeight().background(Study.colors.line))
+        }
         Box(Modifier.weight(1f)) { content() }
     }
 }

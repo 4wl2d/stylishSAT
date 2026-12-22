@@ -68,6 +68,8 @@ class ReminderTest {
         // Older records carry only a timestamp. A skipped task is not an answer, and a restored future day is ignored.
         assertEquals(day("2026-12-20"), lastStudyDay(listOf(attempt("a", Exam.IELTS, null), attempt("b", Exam.SAT, today, "SKIPPED"),
             attempt("c", Exam.SAT, today + 30)), today, ZoneOffset.UTC))
+        // An unfinished essay or a finished lesson day counts on Today, so it counts here.
+        assertEquals(today, lastStudyDay(listOf(attempt("a", Exam.IELTS, null)), today, ZoneOffset.UTC, setOf(today, today + 1)))
     }
 
     @Test fun theChosenTimeFollowsTheClockFormatOfTheDevice() {

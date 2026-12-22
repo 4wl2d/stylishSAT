@@ -1,5 +1,6 @@
 package com.tomilov.stylishsat.ui
 
+import android.Manifest
 import android.app.LocaleManager
 import android.app.NotificationManager
 import android.content.Intent
@@ -10,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.ui.test.*
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.test.platform.app.InstrumentationRegistry
 import com.tomilov.stylishsat.StudyViewModel
 import com.tomilov.stylishsat.data.*
 import com.tomilov.stylishsat.domain.*
@@ -158,7 +160,10 @@ class PlatformDeviceTest : StudyUiTest() {
 
     @Test fun aStudiedDayPostsNothingAndAnyOtherDayPostsOneNotification() {
         val manager = app.getSystemService(NotificationManager::class.java)
-        assumeTrue("Allow notifications for the app to run this test", manager.areNotificationsEnabled())
+        // A new installation has no permission yet, and the test runs in the app's own process, so it only grants and never takes back.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(app.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        assertTrue("Notifications are switched off for the app on this device", manager.areNotificationsEnabled())
         val now = ZonedDateTime.now().withHour(19).withMinute(5)
         val settings = Settings(language = Language.EN, reminderMinute = 1140)
         fun shown() = manager.activeNotifications.filter { it.id == Reminder.NOTIFICATION }

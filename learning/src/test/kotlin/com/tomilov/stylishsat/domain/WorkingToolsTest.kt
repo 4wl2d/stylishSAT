@@ -119,6 +119,7 @@ class WorkingToolsTest {
         assertEquals(1e-10, value("1E−10"), 0.0)
         assertEquals(1e-10, value("1E−10+0"), 0.0)
         assertEquals(1e-13, value("1+1E−13−1"), 1e-15)
+        assertEquals("Whole numbers leave no residue to remove", 1.0, value("(10^15+1)−10^15"), 0.0)
     }
 
     @Test fun undefinedValuesAreNamedInBothAngleUnits() {
@@ -135,6 +136,9 @@ class WorkingToolsTest {
         assertNull(Calculator.fraction(value("0.07×100")))
         assertNull(Calculator.fraction(value("0.5^40")))
         assertNull(Calculator.fraction(0.0))
+        // What is left of a larger number carries its rounding.
+        assertEquals(1L to 3L, Calculator.fraction(value("100000÷3−33333")))
+        assertEquals(1L to 7L, Calculator.fraction(value("1000000÷7−142857")))
         // A rounded decimal is close to one third but is not one third.
         assertNull(Calculator.fraction(0.3333333333))
         for (denominator in 2L..1000L) for (numerator in listOf(1L, 7L, denominator - 1, 12_345L)) {

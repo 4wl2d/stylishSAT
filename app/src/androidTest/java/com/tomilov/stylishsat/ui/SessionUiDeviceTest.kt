@@ -156,6 +156,23 @@ class SessionUiDeviceTest : StudyUiTest() {
         compose.waitUntil(5_000) { state.session!!.draft == "One two three four" }
     }
 
+    @Test fun aDraftKeepsItsLatestTextWhenThePhoneIsTurnedAndTurnedBack() {
+        round(Exercise(id = "turn", exam = Exam.IELTS, skillId = "ielts_writing", split = ContentSplit.PRACTICE, familyId = "turn", type = ExerciseType.WRITING,
+            prompt = "Describe the two mills.", minWords = 150, author = "Device test fixture"))
+        fun editor() = compose.onNode(hasSetTextAction() and !hasText("Working, not an answer"))
+        editor().performScrollTo().performTextInput("Upright")
+        compose.waitUntil(5_000) { state.session!!.draft == "Upright" }
+        turn(DpSize(800.dp, 360.dp))
+        editor().assertTextContains("Upright").performTextReplacement("Upright, then sideways")
+        compose.waitUntil(5_000) { state.session!!.draft == "Upright, then sideways" }
+        turn(DpSize(400.dp, 800.dp))
+        editor().assertTextContains("Upright, then sideways")
+        // Longer than a tick and the delay before an edit is saved.
+        val seconds = state.session!!.activeSeconds
+        compose.waitUntil(10_000) { state.session!!.activeSeconds >= seconds + 2 }
+        assertEquals("Upright, then sideways", state.session!!.draft)
+    }
+
     @Test fun aRemovedDraftIsHiddenAndComesBackWithItsText() {
         round(Exercise(id = "word", exam = Exam.IELTS, skillId = "ielts_reading", split = ContentSplit.PRACTICE, familyId = "word", type = ExerciseType.SHORT_ANSWER,
             prompt = "Name the tree.", acceptedAnswers = listOf("birch"), author = "Device test fixture"))

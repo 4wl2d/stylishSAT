@@ -93,7 +93,7 @@ data class StudyUiState(
         return content.exercises.asSequence().filter {
             it.exam == exam && it.skillId == item.skillId && it.split == ContentSplit.PRACTICE &&
                 it.id !in reserved && !StudyPlanner.openResponse(it) && !StudyPlanner.isFamiliar(it, content, past)
-        }.minWithOrNull(compareBy({ it.format != item.format }, { it.type != item.type },
+        }.minWithOrNull(compareBy({ it in exposure }, { it.format != item.format }, { it.type != item.type },
             { kotlin.math.abs(it.difficulty - item.difficulty) }, { it.expectedSeconds }))
     }
 

@@ -17,7 +17,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tomilov.stylishsat.StudyViewModel
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.Study
@@ -54,10 +53,14 @@ internal fun ColumnScope.SheetView(page: PaperPage) {
     val sourceTabs: @Composable () -> Unit = { if (sources.size > 1) SourceTabs(part, sources, source, numbers, l) { vm.sittings.paperOpenSource(id, it) } }
     val viewTabs: @Composable (Modifier, Boolean) -> Unit = { modifier, fill ->
         if (passage != null && !window.twoPane) Segmented(listOf(false to l.label("Passage", "Текст"), true to l.label("Questions", "Вопросы")), answering,
-            { questionTabs = if (it) questionTabs + source else questionTabs - source }, modifier, fill = fill)
+            { questionTabs = if (it) (questionTabs + source).distinct() else questionTabs - source }, modifier, fill = fill)
     }
+    // The status moves between the top and the bottom with the window; what it opened stays open.
+    var taskValue by rememberSaveable { mutableStateOf(false) }
+    var planValue by rememberSaveable { mutableStateOf(false) }
+    val status: @Composable RowScope.(Exercise) -> Unit = { EssayStatus(run, it, l, { taskValue = true }) { planValue = true } }
     val bar: @Composable RowScope.() -> Unit = {
-        if (essay != null) EssayStatus(run, essay, vm, l)
+        if (essay != null) status(essay)
         else Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             sourceTabs()
             viewTabs(Modifier, false)
@@ -72,8 +75,9 @@ internal fun ColumnScope.SheetView(page: PaperPage) {
     }
     // The check time has nothing left to play. Until then the player keeps its place outside the questions, whichever part is open.
     val recording = part.audioPaths.isNotEmpty() && run.phase != PaperPhase.TRANSFER
+    val heard = rememberClipPlace()
     if (recording && !window.twoPane) Box(Modifier.heightIn(max = window.height * if (typing) 0.25f else 0.4f).verticalScroll(rememberScrollState())
-        .padding(horizontal = 12.dp, vertical = 4.dp).contentWidth()) { SheetRecording(run, part, vm, l) }
+        .padding(horizontal = 12.dp, vertical = 4.dp).contentWidth()) { SheetRecording(run, part, vm, l, heard) }
 
     val places = rememberSaveableStateHolder()
     val questions: @Composable () -> Unit = {
@@ -101,18 +105,21 @@ internal fun ColumnScope.SheetView(page: PaperPage) {
         }
     }
     PaperBody(page) {
-        when {
-            window.twoPane && (essay != null || passage != null) -> PaperPanes(reading, questions)
-            window.twoPane && recording -> PaperPanes({ PaperPane { SheetRecording(run, part, vm, l) } }, questions)
-            answering -> questions()
-            else -> reading()
+        val beside: (@Composable () -> Unit)? = when {
+            !window.twoPane -> null
+            essay != null || passage != null -> reading
+            recording -> ({ PaperPane { SheetRecording(run, part, vm, l, heard) } })
+            else -> null
         }
+        PaperPanes(beside) { if (beside != null || answering) questions() else reading() }
     }
     // While the keyboard is open only the word count stays: a submit button right above the keys is one slip away.
     if (!window.short && (essay != null || !typing)) PaperActions {
-        if (essay != null) Row(verticalAlignment = Alignment.CenterVertically) { EssayStatus(run, essay, vm, l) }
+        if (essay != null) Row(verticalAlignment = Alignment.CenterVertically) { status(essay) }
         if (!typing) StudyButton(submitLabel(run, part, l), page.submit, Modifier.fillMaxWidth(), arrow = true)
     }
+    if (taskValue && essay != null) StudySheet({ taskValue = false }) { TaskText(essay, l) }
+    if (planValue && essay != null) NoteSheet(id + essay.versionKey, run.notes[essay.versionKey].orEmpty(), l, { vm.sittings.paperNote(id, essay.versionKey, it) }) { planValue = false }
     if (navigatorValue) QuestionNavigator(run, part, l, { navigatorValue = false; page.jump(it) }) { navigatorValue = false }
 }
 
@@ -157,16 +164,12 @@ private fun TaskText(exercise: Exercise, l: Language) {
 
 /** Length so far, the task and a plan, all above the keyboard, so the text never has to be scrolled away to read a value. */
 @Composable
-private fun RowScope.EssayStatus(run: PaperRun, exercise: Exercise, vm: StudyViewModel, l: Language) {
+private fun RowScope.EssayStatus(run: PaperRun, exercise: Exercise, l: Language, openTask: () -> Unit, openPlan: () -> Unit) {
     val c = Study.colors
-    var taskValue by rememberSaveable { mutableStateOf(false) }
-    var planValue by rememberSaveable { mutableStateOf(false) }
     val count = AnswerChecker.wordCount(run.answers[exercise.versionKey].orEmpty())
     val enough = exercise.minWords?.let { count >= it } ?: true
     Text(exercise.minWords?.let { l.label("$count / $it words", "$count / $it слов") } ?: l.words(count), Modifier.weight(1f).padding(horizontal = 6.dp),
         style = StudyType.Mono, color = if (enough) c.ink else c.inkSoft)
-    if (!studyWindow.twoPane) StudyButton(l.label("Show task", "Показать задание"), { taskValue = true }, tone = Tone.Quiet, compact = true)
-    GlyphButton(Glyph.Note, l.label("Plan", "План"), { planValue = true }, filled = run.notes[exercise.versionKey].orEmpty().isNotBlank())
-    if (taskValue) StudySheet({ taskValue = false }) { TaskText(exercise, l) }
-    if (planValue) NoteSheet(run.id + exercise.versionKey, run.notes[exercise.versionKey].orEmpty(), l, { vm.sittings.paperNote(run.id, exercise.versionKey, it) }) { planValue = false }
+    if (!studyWindow.twoPane) StudyButton(l.label("Show task", "Показать задание"), openTask, tone = Tone.Quiet, compact = true)
+    GlyphButton(Glyph.Note, l.label("Plan", "План"), openPlan, filled = run.notes[exercise.versionKey].orEmpty().isNotBlank())
 }

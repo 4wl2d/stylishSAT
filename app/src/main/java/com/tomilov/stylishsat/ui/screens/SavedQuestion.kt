@@ -10,8 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tomilov.stylishsat.StudyUiState
@@ -39,11 +39,6 @@ fun rememberSavedExercise(s: StudyUiState, vm: StudyViewModel, exam: Exam, id: S
     }
     return local ?: found
 }
-
-/** Null while an archived package is still being read, and when no package on this device holds the version. */
-@Composable
-fun rememberExercise(s: StudyUiState, vm: StudyViewModel, exam: Exam, id: String, version: Int): Exercise? =
-    (rememberSavedExercise(s, vm, exam, id, version) as? SavedExercise.Found)?.exercise
 
 /** Everything a saved answer needs to be understood again: its source, the question, the options, both answers and the explanation. */
 @Composable
@@ -90,7 +85,7 @@ private fun SavedOptions(exercise: Exercise, answer: String, l: Language) {
                 else -> null
             }
             Row(Modifier.fillMaxWidth().background(if (key) c.marker else if (chosen) c.badSoft else c.raised, RoundedCornerShape(14.dp))
-                .semantics(mergeDescendants = true) { state?.let { contentDescription = "$letter, $it" } }
+                .semantics(mergeDescendants = true) { state?.let { stateDescription = it } }
                 .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(letter, Modifier.width(26.dp), style = StudyType.Mono, color = if (key) c.onMarker else c.inkSoft)
                 Text(optionLabel(exercise, option), Modifier.weight(1f), style = StudyType.Body, color = if (key) c.onMarker else c.ink)

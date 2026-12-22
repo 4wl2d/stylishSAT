@@ -160,7 +160,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
         val paper = s.paper
         if (onboarding || shortcut == StudyShortcut.CONTINUE && !activeSession() && paper == null) return@OpenShortcut
         // These pages save as they go and would cover the one that was asked for.
-        revisionWorkValue = null; reviewAttemptValue = null; paperIdValue = null
+        revisionWorkValue = null; reviewAttemptValue = null; paperIdValue = null; settingsOpen = false
         when (shortcut) {
             StudyShortcut.CONTINUE -> if (activeSession()) practice = true else paper?.let { openPaper(it.id) }
             StudyShortcut.SHORT_PRACTICE -> if (s.exam.isExam) launchRound(shortPractice) else visit(RoamTarget())
@@ -192,16 +192,21 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
     fun pageKey(page: Page) = "${page.screen.name}.${if (page.screen == Screen.Notebook) s.exam.name else page.id}"
     fun closePaper() {
         // An exam paper returns to the Exam tab; a section returns to where it was opened.
-        if (s.papers[paperIdValue.orEmpty()]?.kind?.let { it != PaperKind.SECTION } == true) tab = Tab.Exam
+        val paper = s.papers[paperIdValue.orEmpty()]
+        if (paper != null && paper.kind != PaperKind.SECTION) tab = Tab.Exam
+        if (paper?.active != true) pages.removeState(pageKey(Page(Screen.Paper, paperIdValue.orEmpty())))
         paperIdValue = null
     }
+    // Text kept for a closed page would be written over a newer version that a backup has brought in since.
+    fun closeRevision() { pages.removeState(pageKey(Page(Screen.Revision, revisionWorkValue.orEmpty()))); revisionWorkValue = null }
+    fun closeReview(next: String? = null) { pages.removeState(pageKey(Page(Screen.Review, reviewAttemptValue.orEmpty()))); reviewAttemptValue = next }
     fun closeNotebook() { notebookOpen = false; pages.removeState(pageKey(Page(Screen.Notebook))) }
     fun closeSettings() { settingsOpen = false; pages.removeState(pageKey(Page(Screen.Settings))) }
     val back = rememberBackGesture()
     PredictiveBack(back, Screen.Session, screen == Screen.Session) { practice = false }
     BackHandler(screen == Screen.Paper) { closePaper() }
-    BackHandler(screen == Screen.Revision) { revisionWorkValue = null }
-    BackHandler(screen == Screen.Review) { reviewAttemptValue = null }
+    BackHandler(screen == Screen.Revision) { closeRevision() }
+    BackHandler(screen == Screen.Review) { closeReview() }
     BackHandler(screen == Screen.Notebook) { closeNotebook() }
     PredictiveBack(back, Screen.Settings, screen == Screen.Settings) { closeSettings() }
     BackHandler(screen == Screen.Tabs && tab != Tab.Today) { tab = Tab.Today }
@@ -209,7 +214,8 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
 
     // Behind a page that follows the back gesture, the backdrop darkens a little so the page edge stays visible.
     Box(Modifier.fillMaxSize().drawBehind { drawRect(lerp(c.paper, c.sunken, back.depth)) }) {
-        AnimatedContent(page, transitionSpec = { screenTransition(initialState.screen, targetState.screen, reduced, rtl) }, label = "screen") { shownPage ->
+        // The key names the saved state of every page, so it has to be the same after the system has stopped the app. An enum's hash is not.
+        AnimatedContent(page, contentKey = ::pageKey, transitionSpec = { screenTransition(initialState.screen, targetState.screen, reduced, rtl) }, label = "screen") { shownPage ->
             val target = shownPage.screen
             // Cutouts and side navigation bars take their space once here; pages only handle top and bottom.
             Box(Modifier.fillMaxSize().followBack(back, target).background(c.paper)
@@ -237,8 +243,8 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
                             }
                             practice = activeSession()
                         }) } }
-                    Screen.Revision -> StudyText(s.settings.textSize) { RevisionScreen(s, vm, shownPage.id) { revisionWorkValue = null } }
-                    Screen.Review -> StudyText(s.settings.textSize) { AttemptReviewScreen(s, vm, shownPage.id, reviewListValue, { reviewAttemptValue = it }, openRevision) { reviewAttemptValue = null } }
+                    Screen.Revision -> StudyText(s.settings.textSize) { RevisionScreen(s, vm, shownPage.id) { closeRevision() } }
+                    Screen.Review -> StudyText(s.settings.textSize) { AttemptReviewScreen(s, vm, shownPage.id, reviewListValue, { closeReview(next = it) }, openRevision) { closeReview() } }
                     Screen.Notebook -> NotebookScreen(s, vm, openAttempt, followUps) { closeNotebook() }
                     Screen.Paper -> StudyText(s.settings.textSize) { PaperScreen(s, vm, shownPage.id, openRevision, openAttempt) { closePaper() } }
                     Screen.Settings -> SettingsScreen(s, vm) { closeSettings() }
@@ -294,7 +300,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
                 pendingSwitchValue = null
                 if (vm.finishForNow()) next()
             }) { Text(l.label("Save and switch", "Сохранить и перейти"), color = c.ink) } },
-            dismissButton = { TextButton(onClick = { pendingSwitchValue = null; practice = true }) {
+            dismissButton = { TextButton(onClick = { pendingSwitchValue = null; settingsOpen = false; practice = true }) {
                 Text(l.label("Continue current session", "Продолжить занятие"), color = c.ink)
             } })
     }

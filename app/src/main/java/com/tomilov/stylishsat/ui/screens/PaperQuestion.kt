@@ -92,7 +92,7 @@ internal fun AnswerInput(exercise: Exercise, saved: String, enabled: Boolean, nu
     val clearLabel = l.label("Clear answer", "Снять ответ")
     when {
         exercise.usesGroupList() -> KeyChips(exercise, saved, enabled, clearLabel = clearLabel, onPick = answer)
-        exercise.labelChoices.isNotEmpty() -> KeyChips(exercise, saved, enabled, keys = exercise.labelChoices, clearLabel = clearLabel, onPick = answer)
+        exercise.labelChoices.isNotEmpty() -> KeyChips(exercise, exercise.chosenLabel(saved), enabled, keys = exercise.labelChoices, clearLabel = clearLabel, onPick = answer)
         exercise.type == ExerciseType.MULTIPLE_CHOICE -> ChoiceList(exercise, saved, enabled, l, eliminated, eliminating, eliminate, answer)
         else -> {
             val open = StudyPlanner.openResponse(exercise)

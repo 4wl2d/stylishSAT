@@ -148,6 +148,16 @@ class LivedRouteTest {
         assertEquals(28, learner.plan.days.size)
     }
 
+    @Test fun aDayClosedWhileTheClockWasAheadDoesNotPushTheRouteAway() {
+        val learner = Learner(Exam.SAT, null)
+        learner.study()
+        learner.finishedOn = start + 400
+        learner.today = start + 1
+        learner.morning()
+        assertEquals(start + 2, learner.next!!.epochDay)
+        assertEquals(28, learner.plan.days.size)
+    }
+
     @Test fun anExamTomorrowOrTodayPlansOnlyTheDaysThatExist() {
         for (exam in LearningMode.exams) {
             assertTrue(Learner(exam, start).plan.days.isEmpty())

@@ -111,8 +111,10 @@ private fun ColumnScope.ModuleQuestion(page: PaperPage, exercise: Exercise, plac
             }
         }, move = { step -> if (step > 0) next() else if (index > 0) back() })) {
         PaperBody(page) {
-            if (window.twoPane && exercise.passage != null) PaperPanes({ place("passage") { PaperPane { passage() } } }) { place("question") { PaperPane { question() } } }
-            else place("question") { PaperPane { passage(); question() } }
+            val beside = window.twoPane && exercise.passage != null
+            PaperPanes(if (beside) ({ place("passage") { PaperPane { passage() } } }) else null) {
+                place("question") { PaperPane { if (!beside) passage(); question() } }
+            }
         }
         if (!window.short) PaperActions {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

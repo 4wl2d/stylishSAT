@@ -84,7 +84,7 @@ fun NotebookScreen(s: StudyUiState, vm: StudyViewModel, openAttempt: (String, Li
                     val left = queueable.size - queued.size
                     vm.notify((if (queued.isEmpty()) "" else "Queued ${queued.size}. ") + if (left > 0) "No new question for $left." else "",
                         (if (queued.isEmpty()) "" else "В очередь добавлено: ${queued.size}. ") + if (left > 0) "Без нового задания: $left." else "",
-                        l.label("Undo", "Вернуть").takeIf { queued.isNotEmpty() }) { queued.forEach(vm.review::removeFromQueue) }
+                        l.label("Undo", "Отменить").takeIf { queued.isNotEmpty() }) { queued.forEach(vm.review::removeFromQueue) }
                 }, Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true, glyph = Glyph.Plus)
             }
             if (shown.isEmpty()) item(key = "empty") {
@@ -110,7 +110,7 @@ fun NotebookScreen(s: StudyUiState, vm: StudyViewModel, openAttempt: (String, Li
                         color = if (attempt.correct == true) c.ink else c.bad, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val status = listOfNotNull(
                         if (entry?.note?.isNotBlank() == true) l.label("note written", "есть заметка") else null,
-                        if (attempt.id in pending) l.label("follow-up queued", "в очереди") else if (entry?.queuedExerciseId != null) l.label("follow-up answered", "похожее задание решено") else null,
+                        if (attempt.id in pending) l.label("follow-up queued", "в очереди") else if (entry?.queuedExerciseId != null) l.label("follow-up answered", "похожее задание пройдено") else null,
                         if (entry?.resolved == true) l.label("resolved", "разобрано") else null)
                     if (status.isNotEmpty()) Meta(status.joinToString(", "), color = c.ink)
                 }

@@ -4,6 +4,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -38,6 +40,7 @@ abstract class StudyUiTest {
     protected lateinit var db: StudyDatabase
     protected lateinit var vm: StudyViewModel
     protected val state get() = vm.state.value
+    private var registry = SaveableStateRegistry(null) { true }
 
     protected class MemorySettings(initial: Settings) : SettingsStore {
         override val flow = MutableStateFlow(initial)
@@ -71,10 +74,21 @@ abstract class StudyUiTest {
             val window = if (size == null) real else object : WindowInfo by real {
                 override val containerSize = IntSize((size.width.value * density).toInt(), (size.height.value * density).toInt())
             }
-            CompositionLocalProvider(LocalDensity provides Density(density, scale), LocalWindowInfo provides window) {
+            CompositionLocalProvider(LocalDensity provides Density(density, scale), LocalWindowInfo provides window, LocalSaveableStateRegistry provides registry) {
                 StylishSATTheme(dark) { Box(if (size == null) Modifier else Modifier.requiredSize(size)) { StudyApp(vm) } }
             }
         }
+    }
+
+    /** Turns the device: the screen is built anew from its saved state in a window of [size], and the view model lives on. */
+    protected fun turn(size: DpSize) {
+        compose.runOnUiThread {
+            registry = SaveableStateRegistry(registry.performSave()) { true }
+            compose.activity.setContent {}
+        }
+        compose.waitForIdle()
+        show(size = size)
+        compose.waitForIdle()
     }
 
     @After fun dispose() {

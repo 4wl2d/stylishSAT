@@ -216,6 +216,33 @@ class PaperUiDeviceTest : StudyUiTest() {
         list().performScrollToNode(hasText("Copy"))
     }
 
+    @Test fun anEssayKeepsItsLatestTextWhenThePhoneIsTurnedAndTurnedBack() {
+        val upright = DpSize(400.dp, 800.dp)
+        open(ielts, size = upright)
+        exam(PaperKind.IELTS_WRITING)
+        fun editor() = compose.onNode(hasSetTextAction())
+        fun expect(text: String) {
+            editor().assertTextContains(text)
+            compose.waitUntil(5_000) { run.answers[exercises[0].versionKey] == text }
+        }
+        editor().performTextInput("Upright")
+        expect("Upright")
+        turn(DpSize(800.dp, 360.dp))
+        expect("Upright")
+        editor().performTextReplacement("Upright, then sideways")
+        expect("Upright, then sideways")
+        turn(upright)
+        expect("Upright, then sideways")
+        // Leaving the paper in one position and opening it in the other must not bring older text back either.
+        editor().performTextReplacement("Third version")
+        expect("Third version")
+        described("Close and keep answers").performClick()
+        compose.waitForIdle()
+        turn(DpSize(800.dp, 360.dp))
+        tap("Continue", scroll = true)
+        expect("Third version")
+    }
+
     @Test fun aModuleFollowsTheKeyboardAndAChoiceCanBeCleared() {
         open(sat)
         exam(PaperKind.SAT, ExamPapers.SatSection.RW)
