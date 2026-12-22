@@ -156,6 +156,7 @@ fun AttemptReviewScreen(s: StudyUiState, vm: StudyViewModel, attemptId: String, 
                         if (attempt.answer.isNotBlank() || !attempt.hasRecording) AnswerPair(l.label("You", "Вы"), attempt.answer.studyText().ifBlank { l.label("(blank)", "(пусто)") }, wrong = attempt.correct?.not())
                     }
                 }
+                ScratchNote(s.scratchNote(attempt), l)
                 if (exercise?.type == ExerciseType.WRITING && attempt.answer.isNotBlank())
                     StudyButton(l.label("Check and revise", "Проверить и доработать"), { openRevision(attempt.id) }, Modifier.fillMaxWidth(), tone = Tone.Quiet, compact = true, arrow = true)
                 if (marked) StudyButton(l.label("Remove review flag", "Снять отметку о повторении"), { attempt.workId?.let(vm::toggleMark) },

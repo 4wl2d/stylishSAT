@@ -5,6 +5,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
@@ -54,7 +56,7 @@ data class ToolState(
 
 /** Calculator, reference sheet, option elimination, highlighter, scratch note and mark for review. */
 @Composable
-fun ToolBar(exercise: Exercise, state: ToolState, l: Language, open: (WorkTool) -> Unit, eliminate: () -> Unit, highlight: () -> Unit, mark: (() -> Unit)?) {
+fun ToolBar(exercise: Exercise, state: ToolState, l: Language, open: (WorkTool) -> Unit, eliminate: (() -> Unit)?, highlight: (() -> Unit)?, mark: (() -> Unit)?) {
     val c = Study.colors
     @Composable fun Tool(glyph: Glyph, label: String, on: Boolean, role: Role, action: () -> Unit) {
         Box(Modifier.size(44.dp).tapSurface(RoundedCornerShape(12.dp), if (on) c.ink else c.paper, border = BorderStroke(1.dp, if (on) c.ink else c.line), role = role, onClick = action)
@@ -67,8 +69,8 @@ fun ToolBar(exercise: Exercise, state: ToolState, l: Language, open: (WorkTool) 
             Tool(Glyph.Calculator, l.label("Calculator", "Калькулятор"), false, Role.Button) { open(WorkTool.Calculator) }
             Tool(Glyph.Sigma, l.label("Reference sheet", "Справочные формулы"), false, Role.Button) { open(WorkTool.Reference) }
         }
-        if (exercise.type == ExerciseType.MULTIPLE_CHOICE && !exercise.usesGroupList()) Tool(Glyph.Strike, l.label("Eliminate answer choices", "Вычёркивать варианты"), state.eliminating, Role.Switch, eliminate)
-        if (exercise.passage != null) Tool(Glyph.Marker, l.label("Highlight sentences", "Выделять предложения"), state.highlighting, Role.Switch, highlight)
+        if (eliminate != null && exercise.type == ExerciseType.MULTIPLE_CHOICE && !exercise.usesGroupList()) Tool(Glyph.Strike, l.label("Eliminate answer choices", "Вычёркивать варианты"), state.eliminating, Role.Switch, eliminate)
+        if (highlight != null && exercise.passage != null) Tool(Glyph.Marker, l.label("Highlight sentences", "Выделять предложения"), state.highlighting, Role.Switch, highlight)
         Tool(Glyph.Note, l.label("Scratch note", "Заметка"), state.hasNote, Role.Button) { open(WorkTool.Note) }
         if (mark != null && state.marked != null) Tool(Glyph.Bookmark, l.label("Mark for review", "Отметить для повторения"), state.marked, Role.Checkbox, mark)
     }
@@ -176,6 +178,7 @@ fun NoteSheet(noteKey: String, initial: String, l: Language, save: (String) -> U
             val state = rememberTextFieldState(initial)
             LaunchedEffect(state) { snapshotFlow { state.text.toString() }.collect(save) }
             OutlinedTextField(state = state, modifier = Modifier.fillMaxWidth(), label = { Text(l.label("Working, not an answer", "Черновик, не ответ")) },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 5, maxHeightInLines = 12), shape = RoundedCornerShape(16.dp), colors = studyFieldColors())
         }
         Text(l.label("Saved with this question on this device. It is never marked.", "Сохраняется с этим вопросом на устройстве и не проверяется."), style = StudyType.Small, color = c.inkSoft)

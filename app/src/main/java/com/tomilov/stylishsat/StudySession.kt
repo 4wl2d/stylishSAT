@@ -70,6 +70,8 @@ data class StudyDraft(
     val note: String = "",
     /** Time by the day it was spent; older drafts have only [elapsedSeconds]. */
     val secondsByDay: Map<Long, Int> = emptyMap(),
+    /** Hides the draft from the lists of open work. Its text stays and comes back with the same question. */
+    val dismissedAt: Long? = null,
 ) { val key: String get() = "${exam.name}:$exerciseId:$exerciseVersion:${workId ?: "legacy"}" }
 
 /** A question the learner marked for review; it appears in the mistake notebook until unmarked. */

@@ -75,7 +75,7 @@ data class StudyUiState(
     fun freshExample(): Exercise? {
         val current = session ?: return null
         val item = current.exercise ?: return null
-        if (current.finished || current.result?.correct != false || current.mode != ContentSplit.PRACTICE ||
+        if (current.finished || current.result?.let { it.correct == false || it.errorType == "SKIPPED" } != true || current.mode != ContentSplit.PRACTICE ||
             current.courseDay != null || current.activities.isNotEmpty() || current.extraPractice >= 2) return null
         val content = availablePack ?: return null
         val reserved = current.exercises.map { it.id }.toSet() + Notebook.pending(notebook.values, attempts, exam)
