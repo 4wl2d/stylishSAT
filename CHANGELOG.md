@@ -4,6 +4,117 @@ Versions follow the [version policy](docs/VERSIONING.md).
 
 ## Unreleased
 
+## 0.7.0 — 2026-12-22
+
+### New
+
+**Practice and timed checks**
+
+- Skip a question you cannot solve. It leaves your level as it is and waits in the mistake notebook.
+- The round summary lists every question with its result, and **Review missed** opens the ones you got wrong or skipped.
+- After you answer, the evidence is marked in the passage and you can jump to it, or play that part of the recording.
+- Long passages have a one-tap jump to the question and back. On wide screens the passage, recording or chart stays beside the question.
+- Switch a single explanation between English and Russian without changing the app language.
+- Answer from a hardware keyboard with letters or digits and Enter.
+- Copy sample answers, transcripts, saved essay versions, collected phrases and your own written answers.
+
+**Exam papers and full sections**
+
+- A start page shows the parts, questions, minutes and rules before the clock runs.
+- A question list in IELTS papers and sections shows what is answered, blank or marked and takes you to any question.
+- Notices at 10, 5 and 1 minutes left, and a clock you can hide with a tap. It returns for the last five minutes.
+- Passage and questions side by side on tablets and in landscape.
+- Results can show only mistakes, count answers by skill or question type and open any question in full. Finished sections open again from the Exam tab and the Library.
+- SAT modules record how long you spent on each question instead of splitting the module time evenly.
+- While you write, the word count, the task and your plan stay in reach above the keyboard.
+
+**Today and your course**
+
+- Set your exam date and daily minutes right from Today. Setup asks for the date too, and "I don't know yet" is a fine answer.
+- After a 28-day course you can plan the next 28 days. Your answers, drafts and levels carry over.
+- In the last two days before the exam, Today shows your mistakes and the exam-day checklist. After a week or more away, it suggests one short round.
+- Today shows how many mistakes are waiting. Tap a day in the week strip to see its minutes and answers.
+- An optional daily reminder at a time you choose. It is off by default, silent, and skips days when you have already studied.
+- Launcher shortcuts for Continue, Short practice and Mistake notebook.
+
+**Library, notebook and progress**
+
+- Library search opens lessons and full sections directly, finds words in any order and treats ё and е as the same letter.
+- Lessons show their number, lead to the next one and remember which you have read to the end.
+- Progress has filters for wrong, skipped and hinted answers, a skill filter and a search in your own answers. Tap a day in the activity grid to see what you did.
+- **Share summary** prepares a short text with your training counts. You see it before you copy or share it.
+- Filter the mistake notebook by skill, reason and missing note, and queue similar questions for every mistake shown.
+- Remove a draft you no longer need from your unfinished work and bring it back later. Its text and recordings stay on the device.
+- In Free Roam, find a scene or a phrase you have already collected.
+
+**Listening, speaking and local AI**
+
+- Listening clips have a position slider, 5-second steps back and forward and the time left. The speed you choose is remembered.
+- Speaking tasks with a preparation minute offer a one-minute countdown. It never starts the microphone by itself.
+- A level bar shows that you are heard while you record, and your takes appear right above the sample so you can compare them.
+- Settings lists your recordings with their total size. Save a copy of a take or delete it after a confirmation.
+- Remove downloaded AI models and unfinished downloads in Settings, and stop a local explanation or transcription that takes too long. The app asks before it downloads a model over mobile data or limited Wi-Fi.
+
+**App and backups**
+
+- Choose a light or dark theme and a larger text size for the app.
+- On Android 13 and later, StylishSAT appears in Android's app language settings. A change there or in the app applies to both.
+- Restore a backup file on first launch.
+- Settings shows when you last exported a copy and how many answers are newer than it. After two weeks and 20 new answers, Today reminds you quietly, and you can dismiss it.
+- Exports show their progress and can be cancelled.
+- About links to the latest version, the changelog and a problem report, and can copy app details that contain nothing about you. The licence screen lists every library in the app.
+
+### Improved
+
+- Typed answers are read the way people write them, including decimal commas, long minus signs, a trailing full stop and number words. If a number cannot be read, the field explains how to write it.
+- TRUE, FALSE, NOT GIVEN and similar answers are buttons instead of a text field.
+- The calculator and the reference sheet show the question you are working on and, in SAT modules, the remaining time. Copy a result or put it straight into a numeric SAT answer, reuse earlier calculations and see what a percent stands for. Missing brackets close when you press "=".
+- Submitting a paper asks first and names blank questions, marked questions and numbers that cannot be read. The time-up notice stays in sight with **Submit** and **Keep working**.
+- The app asks before a paper, a section or a draft ends the round you have open, and Back returns to the page you came from.
+- Tap a chosen answer in a paper again to clear it. An open tool, crossing out and highlighting survive a turn of the phone.
+- The screen stays on while a clock runs and while you record, listen, transcribe or download a model.
+- A timed check says how many fresh questions it will use before it starts. An intensive from an earlier day shows its date and offers the daily course first.
+- Questions from a paper you left without marking come back only when nothing new is left, and then count as repeats. The course is updated after a section or a paper, so the next day does not rely on questions you have used.
+- Audio pauses when headphones are unplugged or another app needs the sound, and saved takes can be paused.
+- Model downloads continue by themselves after a short loss of connection. Local AI answers show bold text, lists and simple formulas instead of raw symbols.
+- You can keep answering while a backup is written, and the file is checked before the app says it is saved. Restore keeps the newer version of drafts, revisions, notebook entries and marks, and brings back your exam date, goal and finished course days on a new phone.
+- Exam profile changes are saved as you make them. The exam date calendar follows the app language and does not accept past dates.
+- Tapping the open tab returns you to its top, and the Library keeps your search and place. On tablets and in landscape the tabs move to the side.
+- Short messages with **Undo** replace several dialogs. Messages about storage, backups, recording and downloads say what happened and what you can do, fully in English or Russian.
+- Bars in charts are numbered to match the legend and can be read as a table. Labels in process diagrams and maps stay inside their shapes when you enlarge text.
+- Screen readers announce headings, groups of choices, the state of each question, the time left and real chart values. Long Russian labels are no longer cut on narrow phones or with large text.
+- The app saves far less often while a clock is running.
+
+### Fixed
+
+- **Answers and history.** One damaged record no longer keeps the whole app from opening. It is kept and included in exports. If the study database itself is damaged, the app keeps a copy, tells you and offers to restore a backup instead of silently starting from zero.
+- A failed export no longer deletes the earlier backup you chose to replace, and turning the phone while choosing where to save no longer leaves an empty file.
+- Notes written after checking an answer are kept. Settings that cannot be saved no longer stop your answers from being saved.
+- Finished papers keep the marks they were given, even after answer checking improves.
+- **Papers.** A full SAT paper no longer loses its Math section when few new Reading and Writing questions remain, and IELTS Reading papers no longer give more than 40 questions for 60 minutes.
+- The end of an exam recording no longer moves you to the next part while you are still writing. Turning the phone no longer stops a recording that plays once, and it no longer starts unheard when the media volume is off.
+- The 10-minute SAT break keeps counting while the screen is off. A quick second tap on **Submit** can no longer submit the next part.
+- A new passage opens at its top, and one you return to opens where you left it. Answers typed in a paper you left unmarked can be read and copied.
+- **Course.** A route with an exam date moves through its phases and suggests full sittings on the days it promised. After missed days it continues from today, and overdue reviews come first.
+- Today changes at midnight and after a time zone change while the app is open, and study time counts on the day you spent it. Finishing a planned day keeps your streak even when it held only lessons.
+- On the exam day the app no longer says that the date has passed.
+- **Calculator.** Large whole numbers show every digit. Expressions such as πsin(30) and 2πe work, squaring a result and switching between degrees and radians behave as expected, and results that should be zero no longer show a tiny leftover.
+- **Speech.** Offline transcription no longer skips sentences in recordings longer than half a minute, and silence is no longer accepted as a transcript.
+- Reopened spoken answers show the recording instead of "(blank)". Local AI feedback no longer appears in the field for outside feedback.
+- **Screens.** Opened passages and transcripts stay open when you turn the phone, and the keyboard no longer covers the end of Library search results.
+- A revision whose task is no longer on the device says so instead of loading forever, and notebook rows show the original question after a content update.
+- Russian counts of days, minutes, words and questions use the correct forms. The themed app icon shows a book with a check mark instead of two blank shapes.
+
+### Repository
+
+- Run the deterministic data and screen tests on an Android 16 emulator in CI, and fail when a test is skipped or missing.
+- Scan the history for secrets and lint the workflows on every CI run. Report small mistakes within seconds, retry SDK downloads and never cancel runs on `main` or tags.
+- Update the GitHub Actions, AndroidX Core, Activity and KSP. Replace vulnerable transitive build dependencies and the Guava version packaged with the optional AI runtime.
+- Test the release tools. Packaging stops unless the APK carries the official certificate and leaves no partial output after a failure. A valid older release tag is accepted when a newer release already exists.
+- Record the actual LiteRT-LM version in runtime test reports.
+- Refresh the English and Russian READMEs and the installation, development and privacy guides. Add a feature request form and a private route for security reports.
+- Extend the JVM and device test suites, including damaged storage, interrupted exports, midnight, papers, sessions and accessibility.
+
 ## 0.6.1 — 2026-12-14
 
 - Refresh the English and Russian READMEs with a download button and a visual guide to the three study modes.
