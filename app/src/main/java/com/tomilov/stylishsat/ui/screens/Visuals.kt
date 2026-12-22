@@ -22,25 +22,44 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyType
-import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.sin
 
 private fun number(value: Double): String = if (value % 1 == 0.0) "${value.toLong()}" else "%.1f".format(java.util.Locale.ROOT, value)
+
+/** One value the way it is read aloud: "Pears, 2024: 30%". */
+internal fun chartValue(chart: ChartData, series: ChartSeries, index: Int): String {
+    val value = number(series.values.getOrNull(index) ?: 0.0)
+    return "${series.name}, ${chart.labels[index]}: $value" + (if (chart.unit.isEmpty() || chart.unit.startsWith("%")) "" else " ") + chart.unit
+}
+
+/** Widths of number columns and the like, which have to grow with the text inside them. */
+@Composable
+private fun textWidth(value: Int): Dp = with(LocalDensity.current) { value.sp.toDp() }
 
 /** Series shades plus a second cue (dash, marker or number), so colour never carries meaning alone. */
 @Composable
@@ -62,7 +81,7 @@ fun Chart(chart: ChartData, l: Language) {
             ChartKind.PIE -> PieCharts(chart)
             ChartKind.TABLE -> DataTable(chart)
         }
-        if (chart.kind == ChartKind.LINE || chart.kind == ChartKind.PIE) {
+        if (chart.kind != ChartKind.TABLE) {
             Disclosure(l.label("Values as a table", "Значения таблицей"), null) { DataTable(chart) }
         }
     }
@@ -85,7 +104,8 @@ private fun Legend(names: List<String>, lines: Boolean) {
                     } else drawRoundRect(color, cornerRadius = CornerRadius(3.dp.toPx()))
                 }
                 Spacer(Modifier.width(6.dp))
-                Text(name, style = StudyType.Small, color = c.ink)
+                // The number stands beside every bar of the series, so shades are not the only link.
+                Text(if (lines) name else "${index + 1}. $name", style = StudyType.Small, color = c.ink)
             }
         }
     }
@@ -102,9 +122,12 @@ private fun BarChart(chart: ChartData) {
             Text(label, style = StudyType.Strong.copy(fontSize = 14.sp), color = c.ink)
             chart.series.forEachIndexed { seriesIndex, series ->
                 val value = series.values.getOrNull(index) ?: 0.0
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                val spoken = chartValue(chart, series, index)
+                // The bar alone would be announced as a share of the longest bar.
+                Row(Modifier.clearAndSetSemantics { contentDescription = spoken }, verticalAlignment = Alignment.CenterVertically) {
+                    if (chart.series.size > 1) Text("${seriesIndex + 1}", Modifier.width(textWidth(16)), style = StudyType.Mono.copy(fontSize = 12.sp), color = c.ink)
                     Bar((value / maximum).toFloat(), Modifier.weight(1f), color = shades[seriesIndex % shades.size], height = 10.dp)
-                    Text(number(value), Modifier.width(56.dp).padding(start = 8.dp), style = StudyType.Mono.copy(fontSize = 12.sp), color = c.inkSoft)
+                    Text(number(value), Modifier.width(textWidth(56)).padding(start = 8.dp), style = StudyType.Mono.copy(fontSize = 12.sp), color = c.inkSoft)
                 }
             }
         }
@@ -148,20 +171,26 @@ private fun LineChart(chart: ChartData) {
         series.name + ": " + chart.labels.zip(series.values).joinToString(", ") { (label, value) -> "$label ${number(value)}" }
     }
     Canvas(Modifier.fillMaxWidth().aspectRatio(1.35f).semantics { contentDescription = "${chart.title}. $description" }) {
-        val left = 40.dp.toPx(); val bottom = 28.dp.toPx(); val right = 10.dp.toPx(); val topPad = 10.dp.toPx()
+        // The margins follow the text, so enlarged labels neither leave the chart nor run into the lines.
+        val steps = (0..4).map { measurer.measure(number(top * it / 4), labelStyle) }
+        val labels = chart.labels.map { measurer.measure(it, labelStyle) }
+        val widest = labels.maxOfOrNull { it.size.width } ?: 0
+        val overhang = minOf(widest / 2f, size.width / 4)
+        val left = maxOf(steps.maxOf { it.size.width } + 12.dp.toPx(), overhang); val right = maxOf(10.dp.toPx(), overhang)
+        val bottom = (labels.maxOfOrNull { it.size.height } ?: 0) + 14.dp.toPx(); val topPad = maxOf(10.dp.toPx(), steps.first().size.height / 2f)
         val width = size.width - left - right; val height = size.height - bottom - topPad
-        for (step in 0..4) {
+        steps.forEachIndexed { step, text ->
             val y = topPad + height - height * step / 4f
             drawLine(c.line, Offset(left, y), Offset(left + width, y), 1.dp.toPx())
-            val text = measurer.measure(number(top * step / 4), labelStyle)
             drawText(text, topLeft = Offset(left - text.size.width - 6.dp.toPx(), y - text.size.height / 2f))
         }
         val count = chart.labels.size
         fun x(index: Int) = left + if (count == 1) width / 2 else width * index / (count - 1f)
-        chart.labels.forEachIndexed { index, label ->
-            val text = measurer.measure(label, labelStyle)
-            val at = (x(index) - text.size.width / 2f).coerceIn(0f, size.width - text.size.width)
-            drawText(text, topLeft = Offset(at, topPad + height + 8.dp.toPx()))
+        // When the labels would touch, every second or third one is enough to read the axis; the table below has them all.
+        val every = if (count < 2) 1 else ceil((widest + 4.dp.toPx()) * (count - 1) / width).toInt().coerceAtLeast(1)
+        labels.forEachIndexed { index, text ->
+            val at = (x(index) - text.size.width / 2f).coerceIn(0f, maxOf(0f, size.width - text.size.width))
+            if (index % every == 0) drawText(text, topLeft = Offset(at, topPad + height + 8.dp.toPx()))
         }
         chart.series.forEachIndexed { seriesIndex, series ->
             val color = shades[seriesIndex % shades.size]
@@ -221,7 +250,8 @@ private fun PieCharts(chart: ChartData) {
 fun DataTable(chart: ChartData) {
     val c = Study.colors
     Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).border(1.dp, c.line, RoundedCornerShape(10.dp))) {
-        @Composable fun Cell(text: String, header: Boolean, width: Int) = Text(text, Modifier.width(width.dp).padding(horizontal = 8.dp, vertical = 7.dp),
+        @Composable fun Cell(text: String, header: Boolean, width: Int, spoken: String = text) = Text(text,
+            Modifier.width(textWidth(width)).padding(horizontal = 8.dp, vertical = 7.dp).then(if (header) Modifier else Modifier.semantics { contentDescription = spoken }),
             style = if (header) StudyType.Strong.copy(fontSize = 13.sp) else StudyType.Mono.copy(fontSize = 13.sp), color = c.ink,
             textAlign = if (header) TextAlign.Start else TextAlign.End)
         Row(Modifier.background(c.sunken)) {
@@ -232,7 +262,7 @@ fun DataTable(chart: ChartData) {
             Hairline()
             Row {
                 Cell(label, true, 128)
-                chart.series.forEach { Cell(number(it.values[index]), false, 96) }
+                chart.series.forEach { Cell(number(it.values[index]), false, 96, chartValue(chart, it, index)) }
             }
         }
     }
@@ -243,11 +273,16 @@ fun DataTable(chart: ChartData) {
 fun figureLabel(label: String, numbers: Map<String, Int>): String =
     Regex("\\[\\[([^\\]]+)]]").replace(label) { match -> numbers[match.groupValues[1]]?.let { "($it) ……" } ?: "……" }
 
+/** A panel's measured words and the plan they fit into. */
+private class DrawnPanel(val plan: FigurePlan, val nodes: Map<String, TextLayoutResult>, val links: Map<FigureLink, TextLayoutResult>)
+
 /** Process diagrams, before/after maps and labelled diagrams drawn from node coordinates. */
 @Composable
 fun FigureView(figure: Figure, numbers: Map<String, Int> = emptyMap()) {
     val c = Study.colors
     val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val map = figure.kind == FigureKind.MAP
     Block {
         Text(figure.title, style = StudyType.Strong, color = c.ink)
         figure.panels.forEach { panel ->
@@ -257,47 +292,47 @@ fun FigureView(figure: Figure, numbers: Map<String, Int> = emptyMap()) {
                 panel.nodes.joinToString("; ") { labels.getValue(it.id) } + if (panel.links.isEmpty()) "" else ". " +
                     panel.links.joinToString("; ") { "${labels[it.from]} → ${labels[it.to]}" + if (it.label.isBlank()) "" else " (${it.label})" }
             }
-            Canvas(Modifier.fillMaxWidth().aspectRatio(if (figure.kind == FigureKind.MAP) 1.1f else 0.95f)
-                .clip(RoundedCornerShape(12.dp)).background(if (figure.kind == FigureKind.MAP) c.sunken else c.raised)
-                .semantics { contentDescription = "${figure.title}${if (panel.title.isBlank()) "" else ", " + panel.title}: $description" }) {
-                val nodes = panel.nodes.associateBy { it.id }
-                fun rect(node: FigureNode) = androidx.compose.ui.geometry.Rect(node.x * size.width, node.y * size.height,
-                    (node.x + node.width) * size.width, (node.y + node.height) * size.height)
-                panel.links.forEach { link ->
-                    val from = rect(nodes.getValue(link.from)); val to = rect(nodes.getValue(link.to))
-                    val start = edgePoint(from, to.center); val end = edgePoint(to, from.center)
-                    drawLine(c.inkSoft, start, end, 2.dp.toPx(), cap = StrokeCap.Round)
-                    val angle = atan2(end.y - start.y, end.x - start.x)
-                    val head = 9.dp.toPx()
-                    drawPath(Path().apply {
-                        moveTo(end.x, end.y)
-                        lineTo(end.x - head * cos(angle - 0.45f), end.y - head * sin(angle - 0.45f))
-                        lineTo(end.x - head * cos(angle + 0.45f), end.y - head * sin(angle + 0.45f)); close()
-                    }, c.inkSoft)
-                    if (link.label.isNotBlank()) {
-                        val text = measurer.measure(link.label, StudyType.Mono.copy(fontSize = 10.sp, color = c.inkSoft))
-                        val middle = Offset((start.x + end.x) / 2, (start.y + end.y) / 2)
-                        drawText(text, topLeft = Offset(middle.x - text.size.width / 2f, middle.y - text.size.height - 2.dp.toPx()))
-                    }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val available = constraints.maxWidth.toFloat()
+                val drawn = remember(panel, labels, available, density) {
+                    drawPanel(panel, labels, available, if (map) 1.1f else 0.95f, density, measurer)
                 }
-                panel.nodes.forEach { node ->
-                    val box = rect(node)
-                    when (node.shape) {
-                        NodeShape.BOX -> {
-                            drawRoundRect(c.raised, box.topLeft, box.size, CornerRadius(8.dp.toPx()))
-                            drawRoundRect(c.ink, box.topLeft, box.size, CornerRadius(8.dp.toPx()), style = Stroke(1.5.dp.toPx()))
+                val plan = drawn.plan
+                Canvas(Modifier.horizontalScroll(rememberScrollState()).size(with(density) { DpSize(plan.width.toDp(), plan.height.toDp()) })
+                    .clip(RoundedCornerShape(12.dp)).background(if (map) c.sunken else c.raised)
+                    .semantics { contentDescription = "${figure.title}${if (panel.title.isBlank()) "" else ", " + panel.title}: $description" }) {
+                    panel.links.zip(plan.arrows).forEach { (link, arrow) ->
+                        val end = Offset(arrow.x2, arrow.y2)
+                        drawLine(c.inkSoft, Offset(arrow.x1, arrow.y1), end, 2.dp.toPx(), cap = StrokeCap.Round)
+                        val angle = atan2(arrow.y2 - arrow.y1, arrow.x2 - arrow.x1)
+                        val head = 9.dp.toPx()
+                        drawPath(Path().apply {
+                            moveTo(end.x, end.y)
+                            lineTo(end.x - head * cos(angle - 0.45f), end.y - head * sin(angle - 0.45f))
+                            lineTo(end.x - head * cos(angle + 0.45f), end.y - head * sin(angle + 0.45f)); close()
+                        }, c.inkSoft)
+                        arrow.label?.let { at ->
+                            drawRect(if (map) c.sunken else c.raised, Offset(at.left, at.top), Size(at.width, at.height))
+                            drawText(drawn.links.getValue(link), c.inkSoft, Offset(at.left, at.top))
                         }
-                        NodeShape.ROUND -> {
-                            drawOval(c.raised, box.topLeft, box.size)
-                            drawOval(c.ink, box.topLeft, box.size, style = Stroke(1.5.dp.toPx()))
-                        }
-                        NodeShape.LABEL -> Unit
                     }
-                    val gap = labels.getValue(node.id) != node.label
-                    val text = measurer.measure(labels.getValue(node.id), StudyType.Small.copy(fontSize = 11.sp, lineHeight = 14.sp,
-                        color = if (gap) c.bad else c.ink, textAlign = TextAlign.Center),
-                        constraints = androidx.compose.ui.unit.Constraints(maxWidth = box.width.toInt().coerceAtLeast(1)))
-                    drawText(text, topLeft = Offset(box.center.x - text.size.width / 2f, box.center.y - text.size.height / 2f))
+                    panel.nodes.zip(plan.nodes).forEach { (node, box) ->
+                        val corner = Offset(box.left, box.top); val size = Size(box.width, box.height)
+                        when (node.shape) {
+                            NodeShape.BOX -> {
+                                drawRoundRect(c.raised, corner, size, CornerRadius(8.dp.toPx()))
+                                drawRoundRect(c.ink, corner, size, CornerRadius(8.dp.toPx()), style = Stroke(1.5.dp.toPx()))
+                            }
+                            NodeShape.ROUND -> {
+                                drawOval(c.raised, corner, size)
+                                drawOval(c.ink, corner, size, style = Stroke(1.5.dp.toPx()))
+                            }
+                            NodeShape.LABEL -> Unit
+                        }
+                        val gap = labels.getValue(node.id) != node.label
+                        val text = drawn.nodes.getValue(node.id)
+                        drawText(text, if (gap) c.bad else c.ink, Offset(box.centerX - text.size.width / 2f, box.centerY - text.size.height / 2f))
+                    }
                 }
             }
         }
@@ -305,10 +340,16 @@ fun FigureView(figure: Figure, numbers: Map<String, Int> = emptyMap()) {
     }
 }
 
-private fun edgePoint(rect: androidx.compose.ui.geometry.Rect, toward: Offset): Offset {
-    val dx = toward.x - rect.center.x; val dy = toward.y - rect.center.y
-    if (dx == 0f && dy == 0f) return rect.center
-    val scale = 1f / maxOf(abs(dx) / (rect.width / 2), abs(dy) / (rect.height / 2))
-    val gap = 1.04f
-    return Offset(rect.center.x + dx * scale * gap, rect.center.y + dy * scale * gap)
+private fun drawPanel(panel: FigurePanel, labels: Map<String, String>, available: Float, aspect: Float, density: Density, measurer: TextMeasurer): DrawnPanel {
+    val nodeStyle = StudyType.Small.copy(fontSize = 11.sp, lineHeight = 14.sp, textAlign = TextAlign.Center)
+    fun measure(text: String, style: TextStyle, width: Float) =
+        measurer.measure(text, style, constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(1)), density = density)
+    fun lines(result: TextLayoutResult) = FigureText((0 until result.lineCount).map { result.getLineRight(it) - result.getLineLeft(it) }, result.size.height.toFloat())
+    val nodes = mutableMapOf<String, TextLayoutResult>()
+    val links = panel.links.associateWith { measurer.measure(it.label, StudyType.Mono.copy(fontSize = 10.sp), density = density) }
+    val plan = FigureLayout.plan(panel, available, aspect, density.density,
+        word = { ceil(measurer.measure(labels.getValue(it.id), nodeStyle, density = density).multiParagraph.minIntrinsicWidth) },
+        text = { node, width -> lines(measure(labels.getValue(node.id), nodeStyle, width).also { nodes[node.id] = it }) },
+        linkText = { FigureText(listOf(links.getValue(it).size.width.toFloat()), links.getValue(it).size.height.toFloat()) })
+    return DrawnPanel(plan, nodes, links)
 }
