@@ -105,7 +105,7 @@ class BrowseUiDeviceTest : StudyUiTest() {
         val run = state.paper!!
         compose.runOnUiThread {
             vm.sittings.paperAnswer(run.id, section.exercises.first().versionKey, section.exercises.first().acceptedAnswers.first())
-            vm.sittings.submitPaperPart(run.id)
+            vm.sittings.submitPaperPart(run.id, run.part!!.id)
         }
         saved()
         tap("Library")

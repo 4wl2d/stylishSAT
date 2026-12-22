@@ -150,7 +150,10 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
             }
         }
     }
-    val startSection: (String, String, Boolean) -> Unit = { skill, source, strict -> launchPaper { vm.sittings.startSection(skill, source, strict) } }
+    var examSectionValue by remember(s.exam) { mutableStateOf<Pair<String, String>?>(null) }
+    val startSection: (String, String, Boolean) -> Unit = { skill, source, strict ->
+        if (strict) examSectionValue = skill to source else launchPaper { vm.sittings.startSection(skill, source, false) }
+    }
     val onboarding = !s.loading && s.pack != null && !s.settings.onboarded && s.attempts.isEmpty() &&
         s.sessions.isEmpty() && s.plans.isEmpty() && s.dailyPlans.isEmpty()
     if (shortcuts != null) OpenShortcut(shortcuts, ready = s.pack != null && !s.loading) { shortcut ->
@@ -276,6 +279,9 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
             .padding(bottom = if (screen == Screen.Tabs) (if (studyWindow.rail) 0.dp else 68.dp) else if (screen == Screen.Settings) 0.dp else 76.dp), vm::dismissNotice)
     }
     BackupHost(s, vm)
+    examSectionValue?.let { (skill, source) ->
+        SectionStartSheet(s, skill, source, { examSectionValue = null; launchPaper { vm.sittings.startSection(skill, source, true) } }) { examSectionValue = null }
+    }
     pendingSwitchValue?.let { next ->
         val day = s.session?.courseDay
         AlertDialog(onDismissRequest = { pendingSwitchValue = null }, containerColor = c.paper,

@@ -38,7 +38,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
     private val damaged = DamagedDatabase.of(application)
     internal val writer = StudyWriter(viewModelScope, database, mutableState) { damaged.found }
     private val plans = StudyPlans(mutableState, database, writer, ::today, ::finishForNow)
-    val sittings = PaperSessions(mutableState, database, writer, ::now, ::today, ::finishForNow)
+    val sittings = PaperSessions(mutableState, database, writer, ::now, ::today, ::finishForNow) { plans.refreshStoredCourse(it, force = true) }
     val calculator = CalculatorController()
     val review = StudyReview(mutableState, writer, ::now)
     private val unreadableRecords = UnreadableRecords(java.io.File(application.noBackupFilesDir, "unreadable"))
@@ -609,7 +609,7 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
             exam = exercise.exam, skillId = exercise.skillId, answer = session.draft, correct = result.correct,
             timestampEpochMillis = now, elapsedSeconds = session.previousWorkSeconds + session.activeSeconds,
             hintsUsed = session.hintsUsed + if (session.reviewGuidanceViewed) 1 else 0,
-            isRepeat = StudyPlanner.isFamiliar(exercise, s.pack!!, s.attempts),
+            isRepeat = StudyPlanner.isFamiliar(exercise, s.pack!!, s.attempts) || exercise in s.exposure,
             errorType = if (skip) "SKIPPED" else result.errorType,
             difficulty = exercise.difficulty, split = exercise.split, expectedSeconds = exercise.expectedSeconds, familyId = exercise.familyId, sourceId = exercise.sourceId, recordingPath = session.recordingPath, localDateEpochDay = today(), workId = session.workId,
             recordingPaths = session.recordingPaths.ifEmpty { listOfNotNull(session.recordingPath) },

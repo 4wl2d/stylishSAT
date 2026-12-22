@@ -55,6 +55,16 @@ object Sections {
         return section.exercises.count { it.id in ids }
     }
 
+    /** The latest marked sitting of each section, by source id. */
+    fun latest(runs: Collection<PaperRun>, exam: Exam): Map<String, PaperRun> = runs
+        .filter { it.exam == exam && it.kind == PaperKind.SECTION && it.finished && it.sourceId != null }
+        .sortedBy { it.finishedAt }.associateBy { it.sourceId.orEmpty() }
+
+    /** The section as the only part of a sitting. Exam conditions add a clock, or a check time after the recording. */
+    fun part(section: SourceSection, strict: Boolean): PaperPart = PaperPart(section.sourceId, section.title, section.exercises,
+        timeLimitSeconds = if (strict) strictSeconds(section) else null,
+        transferSeconds = if (strict && section.listening) LISTENING_CHECK_SECONDS else 0)
+
     /** Exam-condition clock for a reading section; listening follows its recording instead. */
     fun strictSeconds(section: SourceSection): Int? =
         if (section.listening) null else section.exercises.size * READING_SECONDS_PER_QUESTION
