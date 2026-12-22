@@ -12,6 +12,21 @@ c51f1787d42609ce87844064db0dfd2fd4f7de21911b57510e841c8295e1f625
 
 Every published APK carries this certificate. Verify with Android SDK `apksigner verify --verbose --print-certs APK`. The private key is never committed, included in artifacts or uploaded to CI.
 
+## 0.7.0: 2026-12-22
+
+| Check | Evidence |
+| --- | --- |
+| Identity | [Release 0.7.0](https://github.com/4wl2d/stylishSAT/releases/tag/v0.7.0), Android version code 15. The source commit and the APK SHA-256 are in the release notes and in the attached `provenance.json`. |
+| Hosted CI | The checks of [pull request 30](https://github.com/4wl2d/stylishSAT/pull/30), including the first runs of the data and screen tests on an x86_64 Android 16 emulator. The first run found an endless animation while a recorded answer played and a test that rebuilt the screen in an unrealistic way. Both were corrected before merging. |
+| Host | 428 JVM tests and 33 tests of the release tools passed with no skips. Bank validation passed and both Android modules reported no release lint issues. |
+| Android 16 emulators | 199 instrumented tests in the data and screen suites on ARM64 Pixel 9 emulators: isolated stores, real encrypted archives, complete Opus decoding, screens in English and Russian, large text, landscape and tablet windows. The machine was busy, so a few timed waits ran out and passed when repeated. |
+| Upgrade rehearsal | The published 0.6.1 APK and a release build of 0.7.0, both signed again with a disposable test key. A checked answer, a draft with a note, an open IELTS Writing paper, an intensive and the Russian interface were created in 0.6.1. After the update all 7 Room records were byte-identical and the draft, note and essay reopened. |
+| Backup rehearsal | An encrypted export through the Android file picker, with the phone turned while the picker was open. After the app data was erased, a wrong passphrase changed nothing and the right one restored the answer, drafts, papers and plans from the first page. |
+| Real rotation | Typed text, the calculator and a recording that plays once continued through real rotations. The recording paused when the app was left and offered to resume from the same second. |
+| Other screens | Dark theme with 200% system text, and the daily reminder with its permission, its alarm and the new alarm after an update. |
+
+Not verified for 0.7.0: any physical device, hardware microphone capture, TalkBack, on-device Gemma or Whisper inference with the updated runtime libraries, and transcription of long recordings with a real model. The app was not measured for speed or battery use.
+
 ## 0.6.1: published 2026-12-14
 
 | Check | Evidence |
