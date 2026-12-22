@@ -10,7 +10,7 @@ Versions follow the [version policy](docs/VERSIONING.md).
 
 **Practice and timed checks**
 
-- Skip a question you cannot solve. It leaves your level as it is and waits in the mistake notebook.
+- Skip a question you cannot solve, except IELTS writing and speaking tasks. It leaves your level as it is and waits in the mistake notebook.
 - The round summary lists every question with its result, and **Review missed** opens the ones you got wrong or skipped.
 - After you answer, the evidence is marked in the passage and you can jump to it, or play that part of the recording.
 - Long passages have a one-tap jump to the question and back. On wide screens the passage, recording or chart stays beside the question.
@@ -22,8 +22,8 @@ Versions follow the [version policy](docs/VERSIONING.md).
 
 - A start page shows the parts, questions, minutes and rules before the clock runs.
 - A question list in IELTS papers and sections shows what is answered, blank or marked and takes you to any question.
-- Notices at 10, 5 and 1 minutes left, and a clock you can hide with a tap. It returns for the last five minutes.
-- Passage and questions side by side on tablets and in landscape.
+- Notices at 10, 5 and 1 minutes left, fewer when the time limit is short, and a clock you can hide with a tap. It returns for the last five minutes.
+- Passage and questions side by side on wide screens, such as a tablet or most phones in landscape.
 - Results can show only mistakes, count answers by skill or question type and open any question in full. Finished sections open again from the Exam tab and the Library.
 - SAT modules record how long you spent on each question instead of splitting the module time evenly.
 - While you write, the word count, the task and your plan stay in reach above the keyboard.
@@ -49,7 +49,7 @@ Versions follow the [version policy](docs/VERSIONING.md).
 
 **Listening, speaking and local AI**
 
-- Listening clips have a position slider, 5-second steps back and forward and the time left. The speed you choose is remembered.
+- In practice and after you answer, listening clips have a position slider, 5-second steps back and forward and the time left. The speed you choose is remembered.
 - Speaking tasks with a preparation minute offer a one-minute countdown. It never starts the microphone by itself.
 - A level bar shows that you are heard while you record, and your takes appear right above the sample so you can compare them.
 - Settings lists your recordings with their total size. Save a copy of a take or delete it after a confirmation.
@@ -57,33 +57,34 @@ Versions follow the [version policy](docs/VERSIONING.md).
 
 **App and backups**
 
-- Choose a light or dark theme and a larger text size for the app.
+- Choose a light or dark theme for the app and a larger or smaller text size for lessons, tasks and reviews.
 - On Android 13 and later, StylishSAT appears in Android's app language settings. A change there or in the app applies to both.
 - Restore a backup file on first launch.
 - Settings shows when you last exported a copy and how many answers are newer than it. After two weeks and 20 new answers, Today reminds you quietly, and you can dismiss it.
 - Exports show their progress and can be cancelled.
-- About links to the latest version, the changelog and a problem report, and can copy app details that contain nothing about you. The licence screen lists every library in the app.
+- About links to the latest version, the changelog and a problem report, and can copy app details that contain nothing about you. The licence screen names the open-source libraries in the app.
 
 ### Improved
 
-- Typed answers are read the way people write them, including decimal commas, long minus signs, a trailing full stop and number words. If a number cannot be read, the field explains how to write it.
+- Typed answers are read the way people write them, including decimal commas, long minus signs and a trailing full stop. Number words count in IELTS answers that allow a number. If a number cannot be read, the field explains how to write it.
 - TRUE, FALSE, NOT GIVEN and similar answers are buttons instead of a text field.
-- The calculator and the reference sheet show the question you are working on and, in SAT modules, the remaining time. Copy a result or put it straight into a numeric SAT answer, reuse earlier calculations and see what a percent stands for. Missing brackets close when you press "=".
+- The calculator and the reference sheet show the question you are working on and, in SAT modules, the remaining time. Copy a result or put it straight into a numeric SAT answer, tap an earlier calculation to edit it and see what a percent stands for. Missing brackets close when you press "=".
 - Submitting a paper asks first and names blank questions, marked questions and numbers that cannot be read. The time-up notice stays in sight with **Submit** and **Keep working**.
-- The app asks before a paper, a section or a draft ends the round you have open, and Back returns to the page you came from.
+- The app asks before a paper, a section or a draft ends the round you have open. Back from a round or a section returns to the tab you came from, and an exam paper returns to the Exam tab.
 - Tap a chosen answer in a paper again to clear it. An open tool, crossing out and highlighting survive a turn of the phone.
-- The screen stays on while a clock runs and while you record, listen, transcribe or download a model.
-- A timed check says how many fresh questions it will use before it starts. An intensive from an earlier day shows its date and offers the daily course first.
-- Questions from a paper you left without marking come back only when nothing new is left, and then count as repeats. The course is updated after a section or a paper, so the next day does not rely on questions you have used.
+- The screen stays on in timed rounds, papers and sections, and while you record, listen, transcribe or download a model.
+- **Timed** on Today says how many fresh questions the check will use before it starts. An intensive from an earlier day shows its date and offers the daily course first.
+- Questions you saw in a paper you left without marking come back in new papers and timed checks only when nothing new is left, and then count as repeats. The course is updated after a section or a paper, so the next day does not rely on questions you have used.
 - Audio pauses when headphones are unplugged or another app needs the sound, and saved takes can be paused.
 - Model downloads continue by themselves after a short loss of connection. Local AI answers show bold text, lists and simple formulas instead of raw symbols.
-- You can keep answering while a backup is written, and the file is checked before the app says it is saved. Restore keeps the newer version of drafts, revisions, notebook entries and marks, and brings back your exam date, goal and finished course days on a new phone.
+- Your answers are saved while a backup is being written, and the file is checked before the app says it is saved. Restore keeps the newer version of drafts, revisions, notebook entries and marks, and brings back your exam date, goal and finished course days on a new phone.
 - Exam profile changes are saved as you make them. The exam date calendar follows the app language and does not accept past dates.
-- Tapping the open tab closes the pages above it and then returns to its top. The Library keeps your search and place. On tablets and in landscape the tabs move to the side.
-- Short messages with **Undo** replace several dialogs. Messages about storage, backups, recording and downloads say what happened and what you can do, fully in English or Russian.
+- Tapping the open tab closes the pages above it and then returns to its top. The Library keeps your search and place. In landscape and on wide screens the tabs move to the side.
+- Short messages confirm small actions and close by themselves. After you remove a draft from the list or queue several questions, they offer **Undo**.
+- Messages about storage, backups, recording and downloads explain in English or Russian what happened and, where possible, what you can do.
 - Bars in charts are numbered to match the legend and can be read as a table. Labels in process diagrams and maps stay inside their shapes when you enlarge text.
-- Screen readers announce headings, groups of choices, the state of each question, the time left and real chart values. Long Russian labels are no longer cut on narrow phones or with large text.
-- The app saves far less often while a clock is running.
+- Screen readers announce headings, groups of choices, the state of each question, the time left and real chart values. Long Russian labels in switches and counters are no longer cut on narrow phones or with large text.
+- In practice rounds the app saves far less often while the clock is running.
 
 ### Fixed
 
