@@ -60,6 +60,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -326,11 +327,11 @@ fun MarkedText(text: String, style: TextStyle, modifier: Modifier = Modifier, co
     }, color = color, style = style, onTextLayout = { layout = it })
 }
 
-/** Grows from empty when first shown, then follows [progress]. */
+/** Grows from empty when first shown, then follows [progress]. A [live] value moves several times a second and is drawn as it is. */
 @Composable
-fun Bar(progress: Float, modifier: Modifier = Modifier, color: Color = Study.colors.ink, track: Color = Study.colors.sunken, height: Dp = 6.dp) {
+fun Bar(progress: Float, modifier: Modifier = Modifier, color: Color = Study.colors.ink, track: Color = Study.colors.sunken, height: Dp = 6.dp, live: Boolean = false) {
     val target = progress.coerceIn(0f, 1f)
-    val value = rememberGrowth(target, 520)
+    val value = if (live) rememberUpdatedState(target) else rememberGrowth(target, 520)
     Canvas(modifier.fillMaxWidth().height(height).progressSemantics(target)) {
         val radius = CornerRadius(size.height / 2)
         drawRoundRect(track, cornerRadius = radius)

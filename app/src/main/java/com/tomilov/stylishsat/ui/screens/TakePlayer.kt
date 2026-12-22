@@ -95,7 +95,7 @@ internal fun TakePlayer(recording: Recording, name: String, l: Language, modifie
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("$name, ${clock(seconds)}", style = StudyType.Strong, color = c.ink)
                 if (open) {
-                    Bar(playback.positionMs.toFloat() / recording.durationMillis.coerceAtLeast(1), track = c.line, height = 4.dp)
+                    Bar(playback.positionMs.toFloat() / recording.durationMillis.coerceAtLeast(1), track = c.line, height = 4.dp, live = true)
                     Text(clock((playback.positionMs / 1000).toInt()), style = StudyType.Mono, color = c.inkSoft)
                 }
             }

@@ -140,13 +140,13 @@ private fun examOptions(pack: ContentPack, attempts: List<Attempt>, exposure: Pa
             ExamOption(PaperKind.SAT, ExamPapers.SatSection.entries, l.label("Digital SAT: full paper", "Digital SAT: полный вариант"),
                 l.label("Reading and Writing: 2 modules × 27 questions × 32 min. 10-minute break. Math: 2 modules × 22 questions × 35 min, calculator allowed throughout. The second module of each section is harder or easier depending on your first module.",
                     "Reading and Writing: 2 модуля × 27 вопросов × 32 мин. Перерыв 10 мин. Math: 2 модуля × 22 вопроса × 35 мин, калькулятор разрешён всё время. Второй модуль каждого раздела сложнее или легче в зависимости от первого."),
-                l.label("New questions: R&W $rw of $rwNeed needed, Math $math of $mathNeed", "Новых вопросов: R&W $rw из $rwNeed, Math $math из $mathNeed"), rwLeft.isNotEmpty() && mathLeft.isNotEmpty()),
+                l.label("New questions: R&W $rw ($rwNeed needed), Math $math ($mathNeed needed)", "Новых вопросов: R&W $rw (нужно $rwNeed), Math $math (нужно $mathNeed)"), rwLeft.isNotEmpty() && mathLeft.isNotEmpty()),
             ExamOption(PaperKind.SAT, listOf(ExamPapers.SatSection.RW), l.label("SAT: Reading and Writing", "SAT: Reading and Writing"),
                 l.label("2 modules × 27 questions × 32 min, second module chosen from the first.", "2 модуля × 27 вопросов × 32 мин, второй модуль выбирается по первому."),
-                l.label("New questions: $rw of $rwNeed", "Новых вопросов: $rw из $rwNeed"), rwLeft.isNotEmpty()),
+                l.label("New questions: $rw ($rwNeed needed)", "Новых вопросов: $rw (нужно $rwNeed)"), rwLeft.isNotEmpty()),
             ExamOption(PaperKind.SAT, listOf(ExamPapers.SatSection.MATH), l.label("SAT: Math", "SAT: Math"),
                 l.label("2 modules × 22 questions × 35 min, calculator allowed, second module chosen from the first.", "2 модуля × 22 вопроса × 35 мин, калькулятор разрешён, второй модуль выбирается по первому."),
-                l.label("New questions: $math of $mathNeed", "Новых вопросов: $math из $mathNeed"), mathLeft.isNotEmpty()),
+                l.label("New questions: $math ($mathNeed needed)", "Новых вопросов: $math (нужно $mathNeed)"), mathLeft.isNotEmpty()),
         )
     } else {
         val reading = ExamPapers.ieltsReading(pack, attempts, exposure)
