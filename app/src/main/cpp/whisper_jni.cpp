@@ -46,7 +46,9 @@ Java_com_tomilov_stylishsat_speech_WhisperNative_transcribe(
     params.language = "en";
     params.translate = false;
     params.no_context = true;
-    params.no_timestamps = true;
+    // Without timestamp tokens Whisper drops whole sentences from takes longer than its 30-second window.
+    params.no_timestamps = false;
+    params.suppress_nst = true;
     params.print_special = false;
     params.print_progress = false;
     params.print_realtime = false;
