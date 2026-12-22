@@ -95,19 +95,23 @@ private fun tabEntries(l: Language, exam: Boolean) = listOf(
     TabEntry(Tab.Progress, Glyph.Progress, l.label("Progress", "Прогресс")),
 )
 
+/** The bottom bar gives way to the side rail and to the keyboard. */
+@OptIn(ExperimentalLayoutApi::class)
+internal val tabBarBelow: Boolean @Composable get() = !studyWindow.rail && !WindowInsets.isImeVisible
+
 /**
  * The tabs around their page: below it on phones, beside it in short and wide windows. The page always ends above the
  * keyboard, and the bottom bar makes room while the learner types.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TabFrame(selected: Tab, l: Language, exam: Boolean, reselected: Int, onSelect: (Tab) -> Unit, page: @Composable ColumnScope.() -> Unit) {
     val rail = studyWindow.rail
+    val barBelow = tabBarBelow
     Row(Modifier.fillMaxSize().then(if (rail) Modifier.navigationBarsPadding() else Modifier).imePadding()) {
         if (rail) SideRail(selected, l, exam, onSelect)
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Column(Modifier.weight(1f)) { CompositionLocalProvider(LocalTabReselect provides reselected) { page() } }
-            if (!rail && !WindowInsets.isImeVisible) BottomBar(selected, l, exam, onSelect)
+            if (barBelow) BottomBar(selected, l, exam, onSelect)
         }
     }
 }

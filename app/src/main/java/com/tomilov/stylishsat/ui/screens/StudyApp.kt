@@ -276,7 +276,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
         LoadingVeil(s.loading && s.pack != null)
         // Above the tab bar or the session's action buttons, never on top of them.
         NoticeBar(s.notice, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding()
-            .padding(bottom = if (screen == Screen.Tabs) (if (studyWindow.rail) 0.dp else 68.dp) else if (screen == Screen.Settings) 0.dp else 76.dp), vm::dismissNotice)
+            .padding(bottom = when (screen) { Screen.Tabs -> if (tabBarBelow) 68.dp else 0.dp; Screen.Settings -> 0.dp; else -> 76.dp }), vm::dismissNotice)
     }
     BackupHost(s, vm)
     examSectionValue?.let { (skill, source) ->

@@ -268,10 +268,13 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
             open = { toolValue = it }, eliminate = { modes.eliminating = !modes.eliminating }.takeIf { result == null },
             highlight = { modes.highlighting = !modes.highlighting }.takeIf { result == null },
             mark = { vm.toggleMark(session.workId) })
+        val time: (@Composable () -> Unit)? = if (result == null && session.timeLimitSeconds != null) ({
+            SessionClock(session, exercise, l, s.settings.hideClock) { vm.changeSettings { it.copy(hideClock = !it.hideClock) } }
+        }) else null
         when (toolValue) {
-            WorkTool.Calculator -> CalculatorSheet(vm, l, exercise.prompt.studyText(),
+            WorkTool.Calculator -> CalculatorSheet(vm, l, exercise.prompt.studyText(), time,
                 useResult = if (exercise.type == ExerciseType.NUMERIC && answerEnabled) { value -> answerState.setTextAndPlaceCursorAtEnd(value); toolValue = null } else null) { toolValue = null }
-            WorkTool.Reference -> ReferenceSheet(l, exercise.prompt.studyText()) { toolValue = null }
+            WorkTool.Reference -> ReferenceSheet(l, exercise.prompt.studyText(), time) { toolValue = null }
             WorkTool.Note -> NoteSheet(session.stepKey, session.note, l, { vm.sessionNote(it, session.stepKey) }) { toolValue = null }
             null -> Unit
         }

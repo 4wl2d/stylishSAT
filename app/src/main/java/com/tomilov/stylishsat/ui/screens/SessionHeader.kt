@@ -62,7 +62,7 @@ internal fun SessionHeader(
 
 /** Time left while a limit runs, otherwise time spent. A tap puts it away; the last minute of a limit always shows. */
 @Composable
-private fun SessionClock(session: StudySession, exercise: Exercise, l: Language, hidden: Boolean, toggle: () -> Unit) {
+internal fun SessionClock(session: StudySession, exercise: Exercise, l: Language, hidden: Boolean, toggle: () -> Unit) {
     val c = Study.colors
     val elapsed = session.previousWorkSeconds + session.activeSeconds
     val remaining = session.timeLimitSeconds?.takeIf { session.result == null && !session.continuedWithoutTimeLimit }
