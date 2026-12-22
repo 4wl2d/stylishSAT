@@ -9,10 +9,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -149,7 +151,7 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
                 }
             }
         }
-        var toolValue by remember(session.stepKey) { mutableStateOf<WorkTool?>(null) }
+        var toolValue by rememberSaveable(session.stepKey) { mutableStateOf<WorkTool?>(null) }
         var eliminatingValue by remember(session.stepKey) { mutableStateOf(false) }
         var highlightingValue by remember(session.stepKey) { mutableStateOf(false) }
         if (session.exam.isExam && !open) ToolBar(exercise,
@@ -157,8 +159,9 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
             open = { toolValue = it }, eliminate = { eliminatingValue = !eliminatingValue }, highlight = { highlightingValue = !highlightingValue },
             mark = { vm.toggleMark(session.workId) })
         when (toolValue) {
-            WorkTool.Calculator -> CalculatorSheet(vm, l) { toolValue = null }
-            WorkTool.Reference -> ReferenceSheet(l) { toolValue = null }
+            WorkTool.Calculator -> CalculatorSheet(vm, l, exercise.prompt.studyText(),
+                useResult = if (exercise.type == ExerciseType.NUMERIC && answerEnabled) { result -> answerState.setTextAndPlaceCursorAtEnd(result); toolValue = null } else null) { toolValue = null }
+            WorkTool.Reference -> ReferenceSheet(l, exercise.prompt.studyText()) { toolValue = null }
             WorkTool.Note -> NoteSheet(session.stepKey, session.note, l, { vm.sessionNote(it, session.stepKey) }) { toolValue = null }
             null -> Unit
         }

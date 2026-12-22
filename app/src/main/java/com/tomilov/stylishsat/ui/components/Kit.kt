@@ -395,9 +395,10 @@ fun RowScope.StatCount(value: Int, label: String, modifier: Modifier = Modifier,
     }
 }
 
+/** With [scroll] off the content keeps some of itself in place and scrolls the rest, down to the bottom edge. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StudySheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun StudySheet(onDismiss: () -> Unit, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val c = Study.colors
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -406,7 +407,7 @@ fun StudySheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Uni
         contentColor = c.ink,
         dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 8.dp).size(40.dp, 4.dp).clip(RoundedCornerShape(50)).background(c.line)) },
     ) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 28.dp),
+        Column(Modifier.fillMaxWidth().then(if (scroll) Modifier.verticalScroll(rememberScrollState()).padding(bottom = 28.dp) else Modifier).padding(horizontal = 22.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
     }
 }
