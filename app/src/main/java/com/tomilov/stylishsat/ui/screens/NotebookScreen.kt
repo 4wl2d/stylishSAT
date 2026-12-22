@@ -45,7 +45,7 @@ fun NotebookScreen(s: StudyUiState, vm: StudyViewModel, openAttempt: (String, Li
     fun count(change: NotebookFilter) = Notebook.filter(mistakes, s.notebook, change).size
     val pending = remember(s.notebook, s.attempts, s.exam) { Notebook.pending(s.notebook.values, s.attempts, s.exam).map { it.attemptId }.toSet() }
     val questions = rememberQuestions(s, vm, mistakes)
-    val queueable = shown.filter { s.notebook[it.id].let { entry -> entry?.resolved != true && entry?.queuedExerciseId == null } }
+    val queueable = shown.filter { s.notebook[it.id].let { entry -> entry?.resolved != true && entry?.queuedExerciseId == null } && questions(it) != null }
     Column(Modifier.fillMaxSize().background(c.paper).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphButton(Glyph.ArrowLeft, l.label("Back", "Назад"), close)
