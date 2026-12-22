@@ -18,7 +18,7 @@ https://github.com/google-ai-edge/LiteRT-LM
 https://github.com/google-ai-edge/LiteRT
 
 Guava and Gson, used by LiteRT and LiteRT-LM
-Copyright Google LLC and contributors
+Copyright The Guava Authors and Google Inc.
 https://github.com/google/guava
 https://github.com/google/gson
 

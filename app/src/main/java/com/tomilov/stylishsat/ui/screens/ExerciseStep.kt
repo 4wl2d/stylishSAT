@@ -114,7 +114,8 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
 
     val picks = remember(exercise) { exercise.picksAnswer }
     val open = exercise.type == ExerciseType.WRITING || exercise.type == ExerciseType.SPEAKING
-    val typed = if (picks) session.draft else answerState?.text?.toString() ?: session.draft
+    // Text that names no label is not shown, so it cannot be checked either.
+    val typed = if (exercise.labelChoices.isNotEmpty()) exercise.chosenLabel(session.draft) else if (picks) session.draft else answerState?.text?.toString() ?: session.draft
     val saveTyped = { if (answerState != null && !picks) vm.draft(answerState.text.toString(), session.stepKey, session.draftRevision) }
     val take = session.recordingPath?.takeIf { exercise.type == ExerciseType.SPEAKING && !recording }
     val usableTakeValue by produceState<Boolean?>(null, take, session.stepKey) {
@@ -319,7 +320,7 @@ internal fun ExerciseStep(s: StudyUiState, vm: StudyViewModel, session: StudySes
                         Modifier.rise(index + 1, 10.dp).shake(wrongNow.takeIf { state == OptionState.Wrong })) { pick(option) }
                 }
             }
-            picks -> KeyChips(exercise, exercise.chosenLabel(session.draft), answerEnabled, Modifier.shake(wrongNow).alpha(if (locked) 0.5f else 1f), exercise.labelChoices, onPick = pick)
+            picks -> KeyChips(exercise, typed, answerEnabled, Modifier.shake(wrongNow).alpha(if (locked) 0.5f else 1f), exercise.labelChoices, onPick = pick)
             answerState != null -> {
                 if (exercise.type == ExerciseType.NUMERIC && answerEnabled) NumberKeys(answerState, l)
                 val refused = refusedValue == typed

@@ -163,7 +163,7 @@ class PlatformDeviceTest : StudyUiTest() {
         // A new installation has no permission yet, and the test runs in the app's own process, so it only grants and never takes back.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
             InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(app.packageName, Manifest.permission.POST_NOTIFICATIONS)
-        assertTrue("Notifications are switched off for the app on this device", manager.areNotificationsEnabled())
+        assumeTrue("Notifications are switched off for the app on this device", manager.areNotificationsEnabled())
         val now = ZonedDateTime.now().withHour(19).withMinute(5)
         val settings = Settings(language = Language.EN, reminderMinute = 1140)
         fun shown() = manager.activeNotifications.filter { it.id == Reminder.NOTIFICATION }

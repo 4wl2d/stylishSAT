@@ -82,9 +82,7 @@ class TypedAnswersTest {
     @Test fun textTypedBeforeTheseItemsHadButtonsShowsAsTheChosenLabel() {
         val item = bank("ielts-read-d3")
         assertEquals(listOf("TRUE", "FALSE", "NOT GIVEN", "NOT GIVEN", "TRUE"), listOf("true", "f", "ng", "Not given.", "TRUE").map(item::chosenLabel))
-        listOf("", " ", "maybe", "yes", "n").forEach { assertEquals(it, item.chosenLabel(it)) }
-        val open = pack.exercises.first { it.type == ExerciseType.SHORT_ANSWER && it.labelChoices.isEmpty() }
-        assertEquals("t", open.chosenLabel("t"))
+        listOf("", " ", "maybe", "yes", "n").forEach { assertEquals(it, "", item.chosenLabel(it)) }
     }
 
     @Test fun everyPublishedKeyIsAcceptedAndNoOtherKeyOfItsSkillIs() {

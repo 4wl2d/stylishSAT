@@ -26,9 +26,9 @@ internal val StudyUiState.openMistakes: Int
 
 /** The items a timed check would use now. Today names their number before the clock starts. Questions shown in a paper left unmarked only fill gaps. */
 internal fun StudyUiState.timedCheck(): List<Exercise> = availablePack?.let { pack ->
-    val (fresh, shown) = StudyPlanner.assessment(pack, exam, examAttempts, limit = 64).filter { item -> priorities?.contains(item.skillId) != false }
-        .partition { it !in exposure }
-    (fresh + shown).take(8)
+    val (shown, unseen) = pack.exercises.partition { it in exposure }
+    listOf(unseen, shown).flatMap { StudyPlanner.assessment(pack.copy(exercises = it), exam, examAttempts, limit = 64) }
+        .filter { item -> priorities?.contains(item.skillId) != false }.take(8)
 }.orEmpty()
 
 /** The course day finished today, for a calm note beside the goal. */

@@ -70,8 +70,8 @@ internal fun ReminderSection(s: StudyUiState, vm: StudyViewModel, modifier: Modi
             .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(l.label("Remind me to practise", "Напоминать о практике"), style = StudyType.Strong, color = c.ink)
-                SettingsHint(l.label("One silent notification a day, and none on a day when you have already answered a task. Android may show it a little later than the chosen time.",
-                    "Одно беззвучное уведомление в день. Если в этот день уже есть ответ, напоминания не будет. Android может показать его немного позже выбранного времени."))
+                SettingsHint(l.label("One silent notification a day, and none on a day when you have already studied. Android may show it a little later than the chosen time.",
+                    "Одно беззвучное уведомление в день. Если в этот день вы уже занимались, напоминания не будет. Android может показать его немного позже выбранного времени."))
             }
             Switch(minute != null, null, colors = SwitchDefaults.colors(
                 checkedThumbColor = c.onMarker, checkedTrackColor = c.marker, checkedBorderColor = c.marker,

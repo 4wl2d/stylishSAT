@@ -197,16 +197,17 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
         if (paper?.active != true) pages.removeState(pageKey(Page(Screen.Paper, paperIdValue.orEmpty())))
         paperIdValue = null
     }
-    // Text kept for a closed page would be written over a newer version that a backup has brought in since.
-    fun closeRevision() { pages.removeState(pageKey(Page(Screen.Revision, revisionWorkValue.orEmpty()))); revisionWorkValue = null }
-    fun closeReview(next: String? = null) { pages.removeState(pageKey(Page(Screen.Review, reviewAttemptValue.orEmpty()))); reviewAttemptValue = next }
+    // Text kept for a page that was left would be written over a newer version that a backup has brought in since.
+    listOf(Screen.Revision to revisionWorkValue, Screen.Review to reviewAttemptValue).forEach { (kind, id) ->
+        DisposableEffect(id) { onDispose { if (id != null) pages.removeState(pageKey(Page(kind, id))) } }
+    }
     fun closeNotebook() { notebookOpen = false; pages.removeState(pageKey(Page(Screen.Notebook))) }
     fun closeSettings() { settingsOpen = false; pages.removeState(pageKey(Page(Screen.Settings))) }
     val back = rememberBackGesture()
     PredictiveBack(back, Screen.Session, screen == Screen.Session) { practice = false }
     BackHandler(screen == Screen.Paper) { closePaper() }
-    BackHandler(screen == Screen.Revision) { closeRevision() }
-    BackHandler(screen == Screen.Review) { closeReview() }
+    BackHandler(screen == Screen.Revision) { revisionWorkValue = null }
+    BackHandler(screen == Screen.Review) { reviewAttemptValue = null }
     BackHandler(screen == Screen.Notebook) { closeNotebook() }
     PredictiveBack(back, Screen.Settings, screen == Screen.Settings) { closeSettings() }
     BackHandler(screen == Screen.Tabs && tab != Tab.Today) { tab = Tab.Today }
@@ -243,8 +244,8 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
                             }
                             practice = activeSession()
                         }) } }
-                    Screen.Revision -> StudyText(s.settings.textSize) { RevisionScreen(s, vm, shownPage.id) { closeRevision() } }
-                    Screen.Review -> StudyText(s.settings.textSize) { AttemptReviewScreen(s, vm, shownPage.id, reviewListValue, { closeReview(next = it) }, openRevision) { closeReview() } }
+                    Screen.Revision -> StudyText(s.settings.textSize) { RevisionScreen(s, vm, shownPage.id) { revisionWorkValue = null } }
+                    Screen.Review -> StudyText(s.settings.textSize) { AttemptReviewScreen(s, vm, shownPage.id, reviewListValue, { reviewAttemptValue = it }, openRevision) { reviewAttemptValue = null } }
                     Screen.Notebook -> NotebookScreen(s, vm, openAttempt, followUps) { closeNotebook() }
                     Screen.Paper -> StudyText(s.settings.textSize) { PaperScreen(s, vm, shownPage.id, openRevision, openAttempt) { closePaper() } }
                     Screen.Settings -> SettingsScreen(s, vm) { closeSettings() }

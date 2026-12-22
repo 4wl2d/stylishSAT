@@ -110,7 +110,7 @@ fun NotebookScreen(s: StudyUiState, vm: StudyViewModel, openAttempt: (String, Li
                         color = if (attempt.correct == true) c.ink else c.bad, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val status = listOfNotNull(
                         if (entry?.note?.isNotBlank() == true) l.label("note written", "есть заметка") else null,
-                        if (attempt.id in pending) l.label("follow-up queued", "в очереди") else if (entry?.queuedExerciseId != null) l.label("follow-up answered", "похожее задание пройдено") else null,
+                        if (attempt.id in pending) l.label("follow-up queued", "в очереди") else if (entry?.queuedExerciseId != null) l.label("follow-up done", "похожее задание пройдено") else null,
                         if (entry?.resolved == true) l.label("resolved", "разобрано") else null)
                     if (status.isNotEmpty()) Meta(status.joinToString(", "), color = c.ink)
                 }
@@ -246,7 +246,7 @@ private fun NotebookTools(s: StudyUiState, vm: StudyViewModel, attempt: Attempt,
                 SavedExercise.Loading -> Unit
             }
             if (waiting) StudyButton(l.label("Remove from queue", "Убрать из очереди"), { vm.review.removeFromQueue(attempt.id) }, tone = Tone.Quiet, compact = true)
-            else Meta(l.label("Answered", "Решено"), color = c.good)
+            else Meta(l.label("Done", "Пройдено"))
         }
     }
     if (!waiting && exercise != null) StudyButton(if (entry?.queuedExerciseId == null) l.label("Queue a similar question", "Поставить в очередь похожее задание") else l.label("Queue one more", "Поставить в очередь ещё одно"),

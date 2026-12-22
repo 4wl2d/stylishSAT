@@ -115,9 +115,8 @@ internal object TypedAnswers {
 val Exercise.allowsNumber: Boolean
     get() = exam == Exam.IELTS && type == ExerciseType.SHORT_ANSWER && ("A NUMBER" in prompt || "A NUMBER" in group?.instruction.orEmpty())
 
-/** The label an answer stands for. Text typed before these items had buttons still shows as chosen; what was saved stays as it is. */
-fun Exercise.chosenLabel(answer: String): String =
-    if (answer.isBlank()) answer else TypedAnswers.label(answer).let { typed -> labelChoices.firstOrNull { it.lowercase() == typed } } ?: answer
+/** The fixed label an answer stands for, or blank. Text typed before these items had buttons shows as chosen; what was saved stays as it is. */
+fun Exercise.chosenLabel(answer: String): String = TypedAnswers.label(answer).let { typed -> labelChoices.firstOrNull { it.lowercase() == typed } }.orEmpty()
 
 private val truthLabels = listOf("TRUE", "FALSE", "NOT GIVEN")
 private val opinionLabels = listOf("YES", "NO", "NOT GIVEN")
