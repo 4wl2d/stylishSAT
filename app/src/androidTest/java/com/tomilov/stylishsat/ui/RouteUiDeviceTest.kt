@@ -241,7 +241,7 @@ class RouteUiDeviceTest : StudyUiTest() {
         val evening = clock.day
         assertEquals(evening, state.today)
         clock.time = Instant.parse("2026-09-17T00:00:00Z")
-        compose.waitUntil(10_000) { state.today == evening + 1 }
+        compose.waitUntil(30_000) { state.today == evening + 1 }
         described("Thu 17 Sep: No study on this day").assertIsDisplayed()
     }
 

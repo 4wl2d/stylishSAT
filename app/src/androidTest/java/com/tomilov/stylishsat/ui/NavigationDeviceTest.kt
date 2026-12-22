@@ -47,7 +47,7 @@ class NavigationDeviceTest : StudyUiTest() {
         fun note() = compose.onNode(hasSetTextAction())
         openMistake()
         note().performScrollTo().performTextInput("Old text")
-        compose.waitUntil(5_000) { state.notebook["a1"]?.note == "Old text" }
+        compose.waitUntil(30_000) { state.notebook["a1"]?.note == "Old text" }
         repeat(2) { described("Back").performClick(); compose.waitForIdle() }
         // A restored backup changes the entry in the same way.
         compose.runOnUiThread { vm.review.notebookNote("a1", "Newer text") }

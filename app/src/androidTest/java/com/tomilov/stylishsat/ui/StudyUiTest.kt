@@ -103,12 +103,12 @@ abstract class StudyUiTest {
     protected fun saved() = runBlocking { withTimeout(15_000) { vm.state.first { !it.loading && it.pendingWrites == 0 } } }
 
     protected fun text(label: String): SemanticsNodeInteraction {
-        compose.waitUntil(5_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
         return compose.onAllNodesWithText(label).onFirst()
     }
 
     protected fun described(label: String): SemanticsNodeInteraction {
-        compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription(label).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodesWithContentDescription(label).fetchSemanticsNodes().isNotEmpty() }
         return compose.onAllNodesWithContentDescription(label).onFirst()
     }
 

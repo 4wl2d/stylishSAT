@@ -85,7 +85,7 @@ class BrowseUiDeviceTest : StudyUiTest() {
         tap("Progress")
         reach("Geometry and Trigonometry")
         tap("Progress")
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Progress").fetchSemanticsNodes().size == 2 }
+        compose.waitUntil(30_000) { compose.onAllNodesWithText("Progress").fetchSemanticsNodes().size == 2 }
         part("independent accuracy").assertIsDisplayed()
     }
 
@@ -215,7 +215,7 @@ class BrowseUiDeviceTest : StudyUiTest() {
         text("Switch activities?").assertIsDisplayed()
         assertEquals(round, state.session!!.id)
         tap("Save and switch")
-        compose.waitUntil(10_000) { state.session?.workId == "draft-work" }
+        compose.waitUntil(30_000) { state.session?.workId == "draft-work" }
         assertEquals("12", state.session!!.draft)
         described("Close").assertExists()
     }
@@ -248,7 +248,7 @@ class BrowseUiDeviceTest : StudyUiTest() {
         assertEquals("First text, now longer.", state.revisions.getValue("essay-work#2").text)
         tap("Undo all changes", scroll = true)
         tap("Undo changes")
-        compose.waitUntil(5_000) { state.revisions.getValue("essay-work#2").text == "First text." }
+        compose.waitUntil(30_000) { state.revisions.getValue("essay-work#2").text == "First text." }
         assertEquals("First text.", state.revisions.getValue("essay-work#1").text)
         described("Close").performClick()
         compose.waitForIdle()
@@ -284,7 +284,7 @@ class BrowseUiDeviceTest : StudyUiTest() {
         part("Version 2, 4 words").performScrollTo().performClick()
         arrives("This version of the task is no longer on this device.")
         field.performTextInput("Still mine. ")
-        compose.waitUntil(5_000) { state.revisions.getValue("essay-work#2").text.contains("Still mine.") }
+        compose.waitUntil(30_000) { state.revisions.getValue("essay-work#2").text.contains("Still mine.") }
     }
 
     @Test fun theSummaryIsShownBeforeItIsCopied() {

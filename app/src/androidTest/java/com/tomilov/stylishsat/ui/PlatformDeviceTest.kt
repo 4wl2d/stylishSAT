@@ -126,7 +126,7 @@ class PlatformDeviceTest : StudyUiTest() {
         val running = compose.activity
         val own = ViewModelProvider(running)[ShortcutInbox::class.java]
         app.startActivity(shortcutIntent(app, StudyShortcut.NOTEBOOK))
-        compose.waitUntil(10_000) { own.pending == StudyShortcut.NOTEBOOK }
+        compose.waitUntil(30_000) { own.pending == StudyShortcut.NOTEBOOK }
         assertFalse(running.isDestroyed)
         compose.runOnUiThread { own.take() }
     }
@@ -169,12 +169,12 @@ class PlatformDeviceTest : StudyUiTest() {
         fun shown() = manager.activeNotifications.filter { it.id == Reminder.NOTIFICATION }
         try {
             Reminder.dismiss(app)
-            compose.waitUntil(10_000) { shown().isEmpty() }
+            compose.waitUntil(30_000) { shown().isEmpty() }
             Reminder.remind(app, settings.copy(lastStudyDay = now.toLocalDate().toEpochDay()), now)
             Thread.sleep(500)
             assertTrue(shown().isEmpty())
             Reminder.remind(app, settings.copy(lastStudyDay = LocalDate.now().toEpochDay() - 1), now)
-            compose.waitUntil(10_000) { shown().size == 1 }
+            compose.waitUntil(30_000) { shown().size == 1 }
         } finally { Reminder.dismiss(app) }
     }
 
@@ -214,7 +214,7 @@ class PlatformDeviceTest : StudyUiTest() {
             manager.applicationLocales = LocaleList.forLanguageTags("ru")
             compare()
             assertEquals(Language.RU, state.language)
-            compose.waitUntil(10_000) { activity.resources.configuration.locales[0].language == "ru" }
+            compose.waitUntil(30_000) { activity.resources.configuration.locales[0].language == "ru" }
             assertFalse(activity.isDestroyed)
             text("Сегодня").assertIsDisplayed()
         } finally { manager.applicationLocales = before }

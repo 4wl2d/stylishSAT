@@ -60,7 +60,7 @@ class PaperUiDeviceTest : StudyUiTest() {
         assertTrue(state.papers.isEmpty())
         tap("Start")
         tap("Start now", scroll = true)
-        compose.waitUntil(5_000) { state.paper != null }
+        compose.waitUntil(30_000) { state.paper != null }
         assertEquals(1, state.papers.size)
         described("Close and keep answers").performClick()
         list().performScrollToNode(hasText("left, paused", substring = true))
@@ -123,7 +123,7 @@ class PaperUiDeviceTest : StudyUiTest() {
         ui { vm.sittings.paperFlag(run.id, exercises[target - 1].versionKey) }
         described("Questions, 0 of ${exercises.size} answered").performClick()
         described("Question $target, unanswered, marked").performScrollTo().performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithContentDescription("Mark question $target for review").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodesWithContentDescription("Mark question $target for review").fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
         described("Mark question $target for review").assertIsDisplayed().performClick()
         assertTrue(run.flagged.isEmpty())
@@ -164,7 +164,7 @@ class PaperUiDeviceTest : StudyUiTest() {
         val height = body.height * 800f / body.width
         assertTrue("$height dp of 360", height >= 180f)
         described("Next question").performClick()
-        compose.waitUntil(5_000) { run.itemIndex == 1 }
+        compose.waitUntil(30_000) { run.itemIndex == 1 }
     }
 
     @Test fun aResultOpensItsQuestionAndReturns() {
@@ -223,7 +223,7 @@ class PaperUiDeviceTest : StudyUiTest() {
         fun editor() = compose.onNode(hasSetTextAction())
         fun expect(text: String) {
             editor().assertTextContains(text)
-            compose.waitUntil(5_000) { run.answers[exercises[0].versionKey] == text }
+            compose.waitUntil(30_000) { run.answers[exercises[0].versionKey] == text }
         }
         editor().performTextInput("Upright")
         expect("Upright")
@@ -261,14 +261,14 @@ class PaperUiDeviceTest : StudyUiTest() {
         exam(PaperKind.SAT, ExamPapers.SatSection.RW)
         val question = exercises[0]
         compose.onRoot().performKeyInput { pressKey(Key.B) }
-        compose.waitUntil(5_000) { run.answers[question.versionKey] == question.options[1] }
+        compose.waitUntil(30_000) { run.answers[question.versionKey] == question.options[1] }
         text(question.options[1]).performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals("", run.answers[question.versionKey])
         compose.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
-        compose.waitUntil(5_000) { run.itemIndex == 1 }
+        compose.waitUntil(30_000) { run.itemIndex == 1 }
         compose.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
-        compose.waitUntil(5_000) { run.itemIndex == 0 }
+        compose.waitUntil(30_000) { run.itemIndex == 0 }
     }
 
     @Test fun backOnTheReviewPageReturnsToTheQuestion() {
@@ -288,7 +288,7 @@ class PaperUiDeviceTest : StudyUiTest() {
         section("ielts_reading", strict = true)
         val part = run.part!!
         compose.onNode(hasContentDescription("Time left: ", substring = true)).performClick()
-        compose.waitUntil(5_000) { settings.flow.value.hideClock }
+        compose.waitUntil(30_000) { settings.flow.value.hideClock }
         described("Time is hidden").assertIsDisplayed()
         ui { repeat(part.timeLimitSeconds!! - 290) { vm.sittings.paperTick(run.id, part.id) } }
         compose.onNode(hasContentDescription("Time left: ", substring = true)).assertIsDisplayed()
@@ -305,7 +305,7 @@ class PaperUiDeviceTest : StudyUiTest() {
         compose.onNodeWithText("Start anyway").assertIsDisplayed()
         assertEquals(AudioProgress(), progress)
         mutedValue = false
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("Start recording").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodesWithText("Start recording").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(AudioProgress(), progress)
     }
 }

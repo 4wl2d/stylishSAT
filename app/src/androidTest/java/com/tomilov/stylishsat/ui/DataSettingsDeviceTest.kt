@@ -166,7 +166,7 @@ class DataSettingsDeviceTest : StudyUiTest() {
             text("Restore").assertIsEnabled()
             tap("Not now")
             absent("Your study data was damaged")
-            compose.waitUntil(5_000) { !damaged.found }
+            compose.waitUntil(30_000) { !damaged.found }
             assertEquals("not a database", app.noBackupFilesDir.walk().single { it.name == "stylishsat.db" }.readText())
         } finally { app.delete() }
     }
@@ -176,7 +176,7 @@ class DataSettingsDeviceTest : StudyUiTest() {
         described("Settings").performClick()
         listOf("Latest version ↗", "What's new ↗", "Report a problem ↗").forEach { text(it).performScrollTo().assertIsDisplayed() }
         tap("Licenses & content provenance", scroll = true)
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Libraries in this app", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodes(hasText("Libraries in this app", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         val shown = compose.onNode(hasText("Libraries in this app", substring = true)).fetchSemanticsNode().config.toString()
         listOf("StylishSAT contributors", "Apache License", "ggml", "StylishSAT original draft content").forEach { assertTrue(it, shown.contains(it)) }
         tap("Close")

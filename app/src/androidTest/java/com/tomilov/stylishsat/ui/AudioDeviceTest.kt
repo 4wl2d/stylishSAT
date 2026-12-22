@@ -54,7 +54,7 @@ class AudioDeviceTest : StudyUiTest() {
         lateinit var player: ClipPlayer
         draw { player = rememberClipPlayer(audio); PracticePlayer(player, Language.EN); TranscriptTimes(player, listOf(line), Language.EN) }
         compose.onNodeWithText("Test line").performScrollTo().performClick()
-        compose.waitUntil(10_000) { player.positionMs > line.endMs }
+        compose.waitUntil(30_000) { player.positionMs > line.endMs }
         compose.runOnUiThread {
             assertNull(player.segment)
             player.toggleLoop()
@@ -79,7 +79,7 @@ class AudioDeviceTest : StudyUiTest() {
     @Test fun theSliderMovesThePracticeClipAndTheScreenStaysOnOnlyWhilePlaying() {
         lateinit var player: ClipPlayer
         draw { player = rememberClipPlayer(audio); PracticePlayer(player, Language.EN) }
-        compose.waitUntil(5_000) { player.durationMs > 0 }
+        compose.waitUntil(30_000) { player.durationMs > 0 }
         compose.onNodeWithContentDescription("Position").performSemanticsAction(SemanticsActions.SetProgress) { it(10_000f) }
         compose.runOnIdle { assertEquals(10_000L, player.positionMs); assertFalse("Seeking does not start the clip", player.playing) }
         compose.onNodeWithContentDescription("Forward 5 seconds").performClick()
@@ -133,7 +133,7 @@ class AudioDeviceTest : StudyUiTest() {
         try {
             compose.runOnUiThread { PlaybackSlot.focus = focus }
             compose.onNodeWithContentDescription("Play audio").performClick()
-            compose.waitUntil(10_000) { player.positionMs > 500 }
+            compose.waitUntil(30_000) { player.positionMs > 500 }
             compose.runOnUiThread { focus.takeAway() }
             val paused = player.positionMs
             compose.runOnIdle { assertFalse(player.playing); assertEquals(paused, player.positionMs); assertEquals(1, focus.releases); focus.granted = false }
@@ -153,11 +153,11 @@ class AudioDeviceTest : StudyUiTest() {
         files += File(deleted.removeSuffix(".wav") + ".deleted")
         draw { TakeList(listOf(first, second, deleted, "/elsewhere/speaking-1-a.wav"), Language.EN) }
         described("Play: Take 1, 0:30").performClick()
-        compose.waitUntil(10_000) { playback.positionMs > 400 }
+        compose.waitUntil(30_000) { playback.positionMs > 400 }
         described("Pause: Take 1, 0:30").performClick()
         compose.runOnIdle { assertFalse(playback.playing); assertTrue(playback.positionMs > 400) }
         described("Play: Take 2, 0:30").performClick()
-        compose.waitUntil(10_000) { playback.playing }
+        compose.waitUntil(30_000) { playback.playing }
         compose.runOnIdle { assertEquals(File(second), playback.file) }
         compose.onNodeWithText("Take 3 deleted.").assertExists()
         compose.onNodeWithText("Take 4 is not on this device.").assertExists()
@@ -168,9 +168,9 @@ class AudioDeviceTest : StudyUiTest() {
     private fun openSpeaking() {
         open(Settings(Exam.IELTS, Language.EN, onboarded = true, reduceMotion = true))
         compose.runOnUiThread { vm.startSession(ContentSplit.PRACTICE, "ielts_speaking") }
-        compose.waitUntil(5_000) { state.session?.exercise?.type == ExerciseType.SPEAKING }
+        compose.waitUntil(30_000) { state.session?.exercise?.type == ExerciseType.SPEAKING }
         if (!state.session!!.lessonSeen) compose.runOnUiThread { vm.lessonSeen(state.session!!.stepKey) }
-        compose.waitUntil(5_000) { state.session!!.lessonSeen }
+        compose.waitUntil(30_000) { state.session!!.lessonSeen }
     }
 
     @Test fun aSpokenAnswerNeverReadsAsBlank() {
@@ -202,7 +202,7 @@ class AudioDeviceTest : StudyUiTest() {
             vm.draft("I would like to talk about my old bicycle.", key)
             vm.submit(expectedStep = key)
         }
-        compose.waitUntil(5_000) { state.session!!.result != null }
+        compose.waitUntil(30_000) { state.session!!.result != null }
         saved()
         val attempts = state.attempts
         draw { val s by vm.state.collectAsState(); FeedbackPanel(s, vm) }

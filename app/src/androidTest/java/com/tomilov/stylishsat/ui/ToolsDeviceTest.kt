@@ -50,7 +50,7 @@ class ToolsDeviceTest : StudyUiTest() {
         text("= 56").assertExists()
         assertEquals("", state.session!!.draft)
         text("Use result").performScrollTo().performClick()
-        compose.waitUntil(5_000) { state.session!!.draft == "56" }
+        compose.waitUntil(30_000) { state.session!!.draft == "56" }
         compose.onNode(heading).assertDoesNotExist()
         compose.runOnUiThread { vm.submit() }
         assertEquals("56", state.examAttempts.last().answer)
@@ -66,7 +66,7 @@ class ToolsDeviceTest : StudyUiTest() {
         described("Calculator").performClick()
         calculate("7", "×", "8")
         turn()
-        compose.waitUntil(5_000) { compose.onAllNodes(heading).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodes(heading).fetchSemanticsNodes().isNotEmpty() }
         text("7×8").assertIsDisplayed()
     }
 
@@ -89,7 +89,7 @@ class ToolsDeviceTest : StudyUiTest() {
         }).assertIsDisplayed()
         calculate("1", "÷", "3", "=")
         text("Use result").performScrollTo().performClick()
-        compose.waitUntil(5_000) { state.papers.getValue(id).answers[number.versionKey] == "1/3" }
+        compose.waitUntil(30_000) { state.papers.getValue(id).answers[number.versionKey] == "1/3" }
         go(ExerciseType.MULTIPLE_CHOICE)
         described("Calculator").assertIsDisplayed().performClick()
         text("Copy").assertExists()

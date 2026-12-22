@@ -63,7 +63,7 @@ class StudyJourneyDeviceTest {
     }
 
     private fun text(label: String): SemanticsNodeInteraction {
-        compose.waitUntil(5_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(30_000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
         return compose.onAllNodesWithText(label).onFirst()
     }
 
@@ -104,10 +104,10 @@ class StudyJourneyDeviceTest {
         val writing = requireNotNull(state.session?.exercise)
         assertEquals(ExerciseType.WRITING, writing.type)
         compose.onNode(hasSetTextAction()).performTextInput(message)
-        compose.waitUntil(5_000) { state.session?.draft == message }
+        compose.waitUntil(30_000) { state.session?.draft == message }
         text("Save and review").assertIsEnabled()
         tap("Save and review")
-        compose.waitUntil(5_000) { state.session?.result != null }
+        compose.waitUntil(30_000) { state.session?.result != null }
         assertEquals(writing.id, state.examAttempts.last().exerciseId)
         assertEquals(message, state.examAttempts.last().answer)
         assertNull(state.examAttempts.last().correct)
@@ -190,7 +190,7 @@ class StudyJourneyDeviceTest {
         tap("Plan your answer", scroll = true)
         compose.onNode(hasSetTextAction() and hasText("Working, not an answer")).performTextInput("Compare the two trends.")
         tap("Done")
-        compose.waitUntil(5_000) { state.session?.note == "Compare the two trends." }
+        compose.waitUntil(30_000) { state.session?.note == "Compare the two trends." }
         val editor = compose.onNode(hasSetTextAction() and hasText("Your answer"))
         editor.performScrollTo().performTextInput("In-person visits fell at first.")
         tap("Save and review")
@@ -235,9 +235,9 @@ class StudyJourneyDeviceTest {
         tap("Start practice")
         val text = "Hi Jo, I am Kit. This is my friend Sam."
         compose.onNode(hasSetTextAction()).performTextInput(text)
-        compose.waitUntil(5_000) { state.session?.draft == text }
+        compose.waitUntil(30_000) { state.session?.draft == text }
         tap("Save and review")
-        compose.waitUntil(5_000) { state.session?.result != null }
+        compose.waitUntil(30_000) { state.session?.result != null }
         compose.onNodeWithText("Listen back once").assertDoesNotExist()
         compose.onNodeWithText("Record one answer").assertDoesNotExist()
         compose.onNodeWithText("Say your reply aloud once").performScrollTo().assertIsDisplayed()

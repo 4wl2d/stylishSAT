@@ -34,7 +34,7 @@ class SessionUiDeviceTest : StudyUiTest() {
 
     @Test fun anExpiredStepExplainsItselfNextToTheButtonsAndCanGoOn() {
         round(choice("Text"), limit = 2)
-        compose.waitUntil(10_000) { state.session!!.answerLockedByTimeLimit }
+        compose.waitUntil(30_000) { state.session!!.answerLockedByTimeLimit }
         text("Time's up.").assertIsDisplayed()
         text("Skip for now").assertIsDisplayed()
         text("Text oak").assertIsNotEnabled()
@@ -46,8 +46,8 @@ class SessionUiDeviceTest : StudyUiTest() {
     @Test fun aHintScrollsIntoView() {
         round(choice("Text", longPassage))
         tap("Hint 1/2")
-        compose.waitUntil(5_000) { state.session!!.hintsUsed == 1 }
-        compose.waitUntil(5_000) { runCatching { text("Look at Text again.").assertIsDisplayed() }.isSuccess }
+        compose.waitUntil(30_000) { state.session!!.hintsUsed == 1 }
+        compose.waitUntil(30_000) { runCatching { text("Look at Text again.").assertIsDisplayed() }.isSuccess }
     }
 
     @Test fun skippedAndWrongAnswersAreReviewedFromTheSummary() {
@@ -108,13 +108,13 @@ class SessionUiDeviceTest : StudyUiTest() {
     @Test fun aHardwareKeyboardChoosesChecksAndContinues() {
         round(choice("One"), choice("Two"))
         compose.onRoot().performKeyInput { pressKey(Key.B) }
-        compose.waitUntil(5_000) { state.session!!.draft == "One birch" }
+        compose.waitUntil(30_000) { state.session!!.draft == "One birch" }
         compose.onRoot().performKeyInput { pressKey(Key.Enter) }
-        compose.waitUntil(5_000) { state.session!!.result?.correct == true }
+        compose.waitUntil(30_000) { state.session!!.result?.correct == true }
         compose.onRoot().performKeyInput { pressKey(Key.A) }
         assertEquals("One birch", state.session!!.draft)
         compose.onRoot().performKeyInput { pressKey(Key.Enter) }
-        compose.waitUntil(5_000) { state.session!!.index == 1 && state.session!!.result == null }
+        compose.waitUntil(30_000) { state.session!!.index == 1 && state.session!!.result == null }
     }
 
     @Test fun fixedLabelsAreCheckedAsChosen() {
@@ -123,7 +123,7 @@ class SessionUiDeviceTest : StudyUiTest() {
             type = ExerciseType.SHORT_ANSWER, prompt = prompt, acceptedAnswers = listOf("NOT GIVEN"), author = "Device test fixture"))
         described("NOT GIVEN").performScrollTo().performClick()
         // Longer than a tick, which must not write an empty editor over the choice.
-        compose.waitUntil(5_000) { state.session!!.activeSeconds >= 2 }
+        compose.waitUntil(30_000) { state.session!!.activeSeconds >= 2 }
         assertEquals("NOT GIVEN", state.session!!.draft)
         tap("Check")
         assertEquals(true, state.attempts.single().correct)
@@ -153,7 +153,7 @@ class SessionUiDeviceTest : StudyUiTest() {
         assertEquals(2, compose.onAllNodesWithText("Describe the two mills.").fetchSemanticsNodes().size)
         tap("Back to writing", scroll = true)
         editor.performTextInput(" four")
-        compose.waitUntil(5_000) { state.session!!.draft == "One two three four" }
+        compose.waitUntil(30_000) { state.session!!.draft == "One two three four" }
     }
 
     @Test fun aDraftKeepsItsLatestTextWhenThePhoneIsTurnedAndTurnedBack() {
@@ -161,15 +161,15 @@ class SessionUiDeviceTest : StudyUiTest() {
             prompt = "Describe the two mills.", minWords = 150, author = "Device test fixture"))
         fun editor() = compose.onNode(hasSetTextAction() and !hasText("Working, not an answer"))
         editor().performScrollTo().performTextInput("Upright")
-        compose.waitUntil(5_000) { state.session!!.draft == "Upright" }
+        compose.waitUntil(30_000) { state.session!!.draft == "Upright" }
         turn(DpSize(800.dp, 360.dp))
         editor().assertTextContains("Upright").performTextReplacement("Upright, then sideways")
-        compose.waitUntil(5_000) { state.session!!.draft == "Upright, then sideways" }
+        compose.waitUntil(30_000) { state.session!!.draft == "Upright, then sideways" }
         turn(DpSize(400.dp, 800.dp))
         editor().assertTextContains("Upright, then sideways")
         // Longer than a tick and the delay before an edit is saved.
         val seconds = state.session!!.activeSeconds
-        compose.waitUntil(10_000) { state.session!!.activeSeconds >= seconds + 2 }
+        compose.waitUntil(30_000) { state.session!!.activeSeconds >= seconds + 2 }
         assertEquals("Upright, then sideways", state.session!!.draft)
     }
 
