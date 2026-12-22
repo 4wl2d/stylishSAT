@@ -68,6 +68,7 @@ data class StudyDraft(
     val eliminated: List<String> = emptyList(),
     val highlights: List<Int> = emptyList(),
     val note: String = "",
+    val dismissedAt: Long? = null,
 ) { val key: String get() = "${exam.name}:$exerciseId:$exerciseVersion:${workId ?: "legacy"}" }
 
 /** A question the learner marked for review; it appears in the mistake notebook until unmarked. */

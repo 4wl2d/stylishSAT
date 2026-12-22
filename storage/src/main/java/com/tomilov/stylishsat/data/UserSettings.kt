@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.tomilov.stylishsat.domain.Exam
 import com.tomilov.stylishsat.domain.Language
@@ -41,6 +42,8 @@ data class Settings(
     /** Hides running clocks; the time is still recorded and limits still apply. */
     val hideClock: Boolean = false,
     val lastExportAt: Long? = null,
+    /** Library lessons opened to the end. A reading mark, never progress or mastery. */
+    val readLessons: Set<String> = emptySet(),
 )
 
 interface SettingsStore {
@@ -66,6 +69,7 @@ class UserSettings(private val context: Context) : SettingsStore {
     private val speedKey = floatPreferencesKey("playback_speed")
     private val hideClockKey = booleanPreferencesKey("hide_clock")
     private val lastExportKey = longPreferencesKey("last_export_at")
+    private val readLessonsKey = stringSetPreferencesKey("read_lessons")
 
     override val flow = context.studySettings.data.map(::read)
     override suspend fun exam(value: Exam) { context.studySettings.edit { it[examKey] = value.name } }
@@ -88,6 +92,7 @@ class UserSettings(private val context: Context) : SettingsStore {
         playbackSpeed = it[speedKey]?.takeIf { speed -> speed in 0.5f..2f } ?: 1f,
         hideClock = it[hideClockKey] ?: false,
         lastExportAt = it[lastExportKey],
+        readLessons = it[readLessonsKey].orEmpty(),
     )
 
     private fun MutablePreferences.write(value: Settings) {
@@ -98,5 +103,6 @@ class UserSettings(private val context: Context) : SettingsStore {
         this[speedKey] = value.playbackSpeed
         this[hideClockKey] = value.hideClock
         value.lastExportAt?.let { this[lastExportKey] = it } ?: remove(lastExportKey)
+        this[readLessonsKey] = value.readLessons
     }
 }
