@@ -10,14 +10,23 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +35,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +67,8 @@ data class StudyWindow(val width: Dp, val height: Dp) {
     val short get() = height < 480.dp
     /** Enough width for a passage and its question side by side, or a list and its detail. */
     val twoPane get() = width >= 840.dp || short && width >= 640.dp
+    /** Tabs move to the side where a bottom bar would cost scarce height or stretch across a wide window. */
+    val rail get() = short || width >= 840.dp
 }
 
 val studyWindow: StudyWindow
@@ -67,6 +80,43 @@ val studyWindow: StudyWindow
 /** Keeps lines readable on wide windows: full width up to [max], centred beyond it. */
 fun Modifier.contentWidth(max: Dp = 680.dp): Modifier =
     fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = max).fillMaxWidth()
+
+/** A lazy page whose rows stay in a readable column on wide windows while the margins still scroll. */
+@Composable
+fun PageList(state: LazyListState, modifier: Modifier = Modifier, top: Dp = 4.dp, bottom: Dp = 32.dp, spacing: Dp = 0.dp, content: LazyListScope.() -> Unit) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val side = maxOf(20.dp, (maxWidth - 680.dp) / 2)
+        LazyColumn(Modifier.fillMaxSize(), state, PaddingValues(side, top, side, bottom), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
+    }
+}
+
+/** Counts taps on the tab that is already open. */
+val LocalTabReselect = compositionLocalOf { 0 }
+
+/** Runs [action] when the learner taps the tab that is already open. */
+@Composable
+fun OnTabReselect(action: suspend () -> Unit) {
+    val count = LocalTabReselect.current
+    val current by rememberUpdatedState(action)
+    val handled = remember { intArrayOf(count) }
+    LaunchedEffect(count) { if (handled[0] != count) { handled[0] = count; current() } }
+}
+
+/** The list of a tab page: tapping the open tab again returns it to the top. */
+@Composable
+fun rememberTabList(): LazyListState = rememberLazyListState().also { state ->
+    val reduced = LocalReducedMotion.current
+    OnTabReselect { state.toTop(reduced) }
+}
+
+suspend fun LazyListState.toTop(reduced: Boolean) = if (reduced) scrollToItem(0) else animateScrollToItem(0)
+
+/** As [rememberTabList], for a tab page that is one scrolling column. */
+@Composable
+fun rememberTabScroll(): ScrollState = rememberScrollState().also { state ->
+    val reduced = LocalReducedMotion.current
+    OnTabReselect { if (reduced) state.scrollTo(0) else state.animateScrollTo(0) }
+}
 
 /** Lessons, tasks and review pages follow the learner's text size on top of the system font scale. */
 @Composable

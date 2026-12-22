@@ -22,7 +22,7 @@ import com.tomilov.stylishsat.ui.theme.Study
 enum class Glyph {
     Today, Library, Progress, Settings, Close, Check, Cross, Play, Pause, Stop, Mic, ArrowRight, ArrowLeft,
     ChevronRight, ChevronDown, Flame, Clock, Search, More, Plus, Bulb, Headphones, Calendar, Download, Spark, Bolt, Dot,
-    Bookmark, Sheet, Calculator, Sigma, Marker, Note, Strike, Loop,
+    Bookmark, Sheet, Calculator, Sigma, Marker, Note, Strike, Loop, Copy,
 }
 
 @Composable
@@ -126,5 +126,6 @@ private fun DrawScope.drawGlyph(glyph: Glyph, tint: Color, filled: Boolean) {
             drawArc(tint, 200f, 250f, false, p(4.5f, 4.5f), Size(15f * u, 15f * u), style = stroke)
             poly(3.8f, 7.2f, 5.2f, 11.2f, 9f, 9.4f)
         }
+        Glyph.Copy -> { box(8.5f, 8.5f, 12f, 12f, 2.4f); poly(5.5f, 15.5f, 3.5f, 15.5f, 3.5f, 3.5f, 15.5f, 3.5f, 15.5f, 5.5f) }
     }
 }
