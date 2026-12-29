@@ -1,6 +1,6 @@
-Libraries in this app under the Apache License 2.0
+Libraries in this app
 
-The full license text follows this list.
+All are under the Apache License 2.0 unless another license is named. The full texts follow this list.
 
 AndroidX, Jetpack Compose, Room and DataStore
 Copyright The Android Open Source Project
@@ -12,15 +12,22 @@ https://github.com/JetBrains/kotlin
 https://github.com/Kotlin/kotlinx.coroutines
 https://github.com/Kotlin/kotlinx.serialization
 
-LiteRT-LM and LiteRT
+LiteRT-LM and LiteRT, not in the version from F-Droid
 Copyright Google LLC and contributors
 https://github.com/google-ai-edge/LiteRT-LM
 https://github.com/google-ai-edge/LiteRT
 
-Guava and Gson, used by LiteRT and LiteRT-LM
-Copyright The Guava Authors and Google Inc.
-https://github.com/google/guava
+Gson, used by LiteRT-LM, not in the version from F-Droid
+Copyright Google Inc.
 https://github.com/google/gson
+
+Protocol Buffers, inside DataStore, under the BSD 3-Clause License
+Copyright 2008 Google Inc.
+https://github.com/protocolbuffers/protobuf
+
+ListenableFuture from Guava, used by AndroidX
+Copyright The Guava Authors
+https://github.com/google/guava
 
 Okio, used by DataStore
 Copyright Square, Inc.

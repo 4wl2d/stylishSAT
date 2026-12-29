@@ -20,9 +20,11 @@ Generated from original scripts using eSpeak NG 1.52.0 formant synthesis. Legacy
 Engine source and GPL-3.0-or-later licence: https://github.com/espeak-ng/espeak-ng/tree/1.52.0
 
 Optional model downloads:
-Gemma 4 E2B IT is a separate download, not part of the content package. Its use is subject to the Gemma terms shown by the download source:
-https://ai.google.dev/gemma/terms
+Gemma 4 E2B IT is a separate download, not part of the content package. The download source publishes it under Apache-2.0:
 https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm
+Whisper base.en is a separate download too, for transcribing recordings. The original model and the converted file are published under MIT:
+https://github.com/openai/whisper/blob/main/LICENSE
+https://huggingface.co/ggerganov/whisper.cpp
 Do not infer redistribution rights from the content package. Preserve model-source terms and provenance when installing a model.
 
 whisper.cpp native runtime:

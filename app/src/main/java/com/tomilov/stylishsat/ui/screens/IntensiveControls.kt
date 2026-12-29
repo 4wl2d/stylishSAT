@@ -28,6 +28,7 @@ import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
 import com.tomilov.stylishsat.ai.DownloadState
 import com.tomilov.stylishsat.ai.LocalAccelerationState
+import com.tomilov.stylishsat.ai.LocalRuntime
 import com.tomilov.stylishsat.ai.ModelCatalog
 import com.tomilov.stylishsat.ai.RuntimeServices
 import com.tomilov.stylishsat.domain.*
@@ -143,7 +144,7 @@ private fun IntensiveOfflineReadiness(l: Language, packVersion: Int, runtime: Ru
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Meta(l.label("Works offline", "Работает без интернета"), color = c.ink)
         StatusLine(l.label("Lessons & audio", "Уроки и аудио"), "v$packVersion", true)
-        StatusLine("Gemma", intensiveModelStatus(l, ModelCatalog.gemma.id, files?.gemmaInstalled, files?.modelsSupported, failed, downloadValue), files?.gemmaInstalled == true && files.modelsSupported)
+        if (LocalRuntime.INCLUDED) StatusLine("Gemma", intensiveModelStatus(l, ModelCatalog.gemma.id, files?.gemmaInstalled, files?.modelsSupported, failed, downloadValue), files?.gemmaInstalled == true && files.modelsSupported)
         StatusLine("Whisper", intensiveModelStatus(l, ModelCatalog.whisper.id, files?.whisperInstalled, files?.modelsSupported, failed, downloadValue), files?.whisperInstalled == true && files.modelsSupported)
         if (files?.accelerationEligible == true) StatusLine(l.label("Fast feedback", "Быстрый разбор"), when (accelerationValue) {
             is LocalAccelerationState.Ready -> l.label("prepared", "подготовлен")

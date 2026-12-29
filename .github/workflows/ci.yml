@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          submodules: true
           persist-credentials: false
       - name: Preserve the remote annotated release tag
         if: startsWith(github.ref, 'refs/tags/')
@@ -79,6 +80,29 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  fdroid:
+    name: F-Droid edition
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: ./.github/actions/android-sdk
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Build release, run unit tests and lint
+        run: ./gradlew :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease -Pedition=fdroid --no-build-cache --no-daemon --max-workers=2 --console=plain
+      - name: Check packaged assets and native libraries
+        run: python3 tools/release/check_apk.py app/build/outputs/apk/release/app-release-unsigned.apk
+      # F-Droid publishes the maintainer's APK only if a build on Linux gives the same file.
+      - name: Show the checksum to compare with the release package
+        run: sha256sum app/build/outputs/apk/release/app-release-unsigned.apk | tee -a "$GITHUB_STEP_SUMMARY"
+
   device:
     name: Device tests (Android 16 emulator)
     runs-on: ubuntu-latest
@@ -86,6 +110,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          submodules: true
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:

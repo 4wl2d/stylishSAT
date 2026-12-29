@@ -48,10 +48,14 @@ internal fun ModelsSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifi
     val busy = downloadValue is DownloadState.Downloading || downloadValue is DownloadState.Verifying
     KeepScreenOn(busy || accelerationValue is LocalAccelerationState.Preparing)
     SettingsSection(l.label("On-device AI", "ИИ на устройстве"), modifier) {
-        SettingsHint(if (capability.supported) l.label("This 8 GB+ ARM64 device can run optional local feedback and transcription. Practice never needs them.", "Это устройство (ARM64, 8+ ГБ) может запускать локальный разбор и распознавание. Для практики они не нужны.")
+        SettingsHint(if (capability.supported && !LocalRuntime.INCLUDED) l.label("This 8 GB+ ARM64 device can run optional local transcription. Practice never needs it.", "Это устройство (ARM64, 8+ ГБ) может запускать локальное распознавание речи. Для практики оно не нужно.")
+            else if (capability.supported) l.label("This 8 GB+ ARM64 device can run optional local feedback and transcription. Practice never needs them.", "Это устройство (ARM64, 8+ ГБ) может запускать локальный разбор и распознавание. Для практики они не нужны.")
             else l.label("Local AI needs 8 GB+ RAM and ARM64. Lessons, practice, recording and manual transcripts work on this device.", "Для локального ИИ нужны 8+ ГБ RAM и ARM64. Уроки, практика, запись и ручной транскрипт работают на этом устройстве."))
         ModelCatalog.all.forEach { spec ->
             val found = files?.get(spec.id)
+            // An app installed from GitHub may have left Gemma behind. It can only be removed here.
+            val included = spec != ModelCatalog.gemma || LocalRuntime.INCLUDED
+            if (!included && found?.installed != true && (found?.partialBytes ?: 0) == 0L) return@forEach
             val downloading = (downloadValue as? DownloadState.Downloading)?.takeIf { it.modelId == spec.id }
             val verifying = (downloadValue as? DownloadState.Verifying)?.modelId == spec.id
             val partial = found?.partialBytes?.takeIf { it > 0 && downloading == null && !verifying }
@@ -65,6 +69,7 @@ internal fun ModelsSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifi
                         downloading != null -> StudyButton(l.label("Pause", "Пауза"), downloads::cancel, tone = Tone.Quiet, compact = true, glyph = Glyph.Pause)
                         verifying -> CircularProgressIndicator(Modifier.size(22.dp), color = c.ink, strokeWidth = 2.dp)
                         found == null -> Unit
+                        !included -> Unit
                         found.installed -> GlyphIcon(Glyph.Check, tint = c.good, size = 22.dp)
                         else -> StudyButton(if (partial == null) l.label("Get", "Скачать") else l.label("Resume", "Продолжить"),
                             { if (downloads.metered()) meteredValue = spec else downloads.start(spec) },
@@ -80,13 +85,14 @@ internal fun ModelsSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifi
                     Text(downloadText(it, partial != null, l), style = StudyType.Small, color = c.bad)
                 }
                 partial?.let { SettingsHint(l.label("${sizeText(it, l)} of ${sizeText(spec.sizeBytes, l)} downloaded.", "Загружено ${sizeText(it, l)} из ${sizeText(spec.sizeBytes, l)}.")) }
-                if (found?.installed == true && !verifying) SettingsHint(l.label("Installed and verified", "Установлено и проверено"))
+                if (!included) SettingsHint(LocalProblem.NOT_INCLUDED.text.text(l))
+                else if (found?.installed == true && !verifying) SettingsHint(l.label("Installed and verified", "Установлено и проверено"))
                 if (partial != null || found?.installed == true && !verifying)
                     StudyButton(if (partial == null) l.label("Remove", "Удалить") else l.label("Discard download", "Удалить загрузку"), { removeValue = spec },
                         tone = Tone.Quiet, compact = true, enabled = !busy && accelerationValue !is LocalAccelerationState.Preparing)
             }
         }
-        SettingsHint(l.label("Keep the app open while downloading. Interrupted downloads resume after a restart.", "Не закрывайте приложение во время загрузки. После прерывания загрузку можно продолжить."))
+        SettingsHint(l.label("Models come from Hugging Face, which sees your IP address. Keep the app open while downloading. Interrupted downloads resume after a restart.", "Модели загружаются с Hugging Face, и сайт увидит ваш IP-адрес. Не закрывайте приложение во время загрузки. После прерывания загрузку можно продолжить."))
         if (eligible) Block(spacing = 10.dp) {
             Text(l.label("Fast local feedback", "Быстрый локальный разбор"), style = StudyType.Strong, color = c.ink)
             when (val preparation = accelerationValue) {

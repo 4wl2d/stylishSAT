@@ -64,6 +64,12 @@ class CheckApkTest(unittest.TestCase):
         self.assertEqual((result['libraries'], result['currentClips'], result['examVersion'], result['bookVersion']), (2, 2, 8, 1))
         self.assertEqual(result['sha256'], sha256((self.folder / 'app.apk').read_bytes()).hexdigest())
 
+    def test_google_play_code_is_refused(self):
+        self.entries['classes.dex'] = b'Lcom/google/ai/edge/litertlm/Engine;'
+        self.verify()
+        self.entries['classes2.dex'] = b'Lcom/google/android/play/core/assetpacks/AssetPackManager;'
+        self.refused('classes2.dex: contains com/google/android/play')
+
     def test_native_libraries_need_16_kib_alignment(self):
         check_apk.verify_elf('good.so', elf(16384))
         check_apk.verify_elf('larger.so', elf(65536, offset=16384, address=65536))

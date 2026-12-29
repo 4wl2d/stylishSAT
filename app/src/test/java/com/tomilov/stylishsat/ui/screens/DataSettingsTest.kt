@@ -55,5 +55,6 @@ class DataSettingsTest {
         assertEquals("StylishSAT 0.7.0 (700)\nContent: exams v8, Free Roam v3\nAndroid 15 (API 35)\nWindow: 411 × 891 dp, compact",
             appDetails("0.7.0", 700, 8, 3, "15", 35, 411, 891))
         assertTrue(appDetails("0.7.0", 700, null, null, "15", 35, 900, 700).contains("Content: none"))
+        assertTrue(appDetails("0.7.0", 700, null, null, "15", 35, 900, 700, fdroid = true).startsWith("StylishSAT 0.7.0 (700), F-Droid\n"))
     }
 }

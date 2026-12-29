@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.net.toUri
+import com.tomilov.stylishsat.BuildConfig
 import com.tomilov.stylishsat.StudyUiState
 import com.tomilov.stylishsat.StudyViewModel
 import com.tomilov.stylishsat.domain.*
@@ -25,17 +26,19 @@ import com.tomilov.stylishsat.ui.theme.StudyType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The app's own licence first, then its libraries with the text they share, then speech recognition and the lessons. */
-internal val licenceFiles = listOf("StylishSAT-MIT", "components", "Apache-2.0", "whisper-LICENSE", "content-notices").map { "licenses/$it.txt" }
+/** The app's own licence first, then its libraries with the texts they use, then speech recognition and the lessons. */
+internal val licenceFiles = listOf("StylishSAT-MIT", "components", "Apache-2.0", "protobuf-LICENSE", "whisper-LICENSE", "content-notices").map { "licenses/$it.txt" }
 
 private const val REPOSITORY = "https://github.com/4wl2d/stylishSAT"
 internal const val LATEST_RELEASE = "$REPOSITORY/releases/latest"
 internal const val CHANGELOG = "$REPOSITORY/blob/main/CHANGELOG.md"
 internal const val NEW_ISSUE = "$REPOSITORY/issues/new/choose"
 
+private fun buildName(version: String, code: Long, fdroid: Boolean) = "StylishSAT $version ($code)" + if (fdroid) ", F-Droid" else ""
+
 /** What a problem report needs to name the build. Nothing here comes from the learner's records or identifies the device. */
-internal fun appDetails(version: String, code: Long, examPack: Int?, roamPack: Int?, android: String, api: Int, width: Int, height: Int): String = listOf(
-    "StylishSAT $version ($code)",
+internal fun appDetails(version: String, code: Long, examPack: Int?, roamPack: Int?, android: String, api: Int, width: Int, height: Int, fdroid: Boolean = false): String = listOf(
+    buildName(version, code, fdroid),
     "Content: " + listOfNotNull(examPack?.let { "exams v$it" }, roamPack?.let { "Free Roam v$it" }).joinToString(", ").ifEmpty { "none" },
     "Android $android (API $api)",
     "Window: $width × $height dp, " + (if (width < 600) "compact" else if (width < 840) "medium" else "expanded"),
@@ -52,6 +55,7 @@ internal fun AboutSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifie
     val app = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull() }
     val version = app?.versionName.orEmpty()
     val code = app?.let(PackageInfoCompat::getLongVersionCode) ?: 0
+    val fdroid = BuildConfig.EDITION == "fdroid"
     fun open(url: String) { linkFailed = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }.isFailure }
     SettingsSection(l.label("About", "О приложении"), modifier) {
         Text(l.label("Private by default. Answers, drafts, recordings and feedback stay on this device and are excluded from system backup. Text leaves only when you copy or share it, or export an encrypted file.",
@@ -60,6 +64,8 @@ internal fun AboutSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifie
         Text(l.label("Lessons and tasks are original AI-authored drafts, machine-validated. Expert editorial review and student testing are pending. Accuracy here is a training estimate, not an official SAT score or IELTS band. AI and external feedback never change keys, grades or mastery.",
             "Уроки и задания — оригинальные ИИ-черновики с машинной проверкой. Экспертная редактура и испытания с учениками ожидаются. Точность здесь — учебная оценка, не официальный SAT score или IELTS band. ИИ и внешние отзывы не меняют ключи, оценки и уровень навыков."),
             style = StudyType.Small, color = c.inkSoft)
+        SettingsHint(l.label("SAT is a trademark of the College Board. IELTS is owned by the British Council, IDP IELTS and Cambridge University Press & Assessment. None of them is affiliated with this app or endorses it.",
+            "SAT: товарный знак College Board. IELTS принадлежит British Council, IDP IELTS и Cambridge University Press & Assessment. Никто из них не связан с этим приложением и не одобрял его."))
         Column {
             AboutRow(l.label("Latest version ↗", "Последняя версия ↗")) { open(LATEST_RELEASE) }
             AboutRow(l.label("What's new ↗", "Что нового ↗")) { open(CHANGELOG) }
@@ -76,10 +82,10 @@ internal fun AboutSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifie
         SettingsHint(l.label("The app never looks for updates by itself. These links open in your browser.", "Приложение не проверяет обновления само. Ссылки открываются в браузере."))
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).tapSurface(RoundedCornerShape(12.dp), c.paper, onClickLabel = l.label("Copy app details", "Скопировать сведения о приложении")) {
             val details = appDetails(version, code, s.history.packFor(Exam.SAT)?.version, s.history.packFor(Exam.FREE_ROAM)?.version,
-                Build.VERSION.RELEASE, Build.VERSION.SDK_INT, window.width.value.toInt(), window.height.value.toInt())
+                Build.VERSION.RELEASE, Build.VERSION.SDK_INT, window.width.value.toInt(), window.height.value.toInt(), fdroid)
             if (copyText(context, "StylishSAT", details)) vm.notify("App details copied", "Сведения о приложении скопированы")
         }, verticalAlignment = Alignment.CenterVertically) {
-            Text("StylishSAT $version ($code)", Modifier.weight(1f), style = StudyType.Small, color = c.inkSoft)
+            Text(buildName(version, code, fdroid), Modifier.weight(1f), style = StudyType.Small, color = c.inkSoft)
             Text(l.label("Copy details", "Скопировать"), style = StudyType.Button.copy(fontSize = 14.sp), color = c.inkSoft)
         }
     }

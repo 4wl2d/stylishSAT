@@ -4,6 +4,15 @@ Versions follow the [version policy](docs/VERSIONING.md).
 
 ## Unreleased
 
+### New
+
+- An edition for F-Droid, built only from public source code. It has no local AI feedback. Transcription, prepared explanations and everything else are the same.
+
+### Changed
+
+- The app no longer contains Google Play and Play services libraries.
+- whisper.cpp is a Git submodule. Clone with `--recurse-submodules` to build the app.
+
 ## 0.7.0 — 2026-12-22
 
 ### New

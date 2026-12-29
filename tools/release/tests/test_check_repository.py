@@ -1,6 +1,7 @@
 import contextlib
 import io
 import os
+import subprocess
 import sys
 import unittest
 from unittest import mock
@@ -60,6 +61,13 @@ class CheckRepositoryTest(RepositoryTest):
         self.git('tag', '-a', 'v0.7.0', '-m', '0.7.0')
         self.assertIn('Tag does not match', self.check(ref='refs/tags/v0.7.0'))
 
+    def test_a_release_needs_store_notes_in_both_languages(self):
+        self.release('0.6.0', 13, tag=False)
+        self.assertEqual(self.check('--release'), '')
+        self.git('rm', '-q', 'fastlane/metadata/android/ru/changelogs/13.txt')
+        self.assertEqual(self.check(), '')
+        self.assertEqual(self.check('--release'), 'F-Droid shows no release notes without fastlane/metadata/android/ru/changelogs/13.txt\n')
+
     def test_the_changelog_needs_the_release_heading(self):
         self.release('0.6.0', 13)
         self.write('CHANGELOG.md', '# Changelog\n\n## Unreleased\n')
@@ -79,6 +87,14 @@ class CheckRepositoryTest(RepositoryTest):
         self.write('version.properties', 'versionName=0.6.0\nversionCode=13\n')
         self.commit()
         self.assertIn('Prohibited U+00B7 in path', self.check())
+
+    def test_the_files_of_a_submodule_belong_to_another_project(self):
+        self.release('0.6.0', 13)
+        library = self.write('library/notes.txt', chr(0xB7)).parent
+        for command in (('init', '-q'), ('add', '-A'), ('commit', '-qm', 'Library')):
+            subprocess.run(['git', '-C', library, *command], check=True)
+        self.commit()
+        self.assertEqual(self.check(), '')
 
     def test_release_numbers_stay_out_of_the_readmes(self):
         self.release('0.6.0', 13)

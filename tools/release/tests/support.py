@@ -43,6 +43,8 @@ class RepositoryTest(unittest.TestCase):
 
     def release(self, name, code, tag=True):
         self.write('version.properties', f'versionName={name}\nversionCode={code}\n')
+        for language in ('en-US', 'ru'):
+            self.write(f'fastlane/metadata/android/{language}/changelogs/{code}.txt', 'Notes\n')
         self.write('CHANGELOG.md', f'# Changelog\n\n## {name} \u2014 2026-01-01\n')
         self.commit()
         if tag:

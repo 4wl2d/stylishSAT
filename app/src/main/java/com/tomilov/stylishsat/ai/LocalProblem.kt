@@ -6,6 +6,8 @@ import com.tomilov.stylishsat.domain.LocalizedText
 enum class LocalProblem(val text: LocalizedText) {
     UNSUPPORTED_DEVICE(LocalizedText("Local AI needs a device with ARM64 and 8 GB+ RAM. Everything else works here.",
         "Для локального ИИ нужно устройство с ARM64 и 8+ ГБ RAM. Всё остальное здесь работает.")),
+    NOT_INCLUDED(LocalizedText("The F-Droid version has no local AI feedback. Use the prepared explanation or ChatGPT.",
+        "В версии из F-Droid нет разбора с локальным ИИ. Используйте готовый разбор или ChatGPT.")),
     MODEL_MISSING(LocalizedText("The model is not downloaded yet. You can get it in Settings.",
         "Модель ещё не скачана. Её можно загрузить в настройках.")),
     LOW_MEMORY(LocalizedText("Not enough free memory. Close other apps and try again.",

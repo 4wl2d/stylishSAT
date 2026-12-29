@@ -48,6 +48,12 @@ def verify(path):
                 verify_elf(name, data)
                 require(home == b"/" or home not in data, f"{name}: local build path in release")
 
+            # F-Droid refuses these proprietary libraries. They came in through other dependencies before.
+            if name.endswith(".dex"):
+                code = apk.read(name)
+                for package in (b"Lcom/google/android/gms/", b"Lcom/google/android/play/"):
+                    require(package not in code, f"{name}: contains {package[1:-1].decode()}")
+
         def checked(asset, digest=None):
             raw = apk.read("assets/" + asset)
             expected = digest or sha256((ASSETS / asset).read_bytes()).hexdigest()
