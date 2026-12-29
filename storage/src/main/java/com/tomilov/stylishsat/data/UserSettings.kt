@@ -54,6 +54,8 @@ data class Settings(
     val lastExportAnswers: Int = 0,
     /** When the learner last closed the reminder to keep a copy. */
     val exportHintClosedAt: Long? = null,
+    /** Whether the app may look for updates on GitHub. Null until the learner has answered, which allows nothing. */
+    val checkUpdates: Boolean? = null,
 )
 
 interface SettingsStore {
@@ -84,6 +86,7 @@ class UserSettings(private val context: Context) : SettingsStore {
     private val readLessonsKey = stringSetPreferencesKey("read_lessons")
     private val lastExportAnswersKey = intPreferencesKey("last_export_answers")
     private val exportHintKey = longPreferencesKey("export_hint_closed_at")
+    private val checkUpdatesKey = booleanPreferencesKey("check_updates")
 
     // The study history does not depend on these preferences, so a file that cannot be read must not close the app either.
     override val flow = context.studySettings.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }.map(::read)
@@ -112,6 +115,7 @@ class UserSettings(private val context: Context) : SettingsStore {
         readLessons = it[readLessonsKey].orEmpty(),
         lastExportAnswers = it[lastExportAnswersKey] ?: 0,
         exportHintClosedAt = it[exportHintKey],
+        checkUpdates = it[checkUpdatesKey],
     )
 
     private fun MutablePreferences.write(value: Settings) {
@@ -127,5 +131,6 @@ class UserSettings(private val context: Context) : SettingsStore {
         this[readLessonsKey] = value.readLessons
         this[lastExportAnswersKey] = value.lastExportAnswers
         value.exportHintClosedAt?.let { this[exportHintKey] = it } ?: remove(exportHintKey)
+        value.checkUpdates?.let { this[checkUpdatesKey] = it } ?: remove(checkUpdatesKey)
     }
 }

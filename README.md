@@ -36,7 +36,7 @@ You can change modes at any time. Each one keeps its own goals, drafts, answers 
 
 ## Before you install
 
-- **Your work stays on your device.** The app has no analytics or automatic cloud sync. It goes online only to download a model you ask for, and nothing reaches another service unless you copy or share it.
+- **Your work stays on your device.** The app has no analytics or automatic cloud sync. It goes online only to download a model you ask for and, if you allow it, to look for a new version on GitHub. Nothing reaches another service unless you copy or share it.
 - **AI is optional.** Everything above works without it. On [compatible devices](docs/INSTALL.md#optional-local-ai) you can download models that comment on answers and transcribe speech. They run on the device and cannot change answer keys, grades or progress.
 - **This is practice, not a score prediction.** The app checks closed questions against fixed keys. Writing and speaking are for self-review. [Practice materials](docs/CONTENT.md) are AI-assisted drafts with synthetic audio, and expert review and student testing are pending. There are no calibrated SAT scores, IELTS bands or pronunciation grades.
 
@@ -74,7 +74,7 @@ Answer two different questions in a scene correctly without hints to add a phras
 
 ## Keep your progress
 
-Removing the app deletes everything it saved. Before changing devices or uninstalling, export an encrypted backup from **Settings → Your data** and keep the file and passphrase safe. On the new device, restore it on the first page. To update, install the new APK over the old one.
+Removing the app deletes everything it saved. Before changing devices or uninstalling, export an encrypted backup from **Settings → Your data** and keep the file and passphrase safe. On the new device, restore it on the first page. To update, allow it in **Settings → App updates** or install the new APK over the old one.
 
 Found a mistake in a question or have an idea? [Open an issue](https://github.com/4wl2d/stylishSAT/issues/new/choose) in English or Russian.
 

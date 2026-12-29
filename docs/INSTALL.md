@@ -22,7 +22,9 @@ Speaking also supports manual transcripts. Microphone permission is needed only 
 
 Install a newer official release over the previous official release to retain data. Official releases use the same signing certificate and increasing versionCode.
 
-If you also use the F-Droid app, it can offer its edition over the main APK from GitHub, because both have the same signature. Your data would stay, but local AI feedback would be gone. To keep it, decline that update in F-Droid.
+You can do this from the app. Allow it once in Settings → App updates, and a banner at the top of Settings appears when a new version is out. Tap Install there. The first time, Android asks you to allow installs from StylishSAT. The app closes during the installation, then you can open it again. See [privacy](PRIVACY.md) for what this sends. Versions up to 0.7 do not have this feature.
+
+The app always updates to its own edition. If you also use the F-Droid app, it can offer its edition over the main APK from GitHub, because both have the same signature. Your data would stay, but local AI feedback would be gone. To keep it, decline that update in F-Droid.
 
 Older local debug/draft APKs use another key and cannot be updated in place with an official release. Do not uninstall a draft containing data you need: uninstalling deletes progress, drafts, recordings and models, and 0.4.0 and earlier have no backup/export feature. Keep it and install the public release on another device or Android user profile.
 

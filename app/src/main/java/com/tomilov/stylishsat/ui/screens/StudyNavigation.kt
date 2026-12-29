@@ -5,10 +5,12 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
@@ -17,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -46,7 +49,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun TopBar(s: StudyUiState, onStreak: () -> Unit, onSettings: () -> Unit, select: (Exam) -> Unit) {
+internal fun TopBar(s: StudyUiState, updateFound: Boolean, onStreak: () -> Unit, onSettings: () -> Unit, select: (Exam) -> Unit) {
     val l = s.language
     val c = Study.colors
     val rhythm = rememberRhythm(s)
@@ -82,7 +85,10 @@ internal fun TopBar(s: StudyUiState, onStreak: () -> Unit, onSettings: () -> Uni
             GlyphIcon(Glyph.Flame, size = 18.dp, filled = rhythm.streak > 0, tint = ink)
             Text("${rhythm.streak}", style = StudyType.Mono.copy(fontSize = 15.sp), color = ink)
         }
-        GlyphButton(Glyph.Settings, l.label("Settings", "Настройки"), onSettings)
+        Box {
+            GlyphButton(Glyph.Settings, if (updateFound) l.label("Settings, update available", "Настройки, есть обновление") else l.label("Settings", "Настройки"), onSettings)
+            if (updateFound) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).popIn(300, 0.3f).size(12.dp).clip(CircleShape).background(c.marker).border(1.5.dp, c.ink, CircleShape))
+        }
     }
 }
 

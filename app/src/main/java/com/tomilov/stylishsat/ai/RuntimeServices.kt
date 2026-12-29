@@ -9,6 +9,7 @@ import com.tomilov.stylishsat.speech.RecordingStore
 import com.tomilov.stylishsat.speech.SpeakingRecorder
 import com.tomilov.stylishsat.speech.SystemSoundFocus
 import com.tomilov.stylishsat.speech.WhisperSpeechTranscriber
+import com.tomilov.stylishsat.update.AppUpdates
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -69,6 +70,7 @@ class RuntimeServices private constructor(context: Context) {
     val recorder = SpeakingRecorder(appContext, scope, recordings)
     val speechTranscriber = WhisperSpeechTranscriber(appContext, downloads)
     val playback = RecordingPlayback()
+    val updates = AppUpdates.create(appContext, scope)
 
     init {
         PlaybackSlot.focus = SystemSoundFocus(appContext)

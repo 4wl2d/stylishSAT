@@ -23,6 +23,7 @@ import com.tomilov.stylishsat.data.TextSize
 import com.tomilov.stylishsat.data.ThemeChoice
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
+import com.tomilov.stylishsat.ui.theme.LocalReducedMotion
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyType
 import com.tomilov.stylishsat.ui.theme.rememberSystemAnimationsOff
@@ -31,14 +32,17 @@ import com.tomilov.stylishsat.ui.theme.rememberSystemAnimationsOff
 fun SettingsScreen(s: StudyUiState, vm: StudyViewModel, back: () -> Unit) {
     val l = s.language
     val c = Study.colors
+    val scroll = rememberScrollState()
+    val reduced = LocalReducedMotion.current
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphButton(Glyph.ArrowLeft, l.label("Back", "Назад"), back)
             Spacer(Modifier.width(4.dp))
             Text(l.label("Settings", "Настройки"), style = StudyType.Title, color = c.ink)
         }
-        Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()
+        Column(Modifier.fillMaxSize().imePadding().verticalScroll(scroll).navigationBarsPadding()
             .padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(34.dp)) {
+            UpdateBanner(s, vm, Modifier.rise(0))
             if (s.exam.isExam) ProfileSection(s, vm, Modifier.rise(0))
             else SettingsSection(l.label("Free Roam: minutes a day", "Free Roam: минут в день"), Modifier.rise(0)) {
                 Segmented(listOf(5, 10, 15, 20).map { it to "$it" }, s.profile.dailyMinutes, { value ->
@@ -57,6 +61,7 @@ fun SettingsScreen(s: StudyUiState, vm: StudyViewModel, back: () -> Unit) {
             ContentSection(s, vm, Modifier.rise(4))
             RecordingsSection(s, vm)
             DataSection(s, vm)
+            UpdatesSection(s, vm, showBanner = { if (reduced) scroll.scrollTo(0) else scroll.animateScrollTo(0) })
             AboutSection(s, vm, Modifier.rise(5))
         }
     }

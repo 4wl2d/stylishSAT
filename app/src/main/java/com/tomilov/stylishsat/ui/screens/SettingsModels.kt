@@ -115,8 +115,7 @@ internal fun ModelsSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifi
     meteredValue?.let { spec ->
         val left = sizeText(spec.sizeBytes - (files?.get(spec.id)?.partialBytes ?: 0), l)
         ConfirmDialog(l.label("Download $left now?", "Скачать $left сейчас?"),
-            l.label("You are on mobile data or on Wi-Fi with a data limit.", "Сейчас используется мобильный интернет или Wi-Fi с лимитом трафика."),
-            l.label("Download", "Скачать"), l, { meteredValue = null }) { downloads.start(spec) }
+            meteredText(l), l.label("Download", "Скачать"), l, { meteredValue = null }) { downloads.start(spec) }
     }
     removeValue?.let { spec ->
         val found = files?.get(spec.id)
@@ -132,6 +131,8 @@ internal fun ModelsSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifi
         }
     }
 }
+
+internal fun meteredText(l: Language) = l.label("You are on mobile data or on Wi-Fi with a data limit.", "Сейчас используется мобильный интернет или Wi-Fi с лимитом трафика.")
 
 /** A question before something that costs data or cannot be undone. The text names the consequence. */
 @Composable

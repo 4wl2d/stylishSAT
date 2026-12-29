@@ -45,7 +45,7 @@ else:
     print('Verifies\\nV3.0 Signer: certificate SHA-256 digest: ' + os.environ['FAKE_CERTIFICATE'])
 '''
 AAPT2 = '''#!/usr/bin/env python3
-print("package: name='com.tomilov.stylishsat' versionCode='15' versionName='0.7.0'")
+print("package: name='com.tomilov.stylishsat' versionCode='15' versionName='0.7.0'\\nminSdkVersion:'29'\\ntargetSdkVersion:'37'")
 '''
 
 
@@ -103,8 +103,8 @@ class PackageReleaseTest(RepositoryTest):
                          ''.join(f'{sha256(apk).hexdigest()}  {name}\n' for apk, name in zip((github, fdroid), names)))
         provenance = json.loads((out / 'provenance.json').read_text())
         commit = self.git('rev-parse', 'HEAD').strip()
-        self.assertEqual((provenance['versionName'], provenance['versionCode'], provenance['commit']),
-                         ('0.7.0', 15, commit))
+        self.assertEqual((provenance['versionName'], provenance['versionCode'], provenance['commit'], provenance['minSdk']),
+                         ('0.7.0', 15, commit, 29))
         for entry, apk, name in ((provenance, github, names[0]), (provenance['fdroid'], fdroid, names[1])):
             self.assertEqual((entry['apk'], entry['bytes'], entry['sha256']), (name, len(apk), sha256(apk).hexdigest()))
             self.assertIn(CERTIFICATE_SHA256, entry['signature'])

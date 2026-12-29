@@ -2,7 +2,18 @@
 
 No account, advertising, analytics or automatic cloud sync. Responses, progress, drafts, recordings and models stay in app-private storage. System backup/device transfer are disabled for this data.
 
-Internet permission supports optional model downloads from configured Hugging Face sources. Providers receive normal download-request metadata. The app validates pinned sizes and SHA-256 hashes. Local AI does not upload answers. Before a download the app looks at the type of connection, only to ask you first when it is mobile data or limited Wi-Fi. Links in Settings → About open in your browser.
+The app uses the internet for two things, and only if you ask for them: optional models and updates. Before a download it looks at the type of connection, only to ask you first when it is mobile data or limited Wi-Fi. Hugging Face and GitHub see the same name from every copy of the app, StylishSAT, instead of your phone model and Android version. Links open in your browser.
+
+**Models.** When you tap Get, the app downloads a model from Hugging Face and checks its pinned size and SHA-256 hash. Hugging Face receives the usual details of a download, such as your IP address and the file requested. Local AI does not upload answers.
+
+**Updates.** The app never looks for a new version until you allow it in Settings → App updates. After that:
+
+- It reads one small file, provenance.json, from the latest release of this project on GitHub, once a day while the app is open and whenever you tap Check now. Without a connection it tries again later.
+- It downloads the new APK only when you tap Install, checks its size and SHA-256 hash, and passes it to Android. Android asks you before installing and accepts only a file signed with the same key as the installed app. The permission to install packages serves nothing else.
+- GitHub sees your IP address, the time and the file requested. Nothing about you, your answers or your installed version is sent.
+- These files come straight from the developer. If you use F-Droid, they bypass the checks that F-Droid makes on the versions it publishes.
+
+Turn the setting off to stop the checks and delete anything already downloaded. A copy signed with another key, such as a debug build, never checks at all.
 
 Microphone access is optional. You can enter a transcript manually. Settings lists your recordings. You can save a copy of one to a place you choose, or delete it.
 

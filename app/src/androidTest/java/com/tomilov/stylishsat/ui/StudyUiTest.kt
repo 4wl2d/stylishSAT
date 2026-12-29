@@ -23,6 +23,7 @@ import com.tomilov.stylishsat.data.*
 import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.screens.StudyApp
 import com.tomilov.stylishsat.ui.theme.StylishSATTheme
+import com.tomilov.stylishsat.update.AppUpdates
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,12 +56,12 @@ abstract class StudyUiTest {
 
     /** [size] draws the app as if in a window of that size, scaled to fit the test device. [seed] fills the store before the first load. */
     protected fun open(initial: Settings = Settings(Exam.SAT, Language.EN, onboarded = true, reduceMotion = true), dark: Boolean = false, scale: Float = 1f,
-        size: DpSize? = null, clock: Clock? = null, seed: suspend (StudyDatabase) -> Unit = {}) {
+        size: DpSize? = null, clock: Clock? = null, updates: AppUpdates? = null, seed: suspend (StudyDatabase) -> Unit = {}) {
         settings = MemorySettings(initial)
         val app = compose.activity.application
         db = Room.inMemoryDatabaseBuilder(app, StudyDatabase::class.java).build()
         runBlocking { seed(db) }
-        compose.runOnUiThread { vm = StudyViewModel(app, db, settings, clock) }
+        compose.runOnUiThread { vm = StudyViewModel(app, db, settings, clock, updates) }
         show(dark, scale, size)
         compose.waitUntil(90_000) { !state.loading }
         assertNull(state.error)
