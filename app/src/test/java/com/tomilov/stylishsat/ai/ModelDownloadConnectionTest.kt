@@ -266,6 +266,15 @@ class ModelDownloadConnectionTest {
         assertTrue(full.neededBytes > bytes.size)
     }
 
+    @Test fun anUpdateLeavesRoomForAndroidsOwnCopy() = runDownload { root, scope ->
+        // Enough for the file, not for the file and what has to stay free.
+        val tight = ModelDownloadManager(root, scope, { 300_000_000 }, reserve = { it.sizeBytes + 512_000_000 }) { error("No network expected") }
+        tight.start(spec)
+        val failed = terminal(tight) as DownloadState.Failed
+        assertEquals(DownloadProblem.STORAGE, failed.problem)
+        assertEquals(512_000_000L + 2 * bytes.size, failed.neededBytes)
+    }
+
     @Test fun removingAModelDeletesOnlyItsFilesAndTheNextDownloadStartsOver() = runDownload { dir, scope ->
         val names = listOf("", ".part", ".sha256", ".sha256.part").map { spec.fileName + it }
         names.forEach { File(dir, it).writeText("old") }

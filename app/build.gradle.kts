@@ -31,7 +31,11 @@ android {
         versionName = releaseVersion.getProperty("versionName")
         // Names the exact runtime in GPU readiness receipts and evaluation reports.
         buildConfigField("String", "LITERT_LM_VERSION", "\"${libs.versions.liteRtLm.get()}\"")
+        // Signs the APKs on GitHub. A copy signed with another key is never offered an update from there.
+        // The property lets a test build signed with a disposable key go through a whole update.
+        val releaseCertificate = providers.gradleProperty("releaseCertificate").orElse("c51f1787d42609ce87844064db0dfd2fd4f7de21911b57510e841c8295e1f625")
         buildConfigField("String", "EDITION", "\"$edition\"")
+        buildConfigField("String", "RELEASE_CERTIFICATE", "\"${releaseCertificate.get()}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -35,6 +35,7 @@ internal fun AndroidIntegration(s: StudyUiState, vm: StudyViewModel) {
     }
     LaunchedEffect(settings.reminderMinute, settings.language) { Reminder.schedule(context, settings) }
     LifecycleResumeEffect(Unit) { Reminder.dismiss(context); onPauseOrDispose {} }
+    LifecycleResumeEffect(settings.checkUpdates) { if (settings.checkUpdates == true) vm.updates.checkIfDue(); onPauseOrDispose {} }
     // Drafts change with every pause in typing. Only a day that was not known yet is worth another look.
     val workDays = remember(s.drafts) { s.drafts.values.openTime().flatMapTo(hashSetOf()) { it.keys } }
     val courseDays = remember(s.courseProgress) { s.courseProgress.values.flatMapTo(hashSetOf()) { it.studiedOn } }

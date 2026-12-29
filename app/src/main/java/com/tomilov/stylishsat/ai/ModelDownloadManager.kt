@@ -48,6 +48,9 @@ private fun meteredNetwork(context: Context): Boolean {
     return connectivity.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == false
 }
 
+/** Android's own name for the client would tell the server the phone's model and system version. */
+internal fun openNeutral(url: URL): HttpURLConnection = (url.openConnection() as HttpURLConnection).apply { setRequestProperty("User-Agent", "StylishSAT") }
+
 private class DownloadException(val problem: DownloadProblem, message: String, val neededBytes: Long = 0, val freeBytes: Long = 0) : IOException(message)
 
 /** Files stay private and excluded from backup. A .part file is never usable as a model. */
@@ -59,11 +62,12 @@ class ModelDownloadManager internal constructor(
     /** True when downloading may use up a data plan. */
     val metered: () -> Boolean = { false },
     private val retryDelayMillis: Long = 2_000,
+    /** What has to stay free besides the file itself. */
+    private val reserve: (ModelSpec) -> Long = { SPACE_RESERVE },
     private val connectionFactory: (URL) -> HttpURLConnection,
 ) {
-    constructor(context: Context, scope: CoroutineScope) : this(
-        File(context.noBackupFilesDir, "models"), scope, metered = { meteredNetwork(context) }, connectionFactory = { it.openConnection() as HttpURLConnection },
-    )
+    constructor(context: Context, scope: CoroutineScope, directory: File = File(context.noBackupFilesDir, "models"), reserve: (ModelSpec) -> Long = { SPACE_RESERVE }) :
+        this(directory, scope, metered = { meteredNetwork(context) }, reserve = reserve, connectionFactory = ::openNeutral)
     private val mutableState = MutableStateFlow<DownloadState>(DownloadState.Idle)
     val state: StateFlow<DownloadState> = mutableState.asStateFlow()
     private val installMutex = Mutex()
@@ -116,7 +120,7 @@ class ModelDownloadManager internal constructor(
         val message = error.message ?: "Download failed. Resume to retry."
         return when {
             error is DownloadException -> DownloadState.Failed(spec.id, message, error.problem, error.neededBytes, error.freeBytes)
-            "ENOSPC" in message -> DownloadState.Failed(spec.id, message, DownloadProblem.STORAGE, spec.sizeBytes - partialBytes(spec) + SPACE_RESERVE, available(directory))
+            "ENOSPC" in message -> DownloadState.Failed(spec.id, message, DownloadProblem.STORAGE, spec.sizeBytes - partialBytes(spec) + reserve(spec), available(directory))
             error is IOException -> DownloadState.Failed(spec.id, message, DownloadProblem.NO_CONNECTION)
             else -> DownloadState.Failed(spec.id, message, DownloadProblem.SERVER)
         }
@@ -133,7 +137,7 @@ class ModelDownloadManager internal constructor(
             directory.mkdirs()
             val part = partFile(spec)
             require(source.canonicalFile != part.canonicalFile) { "Choose a source outside the installer staging file" }
-            if (available(directory) < spec.sizeBytes + SPACE_RESERVE) throw IOException("Not enough free storage")
+            if (available(directory) < spec.sizeBytes + reserve(spec)) throw IOException("Not enough free storage")
             source.inputStream().use { input ->
                 part.outputStream().use { output ->
                     val buffer = ByteArray(BUFFER_SIZE)
@@ -186,7 +190,7 @@ class ModelDownloadManager internal constructor(
 
     private suspend fun transfer(spec: ModelSpec, part: File, receiving: () -> Unit) {
         var offset = part.length()
-        val needed = spec.sizeBytes - offset + SPACE_RESERVE
+        val needed = spec.sizeBytes - offset + reserve(spec)
         val free = available(directory)
         if (free < needed) throw DownloadException(DownloadProblem.STORAGE, "Not enough free storage for ${spec.name}; free space and resume.", needed, free)
         mutableState.value = DownloadState.Downloading(spec.id, offset, spec.sizeBytes)
@@ -298,7 +302,7 @@ class ModelDownloadManager internal constructor(
 
     companion object {
         private const val BUFFER_SIZE = 256 * 1024
-        private const val SPACE_RESERVE = 256L * 1024 * 1024
+        internal const val SPACE_RESERVE = 256L * 1024 * 1024
         private const val MAX_RETRIES = 3
         internal fun validateRange(header: String?, offset: Long, expectedSize: Long) {
             val match = Regex("bytes (\\d+)-(\\d+)/(\\d+)").matchEntire(header.orEmpty())

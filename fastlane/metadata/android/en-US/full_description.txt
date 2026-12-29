@@ -18,7 +18,7 @@ Practise everyday English or prepare for the SAT or IELTS Academic. Lessons, aud
 <b>Your work stays on your device</b>
 Answers, drafts and recordings are stored only in the app. You can export them to an encrypted file and restore them on another device.
 
-The app goes online only to download an optional speech recognition model from Hugging Face, and only if you ask for it.
+The app goes online for two things, and only if you ask for them: to download an optional speech recognition model from Hugging Face, and to look for new versions on GitHub. Checking for updates is off until you allow it.
 
 If you want another opinion on an answer, the app can prepare a question for ChatGPT. You see the text first, then copy or share it yourself.
 

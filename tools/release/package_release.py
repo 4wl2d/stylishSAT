@@ -82,7 +82,7 @@ def main():
                 '--out', output_apk, input_apk)
 
         def package(edition, apk):
-            """Test, build, sign and check one edition. Returns its entry for provenance.json."""
+            """Test, build, sign and check one edition. Returns its entry for provenance.json and its minimum Android API."""
             run('./gradlew', ':app:testReleaseUnitTest', ':app:lintRelease', ':storage:lintRelease', ':app:assembleRelease',
                 ':app:assembleReleaseAndroidTest', '-PtestBuildType=release', f'-Pedition={edition}', '--no-build-cache',
                 '--max-workers=2', '--console=plain', cwd=source)
@@ -106,13 +106,15 @@ def main():
             shutil.copy(source / 'app/build/reports/lint-results-release.xml', validation / 'lint.xml')
             shutil.copy(source / 'storage/build/reports/lint-results-release.xml', validation / 'storage-lint.xml')
             digest, unsigned_digest = (hashlib.sha256(p.read_bytes()).hexdigest() for p in (apk, unsigned))
-            return dict(apk=apk.name, bytes=apk.stat().st_size, sha256=digest, unsignedSha256=unsigned_digest, signature=signature)
+            return (dict(apk=apk.name, bytes=apk.stat().st_size, sha256=digest, unsignedSha256=unsigned_digest, signature=signature),
+                    int(re.search(r"^(?:minSdk|sdk)Version:'(\d+)'", metadata, re.M)[1]))
 
-        github = package('github', out / f'stylishsat-{name}.apk')
-        fdroid = package('fdroid', out / f'stylishsat-{name}-fdroid.apk')
+        github, min_sdk = package('github', out / f'stylishsat-{name}.apk')
+        fdroid, _ = package('fdroid', out / f'stylishsat-{name}-fdroid.apk')
         shutil.copy(source / 'build/content-validation.json', out / 'validation/content.json')
         (out / 'SHA256SUMS').write_text(''.join(f"{a['sha256']}  {a['apk']}\n" for a in (github, fdroid)))
-        (out / 'provenance.json').write_text(json.dumps(dict(versionName=name, versionCode=code,
+        # Installed apps read this file to find an update, so its keys may be added to but never renamed or removed.
+        (out / 'provenance.json').write_text(json.dumps(dict(versionName=name, versionCode=code, minSdk=min_sdk,
             commit=commit, **github, fdroid=fdroid, source='git archive HEAD; no ignored or untracked build inputs'), indent=2)+'\n')
         recipe = (source / 'tools/release/fdroid/com.tomilov.stylishsat.yml').read_text()
         for field, value in dict(VERSION_NAME=name, VERSION_CODE=str(code), COMMIT=commit).items():

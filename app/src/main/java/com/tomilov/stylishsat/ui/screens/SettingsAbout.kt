@@ -23,16 +23,20 @@ import com.tomilov.stylishsat.domain.*
 import com.tomilov.stylishsat.ui.components.*
 import com.tomilov.stylishsat.ui.theme.Study
 import com.tomilov.stylishsat.ui.theme.StudyType
+import com.tomilov.stylishsat.update.REPOSITORY
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** The app's own licence first, then its libraries with the texts they use, then speech recognition and the lessons. */
 internal val licenceFiles = listOf("StylishSAT-MIT", "components", "Apache-2.0", "protobuf-LICENSE", "whisper-LICENSE", "content-notices").map { "licenses/$it.txt" }
 
-private const val REPOSITORY = "https://github.com/4wl2d/stylishSAT"
 internal const val LATEST_RELEASE = "$REPOSITORY/releases/latest"
 internal const val CHANGELOG = "$REPOSITORY/blob/main/CHANGELOG.md"
 internal const val NEW_ISSUE = "$REPOSITORY/issues/new/choose"
+
+internal fun openLink(context: Context, url: String): Boolean = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }.isSuccess
+
+internal fun linkFailure(l: Language) = l.label("The link could not be opened. Check your browser and connection.", "Ссылка не открылась. Проверьте браузер и подключение.")
 
 private fun buildName(version: String, code: Long, fdroid: Boolean) = "StylishSAT $version ($code)" + if (fdroid) ", F-Droid" else ""
 
@@ -56,7 +60,7 @@ internal fun AboutSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifie
     val version = app?.versionName.orEmpty()
     val code = app?.let(PackageInfoCompat::getLongVersionCode) ?: 0
     val fdroid = BuildConfig.EDITION == "fdroid"
-    fun open(url: String) { linkFailed = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }.isFailure }
+    fun open(url: String) { linkFailed = !openLink(context, url) }
     SettingsSection(l.label("About", "О приложении"), modifier) {
         Text(l.label("Private by default. Answers, drafts, recordings and feedback stay on this device and are excluded from system backup. Text leaves only when you copy or share it, or export an encrypted file.",
             "Данные остаются на устройстве. Ответы, черновики, записи и отзывы исключены из системной резервной копии. Текст передаётся только когда вы копируете его, делитесь им или экспортируете зашифрованный файл."),
@@ -77,9 +81,9 @@ internal fun AboutSection(s: StudyUiState, vm: StudyViewModel, modifier: Modifie
             }
             Hairline()
         }
-        if (linkFailed) Text(l.label("The link could not be opened. Check your browser and connection.", "Ссылка не открылась. Проверьте браузер и подключение."),
-            style = StudyType.Small, color = c.bad)
-        SettingsHint(l.label("The app never looks for updates by itself. These links open in your browser.", "Приложение не проверяет обновления само. Ссылки открываются в браузере."))
+        if (linkFailed) Text(linkFailure(l), style = StudyType.Small, color = c.bad)
+        SettingsHint(l.label("These links open in your browser. The app looks for updates itself only if you allow it under App updates.",
+            "Ссылки открываются в браузере. Само приложение ищет обновления, только если вы разрешили это в разделе «Обновления приложения»."))
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).tapSurface(RoundedCornerShape(12.dp), c.paper, onClickLabel = l.label("Copy app details", "Скопировать сведения о приложении")) {
             val details = appDetails(version, code, s.history.packFor(Exam.SAT)?.version, s.history.packFor(Exam.FREE_ROAM)?.version,
                 Build.VERSION.RELEASE, Build.VERSION.SDK_INT, window.width.value.toInt(), window.height.value.toInt(), fdroid)

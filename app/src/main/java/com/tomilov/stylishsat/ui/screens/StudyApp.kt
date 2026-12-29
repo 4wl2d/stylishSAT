@@ -57,6 +57,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 fun Language.label(en: String, ru: String) = if (this == Language.RU) ru else en
@@ -209,6 +210,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
     }
     fun closeNotebook() { notebookOpen = false; pages.removeState(pageKey(Page(Screen.Notebook))) }
     fun closeSettings() { settingsOpen = false; pages.removeState(pageKey(Page(Screen.Settings))) }
+    val updateFound = remember(vm) { vm.updates.state.map { it.release != null } }.collectAsStateWithLifecycle(false).value && s.settings.checkUpdates == true
     val back = rememberBackGesture()
     PredictiveBack(back, Screen.Session, screen == Screen.Session) { practice = false }
     BackHandler(screen == Screen.Paper) { closePaper() }
@@ -261,7 +263,7 @@ private fun StudyShell(s: StudyUiState, vm: StudyViewModel, shortcuts: ShortcutI
                             tab = chosen
                         }
                     }) {
-                        TopBar(s, onStreak = { tab = Tab.Progress }, onSettings = { settingsOpen = true }) { mode ->
+                        TopBar(s, updateFound, onStreak = { tab = Tab.Progress }, onSettings = { settingsOpen = true }) { mode ->
                             if (mode != s.exam) { tab = Tab.Today; vm.selectExam(mode) }
                         }
                         AnimatedContent(tab, Modifier.weight(1f), transitionSpec = { tabTransition(reduced, rtl) }, label = "tab") { shown ->

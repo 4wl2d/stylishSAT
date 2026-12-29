@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import com.tomilov.stylishsat.data.*
 import com.tomilov.stylishsat.domain.*
+import com.tomilov.stylishsat.update.AppUpdates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -24,8 +25,9 @@ import java.time.LocalDate
 import java.time.Clock
 import java.util.UUID
 
-class StudyViewModel @JvmOverloads constructor(application: Application, databaseOverride: StudyDatabase? = null, settingsOverride: SettingsStore? = null, private val clockOverride: Clock? = null) : AndroidViewModel(application) {
+class StudyViewModel @JvmOverloads constructor(application: Application, databaseOverride: StudyDatabase? = null, settingsOverride: SettingsStore? = null, private val clockOverride: Clock? = null, updatesOverride: AppUpdates? = null) : AndroidViewModel(application) {
     val runtime = com.tomilov.stylishsat.ai.RuntimeServices.get(application)
+    val updates = updatesOverride ?: runtime.updates
     val database = databaseOverride ?: StudyDatabase.get(application)
     val contentRepository = ContentRepository(application, database)
     private val settings: SettingsStore = settingsOverride ?: UserSettings(application)
@@ -140,6 +142,11 @@ class StudyViewModel @JvmOverloads constructor(application: Application, databas
     fun changeSettings(change: (Settings) -> Settings) {
         mutableState.update { it.copy(settings = change(it.settings)) }
         writer.setting { settings.update(change) }
+    }
+    /** The learner's own choice. Off also deletes what was found and downloaded. */
+    fun allowUpdates(allowed: Boolean) {
+        changeSettings { it.copy(checkUpdates = allowed) }
+        if (allowed) updates.check() else updates.forget()
     }
     private fun exported(status: BackupStatus.Exported, at: Long, announce: Boolean) {
         changeSettings { it.copy(lastExportAt = at, lastExportAnswers = status.answers) }

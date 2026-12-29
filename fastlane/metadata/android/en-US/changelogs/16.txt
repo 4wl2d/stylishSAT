@@ -1,0 +1,1 @@
+Update from inside the app: allow it in Settings, App updates, and a banner tells you when GitHub has a new version. It is off until you allow it. These files come straight from the developer and skip F-Droid's checks.

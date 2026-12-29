@@ -1,8 +1,8 @@
 AntiFeatures:
   NonFreeNet:
     en-US: The optional speech recognition model is downloaded from Hugging Face when
-      the user asks for it. After an answer the user can copy or share a prompt for
-      ChatGPT.
+      the user asks for it. Optional update checks, off until the user allows them,
+      use GitHub. After an answer the user can copy or share a prompt for ChatGPT.
 Categories:
   - Science & Education
 License: MIT

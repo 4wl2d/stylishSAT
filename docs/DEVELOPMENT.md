@@ -25,7 +25,7 @@ Set ANDROID_HOME, or sdk.dir in the ignored local.properties. Library and plugin
 | `github` | Includes LiteRT-LM and so the local Gemma tutor | [app/src/github](../app/src/github), [app/src/androidTestGithub](../app/src/androidTestGithub) |
 | `fdroid` | No local tutor. LiteRT-LM is a binary from Google, and the source of a part of it is not public | [app/src/fdroid](../app/src/fdroid) |
 
-`BuildConfig.EDITION` names the edition.
+`BuildConfig.EDITION` names the edition. The updater looks only for the APK of its own edition. A build for a store that forbids self-updates, such as Google Play, needs a third edition without the updater and the REQUEST_INSTALL_PACKAGES permission.
 
 F-Droid publishes our APK only if its own build is identical. So nothing that depends on the machine, the time or the folder may enter the F-Droid edition. The CI job `F-Droid edition` builds it on Linux and shows its checksum.
 
@@ -89,6 +89,8 @@ adb shell am instrument -w -e package com.tomilov.stylishsat.ui com.tomilov.styl
 Read the final test count and failures here too. With several devices, pass `-s SERIAL` to every adb command. On the maintainer's shared Mac, reserve a device first and follow its local instructions.
 
 The data suite uses isolated databases, real encrypted archives, clock-controlled sessions and complete audio decoding. Screen tests extend `StudyUiTest`, which draws the real screens over an isolated store and can imitate other window sizes, text scales and dates. For release instrumentation build `:app:assembleReleaseAndroidTest -PtestBuildType=release` and sign both APKs with the same authorized identity.
+
+Tests of the updater use a fake release source, so they never contact GitHub. An update can be tried only with a published release or a local stand-in for github.com, because the address is fixed in the app. The Gradle property `releaseCertificate` sets the certificate that the updater accepts. Use it for a rehearsal with a disposable key and never for a release.
 
 For an upgrade rehearsal, use a previous build on a dedicated test target and create synthetic attempts, an open session and a draft. Install the newer build over it with the same signer and compare progress, selected mode, text and work after restart. Never clear a user's device to prepare a test.
 

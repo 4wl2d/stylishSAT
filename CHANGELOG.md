@@ -6,6 +6,8 @@ Versions follow the [version policy](docs/VERSIONING.md).
 
 ### New
 
+- Update from inside the app. Allow it in Settings → App updates, and a banner at the top of Settings appears when GitHub has a new version. One tap downloads it, checks it and opens Android's installer. Your answers, drafts and recordings stay.
+- The app looks for updates only after you allow it, once a day while it is open. Turn it off at any time.
 - An edition for F-Droid, built only from public source code. It has no local AI feedback. Transcription, prepared explanations and everything else are the same.
 
 ### Changed

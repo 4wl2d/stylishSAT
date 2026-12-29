@@ -23,9 +23,18 @@ The script requires a clean tracked tree, validates it, runs content checks and,
 
 Back up the original keystore and its password securely. Losing the signing key prevents compatible updates to existing installations. Old debug builds have another certificate; see [INSTALL.md](INSTALL.md) before changing installations.
 
+## Updates inside the app
+
+Installed apps whose owners allowed it read `releases/latest/download/provenance.json` once a day and offer that version if its versionCode is higher than their own. So:
+
+- The release marked as latest must have the highest versionCode. Never mark a fix for an older line as latest.
+- A published release reaches learners at once. There is no staged rollout.
+- Keep the names of the APKs and of the keys in provenance.json. Keys may be added. Older apps read the file too.
+- Versions before the updater cannot find a release. Their owners install the next one by hand.
+
 ## F-Droid
 
-F-Droid builds the F-Droid edition from our tag and compares the result with `stylishsat-VERSION-fdroid.apk` from the release. If they match, it publishes our APK with our signature. So learners can move between the two editions without losing data, because Android refuses an APK with another signature. The recipe says so with `Binaries` and `AllowedAPKSigningKeys`. Keep both from the first submission on.
+F-Droid builds the F-Droid edition from our tag and compares the result with `stylishsat-VERSION-fdroid.apk` from the release. If they match, it publishes our APK with our signature. The updater depends on this, because Android refuses an APK with another signature. The recipe says so with `Binaries` and `AllowedAPKSigningKeys`. Keep both from the first submission on.
 
 The listing comes from [fastlane/metadata/android](../fastlane/metadata/android) in the tagged commit. The recipe template is [tools/release/fdroid/com.tomilov.stylishsat.yml](../tools/release/fdroid/com.tomilov.stylishsat.yml).
 
@@ -34,7 +43,7 @@ First submission, after a release that contains the F-Droid APK:
 1. Check the [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) again. In December 2026 it asked for six months of public development. This repository has been public since 2026-09-07, so that is 2027-03-07.
 2. Fork [fdroiddata](https://gitlab.com/fdroid/fdroiddata) on GitLab, create a branch and add `build/release/VERSION/com.tomilov.stylishsat.yml` as `metadata/com.tomilov.stylishsat.yml`.
 3. Run `fdroid lint com.tomilov.stylishsat`, `fdroid rewritemeta com.tomilov.stylishsat` and `fdroid checkupdates --allow-dirty com.tomilov.stylishsat` there. Push the branch. The fork's pipeline builds the app and compares it with the release.
-4. Open a merge request with the template for a new app. Say what reviewers will ask about: the edition has no local tutor because of LiteRT-LM, INTERNET is for the optional speech model, prompts for ChatGPT leave the app only when the user copies or shares them, SAT in the name is a trademark of the College Board and the listing says that it does not endorse the app, RECORD_AUDIO is for speaking practice, and the study material is a draft without expert review, as [its notices](../app/src/main/assets/licenses/content-notices.txt) explain.
+4. Open a merge request with the template for a new app. Say what reviewers will ask about: updates from GitHub are off until the user allows them, the edition has no local tutor because of LiteRT-LM, INTERNET is for that updater and the optional speech model, prompts for ChatGPT leave the app only when the user copies or shares them, SAT in the name is a trademark of the College Board and the listing says that it does not endorse the app, RECORD_AUDIO is for speaking practice, and the study material is a draft without expert review, as [its notices](../app/src/main/assets/licenses/content-notices.txt) explain.
 
 Later versions need no request. F-Droid reads new `vX.Y.Z` tags and copies the last build entry of its recipe. When the JDK, SDK, NDK or CMake version changes, change the template and send the same change to fdroiddata, or its next build fails.
 
