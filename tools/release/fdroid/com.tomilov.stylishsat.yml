@@ -1,0 +1,49 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: The optional speech recognition model is downloaded from Hugging Face when
+      the user asks for it. After an answer the user can copy or share a prompt for
+      ChatGPT.
+Categories:
+  - Science & Education
+License: MIT
+AuthorName: 4wl2d
+SourceCode: https://github.com/4wl2d/stylishSAT
+IssueTracker: https://github.com/4wl2d/stylishSAT/issues
+Changelog: https://github.com/4wl2d/stylishSAT/blob/HEAD/CHANGELOG.md
+
+AutoName: StylishSAT
+
+RepoType: git
+Repo: https://github.com/4wl2d/stylishSAT.git
+Binaries: https://github.com/4wl2d/stylishSAT/releases/download/v%v/stylishsat-%v-fdroid.apk
+
+Builds:
+  - versionName: VERSION_NAME
+    versionCode: VERSION_CODE
+    commit: COMMIT
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-25-jdk-headless
+      - update-alternatives --auto java
+    gradle:
+      - yes
+    rm:
+      - app/src/main/cpp/whisper.cpp/bindings
+      - app/src/main/cpp/whisper.cpp/examples
+      - app/src/main/cpp/whisper.cpp/models
+      - app/src/main/cpp/whisper.cpp/samples
+      - app/src/main/cpp/whisper.cpp/tests
+    prebuild: sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "cmake;3.22.1"
+    ndk: 28.2.13676358
+    gradleprops:
+      - edition=fdroid
+
+AllowedAPKSigningKeys: c51f1787d42609ce87844064db0dfd2fd4f7de21911b57510e841c8295e1f625
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
+UpdateCheckData: version.properties|(?m)^versionCode=(\d+)|.|(?m)^versionName=(\S+)
+CurrentVersion: VERSION_NAME
+CurrentVersionCode: VERSION_CODE

@@ -10,12 +10,17 @@ from support import PROJECT, TOOLS, RepositoryTest
 from package_release import CERTIFICATE_SHA256, check_signer
 
 OTHER = 'ab' * 32
+RECIPE = 'fdroid/com.tomilov.stylishsat.yml'
 
 # Stand-ins that keep the arguments and output layout of Gradle and the Android build tools.
 GRADLEW = '''#!/usr/bin/env python3
 import os, sys
 from pathlib import Path
-Path(os.environ['FAKE_LOG']).write_text(' '.join(sys.argv[1:]))
+with open(os.environ['FAKE_LOG'], 'a') as log:
+    log.write(' '.join(sys.argv[1:]) + '\\n')
+if not Path('app/src/main/cpp/library/source.c').is_file():
+    sys.exit('The submodule is missing')
+edition = next(a.split('=')[1] for a in sys.argv if a.startswith('-Pedition='))
 if os.environ.get('FAKE_FAILURE'):
     sys.exit('Tests failed')
 for path in ('app/build/outputs/apk/release/app-release-unsigned.apk',
@@ -24,7 +29,7 @@ for path in ('app/build/outputs/apk/release/app-release-unsigned.apk',
              'learning/build/test-results/test/c.xml', 'app/build/reports/lint-results-release.xml',
              'storage/build/reports/lint-results-release.xml'):
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(path)
+    Path(path).write_text(edition + ' ' + path)
 '''
 ZIPALIGN = '''#!/usr/bin/env python3
 import shutil, sys
@@ -32,9 +37,10 @@ if '-c' not in sys.argv:
     shutil.copy(sys.argv[-2], sys.argv[-1])
 '''
 APKSIGNER = '''#!/usr/bin/env python3
-import os, shutil, sys
+import os, sys
+from pathlib import Path
 if sys.argv[1] == 'sign':
-    shutil.copy(sys.argv[-1], sys.argv[sys.argv.index('--out') + 1])
+    Path(sys.argv[sys.argv.index('--out') + 1]).write_text(Path(sys.argv[-1]).read_text() + ' signed')
 else:
     print('Verifies\\nV3.0 Signer: certificate SHA-256 digest: ' + os.environ['FAKE_CERTIFICATE'])
 '''
@@ -52,6 +58,8 @@ class PackageReleaseTest(RepositoryTest):
         self.write('tools/content/validate_bank.py', 'import sys\nopen(sys.argv[2], "w").write("{}")\n')
         self.write('gradlew', GRADLEW).chmod(0o755)
         self.write('.gitignore', '**/build/\n__pycache__/\n')
+        shutil.copy(TOOLS / RECIPE, self.write('tools/release/' + RECIPE, ''))
+        self.submodule()
         self.release('0.7.0', 15, tag=False)
         build_tools = self.folder / 'sdk/build-tools/37.0.0'
         build_tools.mkdir(parents=True)
@@ -66,6 +74,15 @@ class PackageReleaseTest(RepositoryTest):
             (self.folder / name).chmod(0o600)
             self.environment[variable] = str(self.folder / name)
 
+    def submodule(self):
+        """A library pinned by commit, as whisper.cpp is. Its later, uncommitted change must not reach a release."""
+        path = 'app/src/main/cpp/library'
+        source = self.write(path + '/source.c', 'int committed;')
+        subprocess.run(['git', '-C', source.parent, 'init', '-q'], check=True)
+        subprocess.run(['git', '-C', source.parent, 'add', '-A'], check=True)
+        subprocess.run(['git', '-C', source.parent, 'commit', '-qm', 'Library'], check=True)
+        self.write('.gitmodules', f'[submodule "{path}"]\n\tpath = {path}\n\turl = https://example.invalid/library\n')
+
     def package(self, **environment):
         return subprocess.run([sys.executable, 'tools/release/package_release.py'], cwd=self.root, capture_output=True,
                               text=True, env=self.environment | environment)
@@ -79,15 +96,28 @@ class PackageReleaseTest(RepositoryTest):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.packages(), ['0.7.0'])
         out = self.root / 'build/release/0.7.0'
-        digest = sha256((out / 'stylishsat-0.7.0.apk').read_bytes()).hexdigest()
-        self.assertEqual((out / 'SHA256SUMS').read_text(), f'{digest}  stylishsat-0.7.0.apk\n')
+        names = ['stylishsat-0.7.0.apk', 'stylishsat-0.7.0-fdroid.apk']
+        github, fdroid = ((out / name).read_bytes() for name in names)
+        self.assertTrue(github.startswith(b'github ') and fdroid.startswith(b'fdroid '))
+        self.assertEqual((out / 'SHA256SUMS').read_text(),
+                         ''.join(f'{sha256(apk).hexdigest()}  {name}\n' for apk, name in zip((github, fdroid), names)))
         provenance = json.loads((out / 'provenance.json').read_text())
-        self.assertEqual((provenance['sha256'], provenance['versionCode'], provenance['commit']),
-                         (digest, 15, self.git('rev-parse', 'HEAD').strip()))
-        self.assertIn(CERTIFICATE_SHA256, provenance['signature'])
-        self.assertTrue((out / 'instrumentation.apk').is_file())
-        self.assertEqual(len(list((out / 'validation').iterdir())), 6)
-        self.assertIn('--no-build-cache', self.log.read_text())
+        commit = self.git('rev-parse', 'HEAD').strip()
+        self.assertEqual((provenance['versionName'], provenance['versionCode'], provenance['commit']),
+                         ('0.7.0', 15, commit))
+        for entry, apk, name in ((provenance, github, names[0]), (provenance['fdroid'], fdroid, names[1])):
+            self.assertEqual((entry['apk'], entry['bytes'], entry['sha256']), (name, len(apk), sha256(apk).hexdigest()))
+            self.assertIn(CERTIFICATE_SHA256, entry['signature'])
+            self.assertEqual(entry['unsignedSha256'], sha256(apk.removesuffix(b' signed')).hexdigest())
+        for edition in ('github', 'fdroid'):
+            self.assertTrue((out / f'instrumentation-{edition}.apk').is_file())
+            self.assertEqual(len(list((out / 'validation' / edition).iterdir())), 5)
+        self.assertTrue((out / 'validation/content.json').is_file())
+        self.assertEqual(self.log.read_text().count('--no-build-cache'), 2)
+        recipe = (out / 'com.tomilov.stylishsat.yml').read_text()
+        self.assertIn(f'  - versionName: 0.7.0\n    versionCode: 15\n    commit: {commit}\n', recipe)
+        self.assertIn('CurrentVersion: 0.7.0\nCurrentVersionCode: 15\n', recipe)
+        self.assertIn('AllowedAPKSigningKeys: ' + CERTIFICATE_SHA256, recipe)
 
     def test_a_failed_build_leaves_nothing_and_can_be_repeated(self):
         self.assertNotEqual(self.package(FAKE_FAILURE='1').returncode, 0)
