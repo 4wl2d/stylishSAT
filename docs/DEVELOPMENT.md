@@ -2,17 +2,32 @@
 
 ## Build locally
 
+Clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing clone. The submodule is the pinned whisper.cpp source. GitHub's source archives leave submodules out, so they cannot be built.
+
 You need JDK 25, the Android SDK and Python 3.12 or later. The Gradle wrapper is pinned and checksum-verified. Install the exact SDK parts that the build and CI use:
 
 ```sh
 sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
 ```
 
-Set ANDROID_HOME, or sdk.dir in the ignored local.properties. Library and plugin versions live only in the [version catalog](../gradle/libs.versions.toml). SDK levels are in each module's build file, and Java and Kotlin target JVM 17 bytecode. The first build downloads dependencies and the pinned, checksum-verified whisper.cpp source. No credentials or model files are needed.
+Set ANDROID_HOME, or sdk.dir in the ignored local.properties. Library and plugin versions live only in the [version catalog](../gradle/libs.versions.toml). SDK levels are in each module's build file, and Java and Kotlin target JVM 17 bytecode. The first build downloads dependencies. No credentials or model files are needed.
 
 ```sh
 ./gradlew :app:assembleDebug
 ```
+
+### Two editions
+
+`-Pedition=fdroid` builds the edition for F-Droid. Without the property, Gradle builds the one for GitHub. They share the application ID, version, signature and learner data, so one installs over the other.
+
+| Edition | Difference | Source |
+| --- | --- | --- |
+| `github` | Includes LiteRT-LM and so the local Gemma tutor | [app/src/github](../app/src/github), [app/src/androidTestGithub](../app/src/androidTestGithub) |
+| `fdroid` | No local tutor. LiteRT-LM is a binary from Google, and the source of a part of it is not public | [app/src/fdroid](../app/src/fdroid) |
+
+`BuildConfig.EDITION` names the edition.
+
+F-Droid publishes our APK only if its own build is identical. So nothing that depends on the machine, the time or the folder may enter the F-Droid edition. The CI job `F-Droid edition` builds it on Linux and shows its checksum.
 
 ## Checks
 
@@ -22,6 +37,7 @@ python3 tools/release/check_repository.py
 python3 -m unittest discover -s tools/release/tests
 python3 tools/content/validate_bank.py --report build/content-validation.json
 ./gradlew :app:testReleaseUnitTest :app:lintRelease :storage:lintRelease :app:assembleRelease
+./gradlew :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease -Pedition=fdroid
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 ```
 
@@ -31,7 +47,7 @@ The repository checker examines tracked files, including staged additions. Keep 
 
 ## Dependencies
 
-Dependabot is configured to propose updates to the catalog every week. The catalog's `security-*` entries are minimum versions for transitive dependencies with published advisories. The app does not call them directly. The root build applies them to the build plugins, Android Lint and KSP, and the app applies the Guava entry to its own classpath. Remove an entry once every parent asks for a fixed version by itself.
+Scheduled Dependabot updates are off, so update the catalog by hand. The catalog's `security-*` entries are minimum versions for transitive dependencies with published advisories. The app does not call them directly. The root build applies them to the build plugins, Android Lint and KSP. Remove an entry once every parent asks for a fixed version by itself.
 
 The app exposes the catalog's LiteRT-LM version as `BuildConfig.LITERT_LM_VERSION`, and runtime test reports record it. Results recorded with another version do not describe the current one.
 

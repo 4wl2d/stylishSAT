@@ -10,3 +10,11 @@ condition = "AND"
 regexTarget = "line"
 paths = ['''app/src/test/resources/prompt-candidates/(manifest|manifest-explicit-comparison-v2)\.json$''']
 regexes = ['''^\s*"keyPrefixSha256": "[0-9a-f]{64}",$''']
+
+# The recipe names the public release certificate by its SHA-256, which also stands in docs/RELEASE_VALIDATION.md.
+[[allowlists]]
+description = "Public release certificate SHA-256 in the F-Droid recipe"
+condition = "AND"
+regexTarget = "line"
+paths = ['''tools/release/fdroid/com\.tomilov\.stylishsat\.yml$''']
+regexes = ['''^\s*AllowedAPKSigningKeys: c51f1787d42609ce87844064db0dfd2fd4f7de21911b57510e841c8295e1f625$''']

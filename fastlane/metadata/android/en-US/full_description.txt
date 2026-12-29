@@ -1,0 +1,30 @@
+Practise everyday English or prepare for the SAT or IELTS Academic. Lessons, audio and explanations are in the app and work offline. There is no account, no advertising and no analytics.
+
+<b>Three ways to learn</b>
+<ul>
+<li>Free Roam: a small harbour town with 36 scenes, 360 activities and 36 voice notes. Meet people, find the last ferry and collect phrases you can recall later. No exam or date needed.</li>
+<li>SAT: short drills in Math and Reading and Writing, or a timed paper. Your first module determines the difficulty of the next one.</li>
+<li>IELTS Academic: listening, reading, writing tasks and speaking answers that you record and compare with a checklist.</li>
+</ul>
+
+<b>For exam day</b>
+<ul>
+<li>884 exercises and 48 lessons, with explanations in English and Russian</li>
+<li>A daily plan for your exam date, a 28-day course, or an intensive for two, four or six hours</li>
+<li>A mistake notebook: reopen a question you missed, note why, and queue a similar one</li>
+<li>An optional quiet reminder once a day</li>
+</ul>
+
+<b>Your work stays on your device</b>
+Answers, drafts and recordings are stored only in the app. You can export them to an encrypted file and restore them on another device.
+
+The app goes online only to download an optional speech recognition model from Hugging Face, and only if you ask for it.
+
+If you want another opinion on an answer, the app can prepare a question for ChatGPT. You see the text first, then copy or share it yourself.
+
+<b>Good to know</b>
+This is practice, not a score prediction. Closed questions are checked against fixed keys, and you review writing and speaking yourself. The materials are AI-assisted drafts with synthetic audio that experts have not reviewed yet. The menus are in English and Russian, and the tasks are in English.
+
+The version on GitHub also offers optional feedback from a local AI model. It needs a library that is published without all of its source code, so the F-Droid version does not include it.
+
+StylishSAT is an independent project. SAT is a trademark of the College Board. IELTS is owned by the British Council, IDP IELTS and Cambridge University Press & Assessment. None of them is affiliated with this app or endorses it.

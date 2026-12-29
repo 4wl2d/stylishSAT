@@ -35,7 +35,9 @@ def main():
     name, code = version((ROOT / 'version.properties').read_text())
     errors = []
     paths = git('ls-files', '-z').split('\0')
-    paths = [p for p in paths if p]
+    # A submodule is one pinned commit here. Its files belong to its own project.
+    submodules = {line.split('\t', 1)[1] for line in git('ls-files', '--stage').splitlines() if line.startswith('160000 ')}
+    paths = [p for p in paths if p and p not in submodules]
     if not paths:
         raise ValueError('No tracked files; stage the intended public tree first')
     forbidden_parts = {'.idea', '.gradle', '.kotlin', '.local', '.local-models', 'build', '.cxx',
@@ -85,6 +87,11 @@ def main():
                         errors.append(f'Link to untracked/missing file: {relative} -> {target}')
     if not re.search(r'^## ' + re.escape(name) + r' — \d{4}-\d{2}-\d{2}$', (ROOT / 'CHANGELOG.md').read_text(), re.M):
         errors.append('Changelog lacks the exact release version/date heading')
+    if '--release' in sys.argv:
+        for language in ('en-US', 'ru'):
+            notes = f'fastlane/metadata/android/{language}/changelogs/{code}.txt'
+            if notes not in paths:
+                errors.append('F-Droid shows no release notes without ' + notes)
     ref = os.environ.get('GITHUB_REF', '')
     on_tag = ref.startswith('refs/tags/')
     if on_tag and ref != 'refs/tags/v' + name:

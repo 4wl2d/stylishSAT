@@ -5,9 +5,6 @@ import android.os.Build
 import com.tomilov.stylishsat.BuildConfig
 import android.os.SystemClock
 import android.util.AtomicFile
-import com.google.ai.edge.litertlm.Backend
-import com.google.ai.edge.litertlm.Engine
-import com.google.ai.edge.litertlm.EngineConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -72,17 +69,9 @@ class LocalAcceleration(context: Context, private val downloads: ModelDownloadMa
                 check(before == modelIdentity(model)) { "The model changed during verification. Prepare again after installation finishes." }
                 currentCoroutineContext().ensureActive()
                 cacheDirectory.mkdirs()
-                val engine = Engine(EngineConfig(modelPath = model.absolutePath, backend = Backend.GPU(),
-                    maxNumTokens = TutorPromptBuilder.CONTEXT_TOKENS, cacheDir = cacheDirectory.absolutePath))
                 val initStart = SystemClock.elapsedRealtime()
-                val initMillis: Long
-                try {
-                    engine.initialize()
-                    initMillis = SystemClock.elapsedRealtime() - initStart
-                } finally {
-                    // Readiness is never committed while a native GPU resource is still owned.
-                    if (engine.isInitialized()) engine.close()
-                }
+                LocalRuntime.warmUpGpu(model, cacheDirectory)
+                val initMillis = SystemClock.elapsedRealtime() - initStart
                 currentCoroutineContext().ensureActive()
                 check(before == modelIdentity(model) && downloads.isInstalled(ModelCatalog.gemma)) { "The installed model changed during preparation." }
                 // Require the persisted GPU program and weight caches of this runtime.
@@ -158,7 +147,7 @@ class LocalAcceleration(context: Context, private val downloads: ModelDownloadMa
 
     private fun idleState() = if (profileMatches()) LocalAccelerationState.Idle(true, "GPU has not been prepared for this model and device. CPU remains the default backend.")
         else LocalAccelerationState.Idle(false, "This device profile has not been validated for GPU acceleration. CPU remains the default backend.")
-    private fun profileMatches() = verifiedProfile(Build.MODEL, Build.VERSION.SDK_INT,
+    private fun profileMatches() = LocalRuntime.INCLUDED && verifiedProfile(Build.MODEL, Build.VERSION.SDK_INT,
         RuntimeCapability.inspect(appContext).totalMemoryBytes, Build.SUPPORTED_ABIS.toSet(), Build.FINGERPRINT)
     private fun modelIdentity(file: File) = PreparedModelIdentity(file.name, file.length(), file.lastModified())
     private suspend fun sha256(file: File): String {

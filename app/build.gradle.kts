@@ -10,6 +10,11 @@ val releaseVersion = Properties().apply {
     rootProject.file("version.properties").inputStream().use { load(it) }
 }
 
+// F-Droid accepts only libraries whose whole source is public. LiteRT-LM is published with parts that have none, so the
+// F-Droid edition leaves the local tutor out: ./gradlew :app:assembleRelease -Pedition=fdroid
+val edition = providers.gradleProperty("edition").getOrElse("github")
+require(edition in setOf("github", "fdroid")) { "Unknown edition: $edition" }
+
 android {
     ndkVersion = "28.2.13676358"
     namespace = "com.tomilov.stylishsat"
@@ -26,6 +31,7 @@ android {
         versionName = releaseVersion.getProperty("versionName")
         // Names the exact runtime in GPU readiness receipts and evaluation reports.
         buildConfigField("String", "LITERT_LM_VERSION", "\"${libs.versions.liteRtLm.get()}\"")
+        buildConfigField("String", "EDITION", "\"$edition\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -35,7 +41,19 @@ android {
             optimization {
                 enable = false
             }
+            // provenance.json names the commit. In the APK it would make a build from an archive differ from one in a checkout.
+            vcsInfo.include = false
         }
+    }
+    // The list of libraries is encrypted for Google Play, so nobody else could read or check it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+    sourceSets {
+        getByName("main").kotlin.directories += "src/$edition/java"
+        // Benchmarks that call LiteRT-LM directly.
+        if (edition == "github") getByName("androidTest").kotlin.directories += "src/androidTestGithub/java"
     }
     // Exercise the actual release binary with an independently signed test APK.
     testBuildType = providers.gradleProperty("testBuildType").orElse("debug").get()
@@ -67,7 +85,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.serialization.json)
     implementation(libs.coroutines.android)
-    implementation(libs.litert.lm)
+    if (edition == "github") implementation(libs.litert.lm) {
+        // LiteRT-LM does not use this second LiteRT API, which would bring in proprietary Google Play libraries.
+        exclude(group = "com.google.ai.edge.litert", module = "litert-api")
+    }
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -75,9 +96,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
-    constraints {
-        implementation(libs.security.guava) { because("LiteRT asks for a version covered by GHSA-xxph-c9ww-hj94") }
-    }
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

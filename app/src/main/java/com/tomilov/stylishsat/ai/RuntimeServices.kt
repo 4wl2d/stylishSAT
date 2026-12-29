@@ -64,7 +64,7 @@ class RuntimeServices private constructor(context: Context) {
     val downloads = ModelDownloadManager(appContext, scope)
     val capability get() = RuntimeCapability.inspect(appContext)
     val acceleration = LocalAcceleration(appContext, downloads)
-    val tutorEngine: TutorEngine = LiteRtTutorEngine(appContext, downloads, acceleration = acceleration)
+    val tutorEngine: TutorEngine = LocalRuntime.tutor(appContext, downloads, acceleration)
     val recordings = RecordingStore(File(appContext.noBackupFilesDir, "recordings"), scope)
     val recorder = SpeakingRecorder(appContext, scope, recordings)
     val speechTranscriber = WhisperSpeechTranscriber(appContext, downloads)
@@ -77,6 +77,7 @@ class RuntimeServices private constructor(context: Context) {
 
     /** What stops [spec] from running here, or null when it can start. Reads files, so call it off the main thread. */
     fun obstacle(spec: ModelSpec): LocalProblem? = when {
+        spec == ModelCatalog.gemma && !LocalRuntime.INCLUDED -> LocalProblem.NOT_INCLUDED
         !capability.supported -> LocalProblem.UNSUPPORTED_DEVICE
         !downloads.isInstalled(spec) -> LocalProblem.MODEL_MISSING
         else -> null
